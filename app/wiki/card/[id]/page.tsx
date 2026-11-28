@@ -134,7 +134,8 @@ const CardRoute = async ({ params }: CardRouteProps) => {
   return (
     <>
       <Header />
-      <main className="flex min-h-dvh flex-col overflow-x-clip bg-space-000 pt-16">
+      {/* Full width for the ground; the page itself keeps to --container-page so the Nitro rails clear it. */}
+      <main data-clear-gutters className="flex min-h-dvh flex-col overflow-x-clip bg-space-000 pt-16">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={jsonLd({
@@ -146,6 +147,7 @@ const CardRoute = async ({ params }: CardRouteProps) => {
             ],
           })}
         />
+        <div className="mx-auto flex w-full max-w-page flex-1 flex-col border-line xl:border-x">
         <WikiBar section="Cards" placeholder="Search cards by name or part of one" link={{ label: 'Articles', to: '/wiki' }} />
 
         <div className="grid flex-1 border-b border-line-strong lg:grid-cols-[minmax(0,1fr)_23.25rem]">
@@ -243,6 +245,8 @@ const CardRoute = async ({ params }: CardRouteProps) => {
                 </Callout>
               )}
             </WikiSection>
+
+            <AdBanner id="ad-mid" placement="content" className={twMerge('border-b border-line py-8', WIKI_PAD)} />
 
             <WikiSection index="04" title="Banlist history">
               {banned >= 0 ? (
@@ -380,7 +384,11 @@ const CardRoute = async ({ params }: CardRouteProps) => {
                 <Link href="/wiki" className={LINK}>Welcome to the Omega Wiki</Link>
               </div>
             </AsideBlock>
+
+            {/* The column ends long before the article: a half page fills it. */}
+            <AdBanner id="ad-aside-tall" placement="tall" />
           </aside>
+        </div>
         </div>
       </main>
       <Footer />
