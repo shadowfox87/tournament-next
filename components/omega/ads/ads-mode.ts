@@ -29,7 +29,7 @@ const VIDEO_PAGES = [/^\/wiki\/(card\/)?[^/]+\/?$/, /^\/statistics\/?$/]
 const ARTICLE_PAGE = /^\/wiki\/[^/]+\/?$/
 
 /** An /auth/me without `isVip` predates the field: treat it as VIP rather than risk ads for one. */
-const vip = (user: AuthUser | null | undefined) => !!user && user.isVip !== false
+export const vip = (user: AuthUser | null | undefined) => !!user && user.isVip !== false
 
 export const adsMode = (user: AuthUser | null | undefined, pathname: string): AdsMode => {
   if (user === undefined || vip(user)) return 'none'

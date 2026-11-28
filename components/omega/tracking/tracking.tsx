@@ -3,8 +3,8 @@
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@contexts/auth/auth.context'
-import { adsMode } from '@omega/ads/ads-mode'
-import { LOGIN_PENDING_KEY, consentFromTcf, track, updateConsent } from '@utils/gtm'
+import { adsMode, vip } from '@omega/ads/ads-mode'
+import { LAST_TIER_KEY, LOGIN_PENDING_KEY, consentFromTcf, setTrackingContext, track, updateConsent } from '@utils/gtm'
 
 /** A Discord account created this recently, signing in, is a new sign-up rather than a return. */
 const SIGN_UP_WINDOW_MS = 10 * 60_000
@@ -33,6 +33,17 @@ const takeLoginPending = (): boolean => {
   }
 }
 
+/** True once per browser when a user last seen as `free` comes back as `vip`. */
+const takeVipUpgrade = (userId: string, tier: string): boolean => {
+  try {
+    const upgraded = localStorage.getItem(LAST_TIER_KEY) === `${userId}:free` && tier === 'vip'
+    localStorage.setItem(LAST_TIER_KEY, `${userId}:${tier}`)
+    return upgraded
+  } catch {
+    return false
+  }
+}
+
 /**
  * Page views (GTM's GA4 tag sends none of its own: App Router navigations are pushState), the
  * Discord sign-in coming back, Nitro's rendered ads and the CMP's answer, all onto the dataLayer.
@@ -42,9 +53,17 @@ export const Tracking = () => {
   const { user } = useAuth()
   const previous = useRef<{ href: string; title: string } | null>(null)
   // Primitives, not `user`: `refresh()` after equipping a cosmetic is a new object, not a new page.
-  const tier = user === undefined ? undefined : user === null ? 'guest' : user.isVip ? 'vip' : 'free'
+  const tier = user === undefined ? undefined : user === null ? 'guest' : vip(user) ? 'vip' : 'free'
   const userId = user?.id
   const createdAt = user?.createdAt
+
+  // First, so the sign-in and page view below already carry it.
+  useEffect(() => {
+    if (tier === undefined) return
+    setTrackingContext({ user_id: userId, login_status: tier === 'guest' ? 'guest' : 'signed_in', user_tier: tier })
+    // VIP comes from a PayPal donation the site never sees: the tier flipping is the confirmed conversion.
+    if (userId && takeVipUpgrade(userId, tier)) track('vip_activated')
+  }, [tier, userId])
 
   useEffect(() => {
     if (!createdAt || !takeLoginPending()) return
@@ -68,9 +87,6 @@ export const Tracking = () => {
         content_group: section(pathname),
         // Past the VIP check, `adsMode` only looks at the path.
         ads_mode: tier === 'vip' ? 'none' : adsMode(null, pathname),
-        login_status: tier === 'guest' ? 'guest' : 'signed_in',
-        user_tier: tier,
-        user_id: userId,
       })
       previous.current = { href: location.href, title: document.title }
     }
@@ -84,7 +100,7 @@ export const Tracking = () => {
       observer.disconnect()
       clearTimeout(timer)
     }
-  }, [pathname, tier, userId])
+  }, [pathname, tier])
 
   useEffect(() => {
     // GA4's publisher `ad_impression`. The value is the winning bid's CPM, an estimate before

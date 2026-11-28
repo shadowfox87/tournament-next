@@ -94,6 +94,11 @@
             "value": "{{Const - GA4 Measurement ID}}"
           },
           {
+            "type": "TEMPLATE",
+            "key": "eventSettingsVariable",
+            "value": "{{GA4 - User context}}"
+          },
+          {
             "type": "LIST",
             "key": "eventSettingsTable",
             "list": [
@@ -171,57 +176,6 @@
                     "value": "{{DLV - ads_mode}}"
                   }
                 ]
-              },
-              {
-                "type": "MAP",
-                "map": [
-                  {
-                    "type": "TEMPLATE",
-                    "key": "parameter",
-                    "value": "user_id"
-                  },
-                  {
-                    "type": "TEMPLATE",
-                    "key": "parameterValue",
-                    "value": "{{DLV - user_id}}"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "LIST",
-            "key": "userProperties",
-            "list": [
-              {
-                "type": "MAP",
-                "map": [
-                  {
-                    "type": "TEMPLATE",
-                    "key": "name",
-                    "value": "login_status"
-                  },
-                  {
-                    "type": "TEMPLATE",
-                    "key": "value",
-                    "value": "{{DLV - login_status}}"
-                  }
-                ]
-              },
-              {
-                "type": "MAP",
-                "map": [
-                  {
-                    "type": "TEMPLATE",
-                    "key": "name",
-                    "value": "user_tier"
-                  },
-                  {
-                    "type": "TEMPLATE",
-                    "key": "value",
-                    "value": "{{DLV - user_tier}}"
-                  }
-                ]
               }
             ]
           }
@@ -252,6 +206,11 @@
             "type": "TEMPLATE",
             "key": "measurementIdOverride",
             "value": "{{Const - GA4 Measurement ID}}"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "eventSettingsVariable",
+            "value": "{{GA4 - User context}}"
           },
           {
             "type": "LIST",
@@ -438,6 +397,11 @@
             "value": "{{Const - GA4 Measurement ID}}"
           },
           {
+            "type": "TEMPLATE",
+            "key": "eventSettingsVariable",
+            "value": "{{GA4 - User context}}"
+          },
+          {
             "type": "LIST",
             "key": "eventSettingsTable",
             "list": [
@@ -562,6 +526,11 @@
             "value": "{{Const - GA4 Measurement ID}}"
           },
           {
+            "type": "TEMPLATE",
+            "key": "eventSettingsVariable",
+            "value": "{{GA4 - User context}}"
+          },
+          {
             "type": "LIST",
             "key": "eventSettingsTable",
             "list": [
@@ -624,6 +593,11 @@
             "type": "TEMPLATE",
             "key": "measurementIdOverride",
             "value": "{{Const - GA4 Measurement ID}}"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "eventSettingsVariable",
+            "value": "{{GA4 - User context}}"
           },
           {
             "type": "LIST",
@@ -690,6 +664,11 @@
             "value": "{{Const - GA4 Measurement ID}}"
           },
           {
+            "type": "TEMPLATE",
+            "key": "eventSettingsVariable",
+            "value": "{{GA4 - User context}}"
+          },
+          {
             "type": "LIST",
             "key": "eventSettingsTable",
             "list": [
@@ -752,6 +731,11 @@
             "type": "TEMPLATE",
             "key": "measurementIdOverride",
             "value": "{{Const - GA4 Measurement ID}}"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "eventSettingsVariable",
+            "value": "{{GA4 - User context}}"
           },
           {
             "type": "LIST",
@@ -878,7 +862,7 @@
               {
                 "type": "TEMPLATE",
                 "key": "arg1",
-                "value": "^(ad_blocked|login_start|login|sign_up|deck_save|tournament_register|tournament_withdraw)$"
+                "value": "^(ad_blocked|login_start|login|sign_up|deck_save|tournament_register|tournament_withdraw|vip_activated)$"
               }
             ]
           }
@@ -1025,6 +1009,72 @@
             "type": "TEMPLATE",
             "key": "value",
             "value": "G-WMSXCWC8MM"
+          }
+        ]
+      },
+      {
+        "accountId": "6357480182",
+        "containerId": "253620908",
+        "variableId": "57",
+        "name": "GA4 - User context",
+        "type": "gtes",
+        "parameter": [
+          {
+            "type": "LIST",
+            "key": "eventSettingsTable",
+            "list": [
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "user_id"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - user_id}}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "LIST",
+            "key": "userProperties",
+            "list": [
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "name",
+                    "value": "login_status"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "value",
+                    "value": "{{DLV - login_status}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "name",
+                    "value": "user_tier"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "value",
+                    "value": "{{DLV - user_tier}}"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },

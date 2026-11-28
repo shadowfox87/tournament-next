@@ -1,5 +1,25 @@
+// @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
-import { consentFromTcf } from './gtm'
+import { consentFromTcf, setTrackingContext, track } from './gtm'
+
+/** GTM's data model, roughly: objects merge in order, a pushed function runs with `reset()` as `this`. */
+const model = (): Record<string, unknown> => {
+  let state: Record<string, unknown> = {}
+  for (const entry of window.dataLayer ?? []) {
+    if (typeof entry === 'function') entry.call({ reset: () => (state = {}) })
+    else state = { ...state, ...(entry as object) }
+  }
+  return state
+}
+
+describe('track', () => {
+  it('drops event params after the event but keeps the reader context', () => {
+    window.dataLayer = []
+    setTrackingContext({ user_id: '42', user_tier: 'vip', login_status: 'signed_in' })
+    track('deck_save', { deck_new: true })
+    expect(model()).toEqual({ user_id: '42', user_tier: 'vip', login_status: 'signed_in' })
+  })
+})
 
 describe('consentFromTcf', () => {
   it('waits while the CMP dialog is open', () => {

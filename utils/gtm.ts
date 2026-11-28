@@ -32,16 +32,34 @@ declare global {
   }
 }
 
+/** Who is reading: `user_id`, `login_status`, `user_tier`. Kept in the data model for every event. */
+let context: Params = {}
+
+/**
+ * GTM's `GA4 - User context` settings variable reads these on every GA4 tag, the link-click ones
+ * included, which no app push carries.
+ */
+export const setTrackingContext = (next: Params): void => {
+  context = next
+  if (typeof window !== 'undefined') (window.dataLayer ??= []).push({ ...context })
+}
+
 /**
  * GTM merges every push into one data model, so an event's parameters would ride along on the
- * next one (a `tournament_id` on a later `deck_save`). The reset after each push stops that.
+ * next one (a `tournament_id` on a later `deck_save`). The reset after each push stops that, and
+ * the context goes straight back in.
  */
 export const track = (event: string, params: Params = {}): void => {
   if (typeof window === 'undefined') return
-  ;(window.dataLayer ??= []).push({ event, ...params }, function (this: { reset(): void }) {
+  const dataLayer = (window.dataLayer ??= [])
+  dataLayer.push({ event, ...params }, function (this: { reset(): void }) {
     this.reset()
   })
+  dataLayer.push({ ...context })
 }
+
+/** Last tier seen per browser, `<user id>:<tier>`: a `free` that comes back `vip` was just granted VIP. */
+export const LAST_TIER_KEY = 'omega_last_tier'
 
 /** gtag's own shape: GTM reads consent commands only as an `arguments` object, never a plain array. */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars

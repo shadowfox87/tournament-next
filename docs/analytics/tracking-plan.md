@@ -3,7 +3,7 @@
 - Tools: GTM `GTM-55HLGPXN` → GA4 `G-WMSXCWC8MM`. Ads: NitroPay (site 2429) and its CMP.
 - Code: `utils/gtm.ts` (`track`, consent), `components/omega/tracking/tracking.tsx`, GTM loader in `app/layout.tsx`.
 - Container import: [`gtm-container.json`](./gtm-container.json).
-- Last updated: 2026-10-23.
+- Last updated: 2026-11-28.
 
 ## What this answers
 
@@ -22,9 +22,12 @@ The site earns from Nitro ads and VIP donations, and grows through game download
 
 Sent by the app (dataLayer). GTM forwards them unchanged.
 
+Every GA4 tag, link clicks included, also carries the reader context through the `GA4 - User context` settings variable: `user_id` (event param) and user props `login_status`, `user_tier` (`guest`/`free`/`vip`). `setTrackingContext` keeps them in the data model once `/auth/me` answers, and `track` puts them back after each reset.
+
 | Event | Trigger | Parameters |
 | --- | --- | --- |
-| `page_view` | Each route, once `/auth/me` has answered and the new `<title>` is in | `page_location`, `page_title`, `page_referrer`, `content_group` (first path segment, `home`), `ads_mode` (`none`/`rail`/`all`), `user_id`; user props `login_status`, `user_tier` (`guest`/`free`/`vip`) |
+| `page_view` | Each route, once `/auth/me` has answered and the new `<title>` is in | `page_location`, `page_title`, `page_referrer`, `content_group` (first path segment, `home`), `ads_mode` (`none`/`rail`/`all`) |
+| `vip_activated` | A user this browser last saw as `free` comes back as `vip` (VIP is granted after a PayPal donation the site never sees) | none |
 | `ad_impression` | Nitro's `nitroAds.rendered` (every fill, refreshes included) | `ad_platform`=`nitropay`, `ad_source` (bidder), `ad_format` (`rail`, `anchor`, `floating`, `interstitial`, `video-nc`…), `ad_unit_name` (slot id), `ad_size`, `ad_media_type`, `ad_refresh`, `value` (winning CPM / 1000), `currency`=`USD`, `content_group` |
 | `ad_blocked` | Nitro's script failed to load | `ads_mode` |
 | `login_start` | Discord sign-in clicked | `method`=`discord` |
@@ -76,7 +79,7 @@ GA4 enhanced measurement covers the rest: scrolls, outbound clicks, site search,
    | User tier | User | `user_tier` |
 
    Content group is built in (`content_group`). Leave `tournament_id` and `link_url` unregistered: high cardinality, readable in explorations.
-3. **Key events**: `game_download`, `sign_up`, `donate_click`, `tournament_register`. Leave `ad_impression` out: it's revenue, not a goal, and GA4 already counts its `value` as ad revenue.
+3. **Key events**: `game_download`, `sign_up`, `donate_click`, `vip_activated`, `tournament_register`. Leave `ad_impression` out: it's revenue, not a goal, and GA4 already counts its `value` as ad revenue.
 4. **Data filters**: activate "Developer traffic". Off-prod hostnames (localhost, previews) send `debug_mode`, so they stay out of reports but show in DebugView.
 5. **Data retention**: 14 months.
 6. **Reporting identity**: Blended. `user_id` is the Discord id (an internal id, not PII).
@@ -87,7 +90,8 @@ GA4 enhanced measurement covers the rest: scrolls, outbound clicks, site search,
 
 - **Ad yield by section**: free form; rows `content_group`, columns `ad_format`; values event count (`ad_impression`), event value, sessions. RPM ≈ value / sessions × 1000.
 - **Adblock rate**: `ad_blocked` / `page_view` by `content_group`, filtered to `ads_mode` ≠ `none`.
-- **VIP funnel**: `page_view` (ads_mode ≠ none) → `vip_promo_click` → `donate_click`.
+- **VIP funnel**: `page_view` (ads_mode ≠ none) → `vip_promo_click` → `donate_click` → `vip_activated`.
+- **VIP ad cost**: page views by `user_tier` × `content_group`; non-VIP ad value per page view × VIP page views, scaled by Nitro payout ÷ GA4 ad value. `ad_impression` by `user_tier` should show no `vip`.
 - **Player funnel**: session start → `page_view` /download → `game_download` → `login_start` → `sign_up`, broken down by first user source/medium.
 - **Engagement by ad load**: engagement rate and average engagement time by `ads_mode`.
 
@@ -118,5 +122,6 @@ Lowercase, hyphens, one spelling per source.
 - [ ] `ad_impression` carries `ad_format`, `ad_unit_name`, `value`
 - [ ] EEA visitor (VPN): no `_ga` cookie until the CMP is accepted
 - [ ] `login` after Discord sign-in, once
+- [ ] `user_tier` / `user_id` on `deck_save`, `ad_impression` and a link click (`join_group`), not only `page_view`
 - [ ] `game_download` per platform tile
 - [ ] DebugView shows localhost traffic; standard reports don't
