@@ -1,0 +1,1120 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T13:19:37+00:00",
+  "title": "Design System: Omega Hub",
+  "extensions": {
+    "colorMeta": {
+      "space-000": {
+        "role": "neutral",
+        "displayName": "Deep Space Ground",
+        "tonalRamp": [
+          "#0a0b0f",
+          "#202127",
+          "#3b3d44",
+          "#5a5d66",
+          "#7d8089",
+          "#a2a4ac",
+          "#c8cad0",
+          "#edeef3"
+        ]
+      },
+      "surface-100": {
+        "role": "neutral",
+        "displayName": "Graphite Panel",
+        "tonalRamp": [
+          "#090b10",
+          "#1f2129",
+          "#3a3d46",
+          "#595d6a",
+          "#7c808c",
+          "#a1a4ae",
+          "#c8cad2",
+          "#eceef5"
+        ]
+      },
+      "surface-200": {
+        "role": "neutral",
+        "displayName": "Raised Well",
+        "tonalRamp": [
+          "#090b11",
+          "#1e212a",
+          "#393d48",
+          "#585d6b",
+          "#7b808d",
+          "#a0a4b0",
+          "#c7cad4",
+          "#eceef5"
+        ]
+      },
+      "surface-300": {
+        "role": "neutral",
+        "displayName": "Hover Step",
+        "tonalRamp": [
+          "#090b12",
+          "#1e212c",
+          "#393c4a",
+          "#585d6f",
+          "#7b7f90",
+          "#a0a4b3",
+          "#c7cad6",
+          "#ebeef7"
+        ]
+      },
+      "surface-400": {
+        "role": "neutral",
+        "displayName": "Pressed Step",
+        "tonalRamp": [
+          "#090b13",
+          "#1e212d",
+          "#383c4c",
+          "#575d71",
+          "#7a7f93",
+          "#9fa4b5",
+          "#c6cad8",
+          "#ebeef8"
+        ]
+      },
+      "steel": {
+        "role": "neutral",
+        "displayName": "Client Steel",
+        "tonalRamp": [
+          "#010b1b",
+          "#0e2338",
+          "#253f5b",
+          "#3f6084",
+          "#6583a5",
+          "#8da7c5",
+          "#b8cde5",
+          "#e4f0fe"
+        ]
+      },
+      "steel-edge": {
+        "role": "neutral",
+        "displayName": "Client Steel Edge",
+        "tonalRamp": [
+          "#000c1c",
+          "#08233c",
+          "#1e3f60",
+          "#37608b",
+          "#5e84ab",
+          "#88a8ca",
+          "#b4cee9",
+          "#e3f0fe"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "tonalRamp": [
+          "#090b12",
+          "#1e212c",
+          "#383d4a",
+          "#575d6f",
+          "#7a8090",
+          "#9fa4b3",
+          "#c6cad6",
+          "#ebeef7"
+        ]
+      },
+      "line-mid": {
+        "role": "neutral",
+        "displayName": "Edge Hairline",
+        "tonalRamp": [
+          "#080b14",
+          "#1d212f",
+          "#373c4f",
+          "#555d74",
+          "#787f96",
+          "#9ea4b7",
+          "#c5cada",
+          "#eaeefa"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Control Border",
+        "tonalRamp": [
+          "#070b13",
+          "#1c222d",
+          "#353d4d",
+          "#535e72",
+          "#778093",
+          "#9ca5b5",
+          "#c4cbd8",
+          "#e9eff9"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#212124",
+          "#3c3d41",
+          "#5c5d62",
+          "#7e8085",
+          "#a3a4a8",
+          "#c9cace",
+          "#edeef1"
+        ]
+      },
+      "ink-dim": {
+        "role": "neutral",
+        "displayName": "Body Ink",
+        "tonalRamp": [
+          "#090b10",
+          "#1f2228",
+          "#393d46",
+          "#595e69",
+          "#7b808b",
+          "#a0a5ae",
+          "#c7cad2",
+          "#eceef4"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Meta Ink",
+        "tonalRamp": [
+          "#090b11",
+          "#1e212a",
+          "#383d48",
+          "#575d6c",
+          "#7a808e",
+          "#a0a4b0",
+          "#c6cad4",
+          "#ebeef6"
+        ]
+      },
+      "cyan": {
+        "role": "primary",
+        "displayName": "Lobby Cyan",
+        "tonalRamp": [
+          "#000e11",
+          "#01272c",
+          "#03464d",
+          "#106a74",
+          "#388e9a",
+          "#70b1bb",
+          "#a3d5dc",
+          "#d1f7fc"
+        ]
+      },
+      "cyan-on": {
+        "role": "primary",
+        "displayName": "Ink on Cyan",
+        "tonalRamp": [
+          "#060c11",
+          "#1a232a",
+          "#333f49",
+          "#50606c",
+          "#74828e",
+          "#9aa6b1",
+          "#c2ccd4",
+          "#e8f0f6"
+        ]
+      },
+      "cyan-lift": {
+        "role": "primary",
+        "displayName": "Cyan Text",
+        "tonalRamp": [
+          "#000e11",
+          "#00272d",
+          "#01464e",
+          "#1c6974",
+          "#4e8b95",
+          "#7daeb7",
+          "#acd3d9",
+          "#d8f5fa"
+        ]
+      },
+      "ground-cyan": {
+        "role": "primary",
+        "displayName": "Cyan Tint",
+        "tonalRamp": [
+          "#030d10",
+          "#142528",
+          "#2b4146",
+          "#476368",
+          "#6c858a",
+          "#94a9ad",
+          "#bdced2",
+          "#e4f1f4"
+        ]
+      },
+      "cyan-glow": {
+        "role": "primary",
+        "displayName": "Logo Light",
+        "tonalRamp": [
+          "#000e0f",
+          "#012828",
+          "#054747",
+          "#136b6c",
+          "#1e9293",
+          "#36babb",
+          "#83dcdc",
+          "#bdfdfc"
+        ]
+      },
+      "violet": {
+        "role": "secondary",
+        "displayName": "Community Violet",
+        "tonalRamp": [
+          "#0f0224",
+          "#271545",
+          "#442e6d",
+          "#664b9b",
+          "#8771bb",
+          "#aa99d8",
+          "#cfc1f4",
+          "#f0ebfe"
+        ]
+      },
+      "violet-on": {
+        "role": "secondary",
+        "displayName": "Ink on Violet",
+        "tonalRamp": [
+          "#0c0815",
+          "#231e30",
+          "#3f3951",
+          "#605877",
+          "#837b98",
+          "#a7a0b9",
+          "#ccc7db",
+          "#f0ecfc"
+        ]
+      },
+      "violet-lift": {
+        "role": "secondary",
+        "displayName": "Violet Text",
+        "tonalRamp": [
+          "#0e051e",
+          "#251a3d",
+          "#413362",
+          "#63518d",
+          "#8576ad",
+          "#a89ccc",
+          "#cdc4eb",
+          "#f0ebff"
+        ]
+      },
+      "ground-violet": {
+        "role": "secondary",
+        "displayName": "Violet Tint",
+        "tonalRamp": [
+          "#0c0816",
+          "#231e32",
+          "#3f3852",
+          "#605779",
+          "#827b9a",
+          "#a6a0bb",
+          "#ccc7dd",
+          "#efecfd"
+        ]
+      },
+      "ember": {
+        "role": "tertiary",
+        "displayName": "Tournament Ember",
+        "tonalRamp": [
+          "#170600",
+          "#391600",
+          "#622b00",
+          "#914509",
+          "#bb6730",
+          "#d99167",
+          "#f7bc9a",
+          "#feeadf"
+        ]
+      },
+      "ember-on": {
+        "role": "tertiary",
+        "displayName": "Ink on Ember",
+        "tonalRamp": [
+          "#130804",
+          "#2d1e16",
+          "#4c382d",
+          "#71574a",
+          "#937a6e",
+          "#b5a095",
+          "#d8c7be",
+          "#f9ebe5"
+        ]
+      },
+      "ground-ember": {
+        "role": "tertiary",
+        "displayName": "Ember Tint",
+        "tonalRamp": [
+          "#140803",
+          "#2e1d14",
+          "#4e372c",
+          "#735647",
+          "#957a6c",
+          "#b69f93",
+          "#d9c6bc",
+          "#faebe4"
+        ]
+      },
+      "gold": {
+        "role": "tertiary",
+        "displayName": "Value Gold",
+        "tonalRamp": [
+          "#100a00",
+          "#2a2002",
+          "#4b3b07",
+          "#735a04",
+          "#967e38",
+          "#b7a36c",
+          "#daca9e",
+          "#faeecd"
+        ]
+      },
+      "gold-on": {
+        "role": "tertiary",
+        "displayName": "Ink on Gold",
+        "tonalRamp": [
+          "#0e0b05",
+          "#252117",
+          "#423d2f",
+          "#645d4c",
+          "#86806f",
+          "#aaa496",
+          "#cfcabf",
+          "#f2eee6"
+        ]
+      },
+      "azure": {
+        "role": "neutral",
+        "displayName": "Logo Azure",
+        "tonalRamp": [
+          "#010231",
+          "#0a1857",
+          "#1d3484",
+          "#3453b9",
+          "#587ad8",
+          "#82a2f1",
+          "#b5cafc",
+          "#e8eefe"
+        ]
+      },
+      "crimson": {
+        "role": "data",
+        "displayName": "Live Crimson",
+        "tonalRamp": [
+          "#1f0002",
+          "#45020c",
+          "#75071c",
+          "#ac1730",
+          "#d44953",
+          "#f17c7f",
+          "#feb4b3",
+          "#fee9e8"
+        ]
+      },
+      "crimson-lift": {
+        "role": "data",
+        "displayName": "Error Text",
+        "tonalRamp": [
+          "#1e0103",
+          "#3f0d13",
+          "#65242a",
+          "#923f45",
+          "#b4666a",
+          "#d39091",
+          "#f2babb",
+          "#ffe8e8"
+        ]
+      },
+      "win": {
+        "role": "data",
+        "displayName": "Win",
+        "tonalRamp": [
+          "#001001",
+          "#002b05",
+          "#004b10",
+          "#0a7220",
+          "#47944d",
+          "#78b77b",
+          "#a9daa9",
+          "#d5fad5"
+        ]
+      },
+      "loss": {
+        "role": "data",
+        "displayName": "Loss",
+        "tonalRamp": [
+          "#1e0102",
+          "#460107",
+          "#731017",
+          "#a42b2f",
+          "#c65956",
+          "#e48781",
+          "#fcb6b0",
+          "#ffe9e7"
+        ]
+      },
+      "draw": {
+        "role": "data",
+        "displayName": "Draw",
+        "tonalRamp": [
+          "#080b11",
+          "#1d222a",
+          "#373e48",
+          "#565e6b",
+          "#79818d",
+          "#9ea5b0",
+          "#c5cbd4",
+          "#eaeff5"
+        ]
+      },
+      "ladder-tcg": {
+        "role": "data",
+        "displayName": "TCG Ladder",
+        "tonalRamp": [
+          "#000f04",
+          "#002a12",
+          "#004a24",
+          "#0a703b",
+          "#139953",
+          "#62bb7f",
+          "#9addad",
+          "#cbfdd8"
+        ]
+      },
+      "ladder-genesys": {
+        "role": "data",
+        "displayName": "Genesys Ladder",
+        "tonalRamp": [
+          "#1c0013",
+          "#3f0130",
+          "#6c0454",
+          "#9f137d",
+          "#c24d9e",
+          "#e07ebf",
+          "#fdade0",
+          "#fee7f5"
+        ]
+      },
+      "series-1": {
+        "role": "data",
+        "displayName": "Chart Series 1",
+        "tonalRamp": [
+          "#000d17",
+          "#012537",
+          "#05425f",
+          "#13658d",
+          "#3989b5",
+          "#6fadd2",
+          "#a2d2f0",
+          "#def2ff"
+        ]
+      },
+      "series-2": {
+        "role": "data",
+        "displayName": "Chart Series 2",
+        "tonalRamp": [
+          "#1b0400",
+          "#3e1101",
+          "#692305",
+          "#9c3a11",
+          "#c75c34",
+          "#e48969",
+          "#fdb8a0",
+          "#ffe9e2"
+        ]
+      },
+      "series-3": {
+        "role": "data",
+        "displayName": "Chart Series 3",
+        "tonalRamp": [
+          "#0d0c00",
+          "#252302",
+          "#433f06",
+          "#676001",
+          "#8c8302",
+          "#b0a943",
+          "#d3cf84",
+          "#f5f2ba"
+        ]
+      },
+      "series-4": {
+        "role": "data",
+        "displayName": "Chart Series 4",
+        "tonalRamp": [
+          "#000b1d",
+          "#012242",
+          "#053e6f",
+          "#115fa4",
+          "#3f84c9",
+          "#72a9e4",
+          "#a3cffe",
+          "#e3f0ff"
+        ]
+      },
+      "series-5": {
+        "role": "data",
+        "displayName": "Chart Series 5",
+        "tonalRamp": [
+          "#130900",
+          "#2f1e01",
+          "#523705",
+          "#7b5612",
+          "#a7761c",
+          "#cc9b4c",
+          "#ebc389",
+          "#feecd2"
+        ]
+      },
+      "series-6": {
+        "role": "data",
+        "displayName": "Chart Series 6",
+        "tonalRamp": [
+          "#1c0011",
+          "#3b0d29",
+          "#5f2447",
+          "#8a3f6b",
+          "#ac668d",
+          "#cc8faf",
+          "#ebbad3",
+          "#fee7f3"
+        ]
+      },
+      "tier-iron": {
+        "role": "data",
+        "displayName": "Tier: Iron",
+        "tonalRamp": [
+          "#090b0e",
+          "#1f2225",
+          "#3a3d42",
+          "#5a5e64",
+          "#7c8186",
+          "#a1a5aa",
+          "#c8cbcf",
+          "#eceff2"
+        ]
+      },
+      "tier-bronze": {
+        "role": "data",
+        "displayName": "Tier: Bronze",
+        "tonalRamp": [
+          "#160700",
+          "#361903",
+          "#5d2f08",
+          "#874d20",
+          "#a9724c",
+          "#c89979",
+          "#e8c2a8",
+          "#feeadd"
+        ]
+      },
+      "tier-silver": {
+        "role": "data",
+        "displayName": "Tier: Silver",
+        "tonalRamp": [
+          "#090b10",
+          "#1e2228",
+          "#383d46",
+          "#575e69",
+          "#7a818b",
+          "#9fa5ae",
+          "#c6cbd2",
+          "#ebeff4"
+        ]
+      },
+      "tier-gold": {
+        "role": "data",
+        "displayName": "Tier: Gold",
+        "tonalRamp": [
+          "#100a00",
+          "#2a2002",
+          "#4b3b07",
+          "#735a04",
+          "#967e38",
+          "#b7a36c",
+          "#daca9e",
+          "#faeecd"
+        ]
+      },
+      "tier-platinum": {
+        "role": "data",
+        "displayName": "Tier: Platinum",
+        "tonalRamp": [
+          "#000f07",
+          "#032919",
+          "#09492f",
+          "#046f48",
+          "#3e936a",
+          "#73b592",
+          "#a5d9bc",
+          "#d3f9e3"
+        ]
+      },
+      "tier-diamond": {
+        "role": "data",
+        "displayName": "Tier: Diamond",
+        "tonalRamp": [
+          "#000b1f",
+          "#012146",
+          "#043c77",
+          "#1c5da7",
+          "#4b82c7",
+          "#79a7e2",
+          "#a9cefd",
+          "#e4f0fe"
+        ]
+      },
+      "tier-master": {
+        "role": "data",
+        "displayName": "Tier: Master",
+        "tonalRamp": [
+          "#190018",
+          "#3b0339",
+          "#601a5d",
+          "#8b3486",
+          "#ad5ea7",
+          "#cd8ac7",
+          "#ecb6e7",
+          "#ffe5fc"
+        ]
+      },
+      "tier-omega": {
+        "role": "data",
+        "displayName": "Tier: Omega",
+        "tonalRamp": [
+          "#000e0f",
+          "#012828",
+          "#054747",
+          "#136b6c",
+          "#1e9293",
+          "#36babb",
+          "#83dcdc",
+          "#bdfdfc"
+        ]
+      },
+      "type-normal": {
+        "role": "data",
+        "displayName": "Card Type: Normal",
+        "tonalRamp": [
+          "#0e0b00",
+          "#272201",
+          "#463e05",
+          "#695f11",
+          "#90811c",
+          "#b3a656",
+          "#d6cd8f",
+          "#f7f0c2"
+        ]
+      },
+      "type-effect": {
+        "role": "data",
+        "displayName": "Card Type: Effect",
+        "tonalRamp": [
+          "#1c0200",
+          "#400d01",
+          "#6d1d02",
+          "#a1330d",
+          "#c85a3a",
+          "#e5886d",
+          "#fdb7a2",
+          "#fee9e3"
+        ]
+      },
+      "type-ritual": {
+        "role": "data",
+        "displayName": "Card Type: Ritual",
+        "tonalRamp": [
+          "#000d18",
+          "#00243b",
+          "#004165",
+          "#0a6495",
+          "#3e87ba",
+          "#72acd7",
+          "#a3d1f3",
+          "#e0f1ff"
+        ]
+      },
+      "type-spell": {
+        "role": "data",
+        "displayName": "Card Type: Spell",
+        "tonalRamp": [
+          "#001004",
+          "#002a0f",
+          "#014b20",
+          "#0b7036",
+          "#379655",
+          "#6fb881",
+          "#a2dbae",
+          "#d1fbd9"
+        ]
+      },
+      "type-trap": {
+        "role": "data",
+        "displayName": "Card Type: Trap",
+        "tonalRamp": [
+          "#1b0110",
+          "#41012c",
+          "#6e034d",
+          "#a21174",
+          "#ca4597",
+          "#e779b9",
+          "#fcb0d9",
+          "#ffe7f3"
+        ]
+      },
+      "type-fusion": {
+        "role": "data",
+        "displayName": "Card Type: Fusion",
+        "tonalRamp": [
+          "#0e0129",
+          "#28005c",
+          "#451b8b",
+          "#6638c2",
+          "#8665e0",
+          "#a891f8",
+          "#ccc1fc",
+          "#eeecfe"
+        ]
+      },
+      "type-synchro": {
+        "role": "data",
+        "displayName": "Card Type: Synchro",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#212222",
+          "#3c3d3d",
+          "#5c5e5e",
+          "#7f8080",
+          "#a3a5a5",
+          "#c9cbcb",
+          "#eeefef"
+        ]
+      },
+      "type-xyz": {
+        "role": "data",
+        "displayName": "Card Type: Xyz",
+        "tonalRamp": [
+          "#0b0b0e",
+          "#212126",
+          "#3c3c43",
+          "#5d5d65",
+          "#7f7f87",
+          "#a4a4ab",
+          "#cacacf",
+          "#eeeef2"
+        ]
+      },
+      "type-link": {
+        "role": "data",
+        "displayName": "Card Type: Link",
+        "tonalRamp": [
+          "#020034",
+          "#081360",
+          "#192f90",
+          "#2f4ec8",
+          "#5377e6",
+          "#7da0fd",
+          "#b5cafb",
+          "#e7eeff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Hero",
+        "purpose": "The one hero line per page, sentence case."
+      },
+      "headline": {
+        "displayName": "Page title",
+        "purpose": "Page titles."
+      },
+      "headline-sm": {
+        "displayName": "Section heading",
+        "purpose": "Section headings and dialog titles."
+      },
+      "title": {
+        "displayName": "Card title",
+        "purpose": "Card and panel titles."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The line under a hero."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Body copy."
+      },
+      "body-strong": {
+        "displayName": "Body strong",
+        "purpose": "Names and emphasis in body copy."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Second lines."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Captions."
+      },
+      "action": {
+        "displayName": "Button",
+        "purpose": "Button labels at 40px and 32px."
+      },
+      "action-lg": {
+        "displayName": "Large button",
+        "purpose": "Labels of 52px buttons."
+      },
+      "label": {
+        "displayName": "Mono label",
+        "purpose": "Eyebrows, tabs, nav links, segments, field labels, timestamps. Uppercase."
+      },
+      "label-strong": {
+        "displayName": "Mono label strong",
+        "purpose": "Emphasised labels and chips."
+      },
+      "label-sm": {
+        "displayName": "Mono label small",
+        "purpose": "Chips, table headers and meta. Never below 11px."
+      },
+      "data": {
+        "displayName": "Mono data",
+        "purpose": "Passcodes, handles and code-like values."
+      },
+      "figure-lg": {
+        "displayName": "Stat figure",
+        "purpose": "The value in a stat cell. Tabular figures."
+      },
+      "figure": {
+        "displayName": "Row figure",
+        "purpose": "Elo, ranks and scores in rows. Tabular figures."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Only beside the logo."
+      }
+    },
+    "shadows": [
+      {
+        "name": "offset-azure",
+        "value": "4px 4px 0 #3d5fc9",
+        "purpose": "The primary button at rest: a hard, blur-free plate, drawn as a drop-shadow so it follows the chamfer."
+      },
+      {
+        "name": "offset-azure-press",
+        "value": "2px 2px 0 #3d5fc9",
+        "purpose": "The primary button on hover, as it slides into its plate."
+      },
+      {
+        "name": "lift",
+        "value": "0 16px 40px rgba(0, 0, 0, 0.5)",
+        "purpose": "Floating layers only: menus, lookup results, the chat dock, dialogs, the nav drawer."
+      },
+      {
+        "name": "glow-live",
+        "value": "0 0 10px rgba(0, 253, 255, 0.6)",
+        "purpose": "Only the live dot and a live bracket match."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 2px #090b12, 0 0 0 4px #5bbfcd",
+        "purpose": "Focus on unchamfered elements."
+      },
+      {
+        "name": "tab-active",
+        "value": "inset 0 -2px 0 #5bbfcd",
+        "purpose": "The active tab and the current nav link."
+      },
+      {
+        "name": "selected",
+        "value": "inset 2px 0 0 #5bbfcd",
+        "purpose": "The bar on the left of a selected row and your own row."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0, 0, 0.2, 1)",
+        "purpose": "Default easing for state changes."
+      },
+      {
+        "name": "duration-state",
+        "value": "200ms",
+        "purpose": "Hover and press transitions on controls and cards."
+      },
+      {
+        "name": "drawer-in",
+        "value": "220ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "The nav drawer sliding in."
+      },
+      {
+        "name": "pop",
+        "value": "700ms cubic-bezier(.34, 1.56, .64, 1)",
+        "purpose": "The icon of a live art card springing on hover."
+      },
+      {
+        "name": "shake",
+        "value": "200ms ease-in-out",
+        "purpose": "A refused action, such as an add the deck rules reject."
+      },
+      {
+        "name": "blink",
+        "value": "1.4s ease-in-out infinite",
+        "purpose": "The live dot. Stops under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px",
+        "note": "Below it the top navigation folds into the drawer."
+      },
+      {
+        "name": "ad-rails",
+        "value": "1366px–1620px",
+        "note": "The page column narrows to 100% minus 340px so the ad rails clear it."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action per view: cyan on a hard azure plate that it slides into on hover.",
+      "html": "<button class=\"ds-btn-primary\"><span>Join tournament</span></button>",
+      "css": ".ds-btn-primary { font-family: Figtree, system-ui, -apple-system, sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.01em; height: 40px; padding: 0; border: 0; background: none; color: var(--color-cyan-on, #05121c); filter: drop-shadow(4px 4px 0 var(--color-azure, #3d5fc9)); margin: 0 4px 4px 0; cursor: pointer; transition: transform 200ms cubic-bezier(0, 0, 0.2, 1), filter 200ms cubic-bezier(0, 0, 0.2, 1); } .ds-btn-primary span { display: flex; align-items: center; height: 100%; padding: 0 20px; background: var(--color-cyan, #5bbfcd); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); } .ds-btn-primary:hover { transform: translate(2px, 2px); filter: drop-shadow(2px 2px 0 var(--color-azure, #3d5fc9)); } .ds-btn-primary:active { transform: translate(4px, 4px); filter: none; } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-cyan, #5bbfcd); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Every other action: a light-steel edge around a fill that steps up on hover and press.",
+      "html": "<button class=\"ds-btn-secondary\"><span>Export</span></button>",
+      "css": ".ds-btn-secondary { font-family: Figtree, system-ui, -apple-system, sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.01em; height: 40px; padding: 1px; border: 0; background: var(--color-line-strong, #9fabc2); color: var(--color-ink, #f1f3f9); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); cursor: pointer; } .ds-btn-secondary span { display: flex; align-items: center; height: 100%; padding: 0 19px; background: var(--color-surface-100, #10131d); clip-path: polygon(7.6px 0, 100% 0, 100% calc(100% - 7.6px), calc(100% - 7.6px) 100%, 0 100%, 0 7.6px); transition: background 200ms cubic-bezier(0, 0, 0.2, 1); } .ds-btn-secondary:hover span { background: var(--color-surface-300, #222636); } .ds-btn-secondary:active span { background: var(--color-surface-400, #2e3346); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-cyan, #5bbfcd); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A chamfered well with a mono label above and one line of help below; the edge turns cyan on focus.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field__label\">Deck name</span><span class=\"ds-field__plate\"><input class=\"ds-field__input\" placeholder=\"Sky Striker\" /></span><span class=\"ds-field__help\">Shown on your profile and in tournaments.</span></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; width: 280px; } .ds-field__label { font-family: 'Space Mono', ui-monospace, SFMono-Regular, monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-muted, #afb6c7); } .ds-field__plate { display: flex; height: 40px; padding: 1px; background: var(--color-line-mid, #40475e); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); transition: background 200ms; } .ds-field__plate:hover { background: var(--color-line-strong, #9fabc2); } .ds-field__plate:focus-within { background: var(--color-cyan, #5bbfcd); padding: 2px; } .ds-field__input { font-family: Figtree, system-ui, -apple-system, sans-serif; flex: 1; min-width: 0; border: 0; outline: 0; padding: 0 12px; font-size: 15px; background: var(--color-surface-200, #181c28); color: var(--color-ink, #f1f3f9); clip-path: polygon(7.4px 0, 100% 0, 100% calc(100% - 7.4px), calc(100% - 7.4px) 100%, 0 100%, 0 7.4px); } .ds-field__input::placeholder { color: var(--color-ink-muted, #afb6c7); } .ds-field__help { font-family: Figtree, system-ui, -apple-system, sans-serif; font-size: 12px; color: var(--color-ink-muted, #afb6c7); }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Mono status labels edged in their tone; only the most important one in a set is filled, and LIVE always is.",
+      "html": "<span class=\"ds-chips\"><span class=\"ds-chip\"><b>TCG</b></span><span class=\"ds-chip ds-chip--ember\"><b>Open</b></span><span class=\"ds-chip ds-chip--live\"><b><i></i>Live</b></span></span>",
+      "css": ".ds-chips { display: inline-flex; gap: 8px; } .ds-chip { font-family: 'Space Mono', ui-monospace, SFMono-Regular, monospace; display: inline-flex; height: 24px; padding: 1px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-dim, #cad0de); background: var(--color-line-mid, #40475e); clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); } .ds-chip b { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; font-weight: 700; background: var(--color-surface-200, #181c28); clip-path: polygon(5.6px 0, 100% 0, 100% calc(100% - 5.6px), calc(100% - 5.6px) 100%, 0 100%, 0 5.6px); } .ds-chip--ember { color: var(--color-ember, #ff9858); background: var(--color-ember, #ff9858); } .ds-chip--live { background: var(--color-crimson, #d02940); color: var(--color-ink, #f1f3f9); } .ds-chip--live b { background: transparent; } .ds-chip--live i { width: 6px; height: 6px; border-radius: 9999px; background: currentColor; animation: ds-blink 1.4s ease-in-out infinite; } @keyframes ds-blink { 50% { opacity: 0.35; } } @media (prefers-reduced-motion: reduce) { .ds-chip--live i { animation: none; } }"
+    },
+    {
+      "name": "Notched Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A graphite block with a 1px edge and one notch at the top-right; no shadow.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card__in\"><p class=\"ds-card__eyebrow\"><i></i>Tournament</p><h3 class=\"ds-card__title\">Genesys Weekly</h3><p class=\"ds-card__body\">Swiss, Bo3, 0–150 points. Registration closes in 2 hours.</p></div></article>",
+      "css": ".ds-card { width: 300px; padding: 1px; background: var(--color-line-mid, #40475e); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); transition: background 200ms; } .ds-card:hover { background: var(--color-line-strong, #9fabc2); } .ds-card__in { padding: 19px; background: var(--color-surface-100, #10131d); clip-path: polygon(0 0, calc(100% - 11.6px) 0, 100% 11.6px, 100% 100%, 0 100%); } .ds-card__eyebrow { font-family: 'Space Mono', ui-monospace, SFMono-Regular, monospace; display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-muted, #afb6c7); } .ds-card__eyebrow i { width: 6px; height: 6px; background: var(--color-ember, #ff9858); } .ds-card__title { font-family: Figtree, system-ui, -apple-system, sans-serif; margin: 0 0 6px; font-size: 20px; font-weight: 800; line-height: 1.2; color: var(--color-ink, #f1f3f9); } .ds-card__body { font-family: Figtree, system-ui, -apple-system, sans-serif; margin: 0; font-size: 15px; line-height: 24px; color: var(--color-ink-dim, #cad0de); }"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Mono labels over a hairline; the active one is white over a 2px cyan underline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\" class=\"ds-tab\">Overview</button><button role=\"tab\" aria-selected=\"false\" class=\"ds-tab\">Matches</button><button role=\"tab\" aria-selected=\"false\" class=\"ds-tab\">Decks</button></div>",
+      "css": ".ds-tabs { display: flex; width: 420px; box-shadow: inset 0 -1px 0 var(--color-line, #262b3b); } .ds-tab { font-family: 'Space Mono', ui-monospace, SFMono-Regular, monospace; flex: 1; height: 44px; border: 0; background: transparent; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-muted, #afb6c7); cursor: pointer; transition: color 200ms; } .ds-tab:hover { color: var(--color-ink, #f1f3f9); } .ds-tab[aria-selected='true'] { color: var(--color-ink, #f1f3f9); box-shadow: inset 0 -2px 0 var(--color-cyan, #5bbfcd); } .ds-tab:focus-visible { outline: 2px solid var(--color-cyan, #5bbfcd); outline-offset: -2px; }"
+    },
+    {
+      "name": "Stat Grid",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Figures in a hairline grid: a 1px gap over the line colour, Oxanium tabular figures, a mono label under each.",
+      "html": "<dl class=\"ds-stats\"><div><dt>Elo</dt><dd>1 842</dd></div><div><dt>Win rate</dt><dd>58.3%</dd></div><div><dt>Record</dt><dd>240–163–9</dd></div></dl>",
+      "css": ".ds-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; width: 560px; margin: 0; background: var(--color-line, #262b3b); box-shadow: 0 0 0 1px var(--color-line, #262b3b); } .ds-stats div { display: flex; flex-direction: column-reverse; gap: 8px; padding: 18px 16px; background: var(--color-surface-100, #10131d); } .ds-stats dt { font-family: 'Space Mono', ui-monospace, SFMono-Regular, monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-muted, #afb6c7); } .ds-stats dd { font-family: Oxanium, 'Chakra Petch', system-ui, sans-serif; font-variant-numeric: tabular-nums; margin: 0; font-size: 40px; font-weight: 700; line-height: 1; white-space: nowrap; color: var(--color-ink, #f1f3f9); }"
+    },
+    {
+      "name": "Result Pill",
+      "kind": "custom",
+      "refersTo": "chip",
+      "description": "Win, loss and draw always carry their letter, so the colour is never the only cue.",
+      "html": "<span class=\"ds-results\"><span class=\"ds-res ds-res--w\">W</span><span class=\"ds-res ds-res--l\">L</span><span class=\"ds-res ds-res--d\">D</span></span>",
+      "css": ".ds-results { display: inline-flex; gap: 4px; } .ds-res { font-family: 'Space Mono', ui-monospace, SFMono-Regular, monospace; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 2px; font-size: 11px; font-weight: 700; color: var(--color-space-000, #090b12); } .ds-res--w { background: var(--color-win, #98f59c); } .ds-res--l { background: var(--color-loss, #ff7c77); } .ds-res--d { background: var(--color-draw, #aab4c3); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Duelist's Lobby",
+    "overview": "Omega Hub is the room players walk through between duels: where they check the meta, their own numbers, their decks and the next tournament before going back to the game. Like a good game lobby, it is calm in its surfaces and lively in its details. The ground is deep graphite-navy and dark only; one cyan accent carries every action; shapes are crisp, chamfered plates that read as a game client rebuilt by a current studio.\n\nData screens (standings, statistics, decklists) are dense and exact, because the ranked player reading them wants the numbers, not decoration. Personality lives at the edges: two host characters, KurAI and ShirAI, speak in short lines; one hard azure plate sits under the primary button; and each section of the site takes its own accent for navigation and highlights. About 60% of any page is neutral ground, 30% is panel and hairline structure, and 10% is accent.\n\nThe system rejects softness: no rounded cards, no blurred shadows on surfaces, no gradients on controls, no emoji. Contrast is set by APCA targets and checked against WCAG, and every colour that carries meaning is checked under colour-blindness simulation.",
+    "keyCharacteristics": [
+      "Dark only, on a graphite-navy ground (`space-000`) with surfaces that step up in lightness.",
+      "One control colour, cyan; one section accent per page on top of it.",
+      "Corners cut at 45° instead of rounded; 1px hairlines for structure, 2px cyan edges for selection and focus.",
+      "Three type families in fixed lanes: Figtree for words, Space Mono for labels, Oxanium for figures.",
+      "Flat at rest: depth comes from surface steps, with one hard offset and one soft shadow for floating layers.",
+      "Two host characters in full colour, used sparingly."
+    ],
+    "rules": [
+      {
+        "name": "The One Control Colour Rule",
+        "body": "Cyan is the only colour for actions everywhere. Each page adds one section accent for navigation and highlights: cyan for ranked and statistics, ember for tournaments, violet for community, gold for value. Never a second brand colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never Colour Alone Rule",
+        "body": "Every state carries a second cue: results their letter, presence a shape, tiers their name, LIVE its label and dot, errors an icon and a sentence. When two colours must be told apart, they differ in lightness, not only in hue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Colour-Blind Mode Rule",
+        "body": "A complete colour-blind mode is a product requirement. Every colour that carries meaning (results, card frames and types, tiers, banlist limits, chart series) needs its colour-blind value. The one swap defined so far turns win and loss into blue (`#85c3ff`) and orange (`#fd923e`), a pair that stays apart in every simulation; the rest of the mode is still to be designed.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lanes Rule",
+        "body": "Each family keeps its lane: Oxanium never sets a sentence, mono never sets a paragraph, and Figtree never sets a label.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Capitals Rule",
+        "body": "Titles and buttons are sentence or title case. Only mono labels are uppercase, and they never drop below 11px or lose their tracking. Hierarchy comes from size and family, not from colour or capitals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Surfaces Rule",
+        "body": "Cards and panels never take a drop shadow. Only the primary button's plate, floating layers and the live dot cast anything.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Cut Corner Rule",
+        "body": "Nothing is rounded except presence dots, the live dot and data-bar ends. Two opposite cuts on controls, one notch on containers.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep cyan as the only control colour, and add one section accent per page for navigation and highlights.",
+      "Do build every surface from the neutral steps, and change state by one step of lightness, not by a new hue.",
+      "Do cut corners: two opposite corners on controls, one top-right notch on containers.",
+      "Do use 1px hairlines for structure and 2px cyan edges for selection and focus.",
+      "Do keep focus visible on every interactive element as a 2px cyan outline offset by 3px.",
+      "Do set every number in Oxanium with tabular figures and format it the way players read it: \"1 842\" Elo, \"58.3%\", \"240–163–9\".",
+      "Do pair every win, loss, presence or status colour with a letter, word or shape.",
+      "Do state provenance next to figures (\"Updated 19:42\", \"4,812 games\").",
+      "Do show the hosts in full colour, and give any other decorative art a duotone with a cyan or indigo wash.",
+      "Do give every meaningful colour a value in the colour-blind mode."
+    ],
+    "donts": [
+      "Don't round anything except presence dots, the live dot and the ends of data bars (2px).",
+      "Don't use drop shadows on cards or panels.",
+      "Don't type text in capitals; only mono labels are uppercase.",
+      "Don't tell two states apart by hue alone.",
+      "Don't use the full-strength logo cyan (`cyan-glow`) as a fill or as text. It is only a light.",
+      "Don't add gradient slabs, inner glows, bevels, emoji, outline icons or stock photos.",
+      "Don't size a control to its English label, because the interface is translated."
+    ]
+  }
+}
