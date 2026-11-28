@@ -38,9 +38,9 @@ const BASE_NAVBAR_ITEMS: NavbarItem[] = [
       { item: "Banlist Creator", to: "https://duelistsunite.org/banlist-creator/" },
       { item: "Card Maker", to: "https://duelistsunite.org/card-creator/" },
       { item: "Pack Opener", to: "https://duelistsunite.org/pack-opener/" },
-      { item: "Forum", to: "https://forum.duelistsunite.org/" },
     ],
   },
+  { item: "Forum", to: "https://forum.duelistsunite.org/" },
 ]
 
 export const HOME_NAVBAR_ITEMS: NavbarItem[] = [

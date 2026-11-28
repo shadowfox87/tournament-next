@@ -66,6 +66,16 @@ const NavbarCell = ({ entry, pathname }: { entry: NavbarItem; pathname: string }
   const [isOpen, setIsOpen] = useState(false)
   const active = isActive(pathname, entry)
 
+  // A top-level cell stays a plain word: the new tab is announced, not drawn.
+  if (entry.to && isExternal(entry.to)) {
+    return (
+      <a href={entry.to} {...NEW_TAB} className={twMerge(CELL, CELL_IDLE)}>
+        {entry.item}
+        <span className="sr-only">(opens in a new tab)</span>
+      </a>
+    )
+  }
+
   if (entry.to) {
     return (
       <Link
