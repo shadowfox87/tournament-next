@@ -161,15 +161,6 @@
     clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 0 100%);
   }
 
-  /* The wiki index's ground: a cyan and an azure haze from the top corners. */
-  .wiki-ground {
-    background-color: var(--color-space-000);
-    background-image:
-      radial-gradient(ellipse 60% 420px at 18% -120px, color-mix(in srgb, var(--color-cyan) 8%, transparent), transparent 70%),
-      radial-gradient(ellipse 55% 380px at 88% -100px, color-mix(in srgb, var(--color-azure) 12%, transparent), transparent 70%);
-    background-repeat: no-repeat;
-  }
-
   /* A GFM task box. An input has no ::before, so it can't take `.cut`: same 4px chamfer, clipped. */
   .wiki-check {
     position: absolute;

@@ -6,7 +6,6 @@ type TopicCopy = {
   /** On the filter chips, where the full label doesn't fit. */
   chip: string
   blurb: string
-  phoneBlurb: string
 }
 
 export const WIKI_TOPICS: Record<WikiTopic, TopicCopy> = {
@@ -14,25 +13,21 @@ export const WIKI_TOPICS: Record<WikiTopic, TopicCopy> = {
     label: 'Getting started',
     chip: 'Getting started',
     blurb: 'Install the client, learn the duel screen and go online.',
-    phoneBlurb: 'Install, learn the duel screen, go online.',
   },
   meta: {
     label: 'Meta & tier lists',
     chip: 'Meta',
-    blurb: 'What wins on the ranked ladders, read from real matches.',
-    phoneBlurb: 'What wins on the ranked ladders.',
+    blurb: 'Weekly meta reports and tier lists from the ranked ladders.',
   },
   formats: {
     label: 'Formats & rules',
     chip: 'Formats',
     blurb: 'Card pools, banlists and how Omega scripts rulings.',
-    phoneBlurb: 'Card pools, banlists and rulings.',
   },
   support: {
     label: 'Support',
     chip: 'Support',
     blurb: 'Fix crashes, find answers and report bugs.',
-    phoneBlurb: 'Fix crashes and report bugs.',
   },
 }
 

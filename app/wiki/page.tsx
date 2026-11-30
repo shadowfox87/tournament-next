@@ -1,20 +1,21 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { headers } from 'next/headers'
-import { twMerge } from 'tailwind-merge'
 import { AdBanner } from '@omega/ads/ad-banner'
-import { WIKI_CHIP, WIKI_SCROLL_ROW } from '@omega/wiki'
+import { Button, Eyebrow, Field, Select, TextInput } from '@omega-hub/ds'
 import { userName } from '@omega/wiki/article'
+import { LocalDay } from '@omega/wiki/local-day'
 import { WikiSearch } from '@omega/wiki/wiki-search'
 import { Footer } from '@ui/footer'
 import { Header } from '@ui/header'
-import { buttonClasses } from '@ui/button'
 import { can, listAllArticles, listArticles, listAuthors, type ArticleQuery } from '@utils/articles'
 import { getMeServer } from '@utils/auth'
 import { log } from '@utils/log'
 import { pageMetadata } from '@utils/metadata'
 import { isWikiTopic, TOPIC_IDS, topicOf, WIKI_TOPICS } from '@utils/wiki-topics'
 import { ArticleList, type ListOption } from './ArticleList'
-import { hasMetaSection, IndexAside, MetaSection, StartHere, TopicsSection } from './sections'
+import { hasMetaSection, IndexAside, MetaSection, StartSection, TopicsSection, WeekTicker } from './sections'
+import './wiki.css'
 
 export const metadata = pageMetadata({
   title: 'Omega Wiki',
@@ -23,14 +24,10 @@ export const metadata = pageMetadata({
     'Formats, banlists, rulings and client guides for YGO Omega, written and kept current by Duelists Unite editors.',
 })
 
-type Params = { q?: string; author?: string; status?: string; sort?: string; from?: string; to?: string; topic?: string }
+type Params = { q?: string; author?: string; status?: string; sort?: string; from?: string; to?: string; topic?: string; tab?: string }
 type WikiRouteProps = { searchParams: Promise<Params> }
 
-const TOOL_LINK = 'whitespace-nowrap text-cyan signal underline-offset-4 hover:text-ink hover:underline'
-const FIELD = 'flex min-w-0 flex-col gap-1.5 text-ink-muted signal'
-const CONTROL = 'cut flex min-h-11 items-center px-3 text-sm text-ink [--edge:var(--color-line-strong)] [--fill:var(--color-surface-200)]'
-const INPUT = 'w-full bg-transparent outline-none [color-scheme:dark]'
-const AD_BAND = 'mx-auto w-full max-w-page px-gutter'
+const TOOL_LINK = 'whitespace-nowrap text-cyan-lift signal underline-offset-4 hover:text-ink hover:underline'
 
 /** `most-read` isn't an API sort (it answers 400): the page orders the whole list by views itself. */
 const SORTS = {
@@ -41,6 +38,15 @@ const SORTS = {
   'updated-asc': 'Last edited, oldest first',
 } as const
 type SortKey = keyof typeof SORTS
+
+/** The list's heading says its order. */
+const HEADINGS: Record<SortKey, string> = {
+  'published-desc': 'Every guide, newest first',
+  'published-asc': 'Every guide, oldest first',
+  'most-read': 'Every guide, most read first',
+  'updated-desc': 'Every guide, last edited first',
+  'updated-asc': 'Every guide, longest unedited first',
+}
 
 /** A reader's orders. The edit dates are an editor's, in Filters. */
 const READER_SORTS: SortKey[] = ['published-desc', 'published-asc', 'most-read']
@@ -84,6 +90,7 @@ const WikiPage = async ({ searchParams }: WikiRouteProps) => {
     to: dateOr(params.to),
   }
   const filtered = !!(query.search || query.author || query.status || query.from || query.to || topic)
+  const topicOnly = !!topic && !(query.search || query.author || query.status || query.from || query.to)
   /** Everything behind the Filters disclosure. A non-zero count keeps it open, so an active filter is never hidden. */
   const refinements = [query.author, query.status, query.from, query.to, sort === 'updated'].filter(Boolean).length
   /** Neither a topic nor views exist in the API: both need the whole list here, so they don't paginate. */
@@ -102,6 +109,8 @@ const WikiPage = async ({ searchParams }: WikiRouteProps) => {
     authorsLoad,
   ])
   const published = (index?.articles ?? []).filter((article) => article.publishedAt)
+  const latest = published.reduce<string | undefined>((day, { updatedAt }) => (!day || updatedAt > day ? updatedAt : day), undefined)
+  const mostRead = published.reduce<(typeof published)[number] | undefined>((top, article) => ((article.views ?? 0) > (top?.views ?? 0) ? article : top), undefined)
   const listed = (page?.articles ?? []).filter((article) => !topic || topicOf(article) === topic)
   const first = {
     articles: sortKey === 'most-read' ? listed.toSorted((a, b) => (b.views ?? 0) - (a.views ?? 0)) : listed,
@@ -118,10 +127,15 @@ const WikiPage = async ({ searchParams }: WikiRouteProps) => {
     return `/wiki${search.size ? `?${search}` : ''}#articles`
   }
 
-  // Counts per topic are section 01's: chips carrying them too pushed the sort onto a second row.
   const topics: ListOption[] = [
-    { label: 'All', to: indexHref({ topic: undefined }), on: !topic },
-    ...TOPIC_IDS.map((id) => ({ label: WIKI_TOPICS[id].chip, to: indexHref({ topic: id }), on: topic === id })),
+    { label: 'All', to: indexHref({ topic: undefined }), on: !topic, count: filtered && !topicOnly ? undefined : published.length },
+    ...TOPIC_IDS.map((id) => ({
+      label: WIKI_TOPICS[id].chip,
+      to: indexHref({ topic: id }),
+      on: topic === id,
+      // The whole index's counts: they say nothing about a narrower list.
+      count: filtered && !topicOnly ? undefined : published.filter((article) => topicOf(article) === id).length,
+    })),
   ]
   const sorts: ListOption[] = READER_SORTS.map((key) => ({
     label: SORTS[key],
@@ -136,67 +150,47 @@ const WikiPage = async ({ searchParams }: WikiRouteProps) => {
       {topic ? <input type="hidden" name="topic" value={topic} /> : null}
       {isEditor ? null : <input type="hidden" name="sort" value={sortKey} />}
 
-      <label className={FIELD}>
-        Author
-        <span className={twMerge(CONTROL, 'min-w-45')}>
-          <select name="author" defaultValue={query.author ?? ''} className={INPUT}>
-            <option value="">Anyone</option>
-            {authors.map((author) => (
-              <option key={author.id} value={author.id}>
-                {userName(author)}
-              </option>
-            ))}
-          </select>
-        </span>
-      </label>
+      <Field label="Author">
+        <Select
+          name="author"
+          defaultValue={query.author ?? ''}
+          options={[{ value: '', label: 'Anyone' }, ...authors.map((author) => ({ value: author.id, label: userName(author) }))]}
+        />
+      </Field>
 
       {isEditor ? (
         <>
-          <label className={FIELD}>
-            Status
-            <span className={CONTROL}>
-              <select name="status" defaultValue={query.status ?? ''} className={INPUT}>
-                <option value="">All</option>
-                <option value="published">Published</option>
-                <option value="draft">Drafts</option>
-              </select>
-            </span>
-          </label>
-          <label className={FIELD}>
-            Order
-            <span className={CONTROL}>
-              <select name="sort" defaultValue={sortKey} className={INPUT}>
-                {Object.entries(SORTS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </span>
-          </label>
+          <Field label="Status">
+            <Select
+              name="status"
+              defaultValue={query.status ?? ''}
+              options={[
+                { value: '', label: 'All' },
+                { value: 'published', label: 'Published' },
+                { value: 'draft', label: 'Drafts' },
+              ]}
+            />
+          </Field>
+          <Field label="Order">
+            <Select name="sort" defaultValue={sortKey} options={Object.entries(SORTS).map(([value, label]) => ({ value, label }))} />
+          </Field>
         </>
       ) : null}
 
-      <label className={FIELD}>
-        {sort === 'updated' ? 'Edited from' : 'Published from'}
-        <span className={CONTROL}>
-          <input type="date" name="from" defaultValue={query.from ?? ''} className={INPUT} />
-        </span>
-      </label>
-      <label className={FIELD}>
-        To
-        <span className={CONTROL}>
-          <input type="date" name="to" defaultValue={query.to ?? ''} className={INPUT} />
-        </span>
-      </label>
+      <Field label={sort === 'updated' ? 'Edited from' : 'Published from'}>
+        <TextInput type="date" name="from" defaultValue={query.from ?? ''} className="[color-scheme:dark]" />
+      </Field>
+      <Field label="To">
+        <TextInput type="date" name="to" defaultValue={query.to ?? ''} className="[color-scheme:dark]" />
+      </Field>
 
-      <button type="submit" className={buttonClasses({ variant: 'secondary', size: 'signal' })}>
+      <Button type="submit" variant="secondary" size="mono-md">
         Apply
-      </button>
+      </Button>
       {filtered || sortKey !== 'published-desc' ? (
-        <Link href="/wiki#articles" className="inline-flex min-h-11 items-center signal-strong hover:text-ink">
+        <Button href="/wiki#articles" variant="ghost" size="mono-md">
           Clear
-        </Link>
+        </Button>
       ) : null}
     </form>
   )
@@ -204,92 +198,111 @@ const WikiPage = async ({ searchParams }: WikiRouteProps) => {
   return (
     <>
       <Header />
-      <main className="wiki-ground flex min-h-dvh flex-col overflow-x-clip pt-15">
-        <section className="dots border-b border-line">
-          <div className="mx-auto flex w-full max-w-page flex-wrap items-stretch gap-12 px-gutter pt-10 pb-8 sm:pt-16 sm:pb-14">
-            <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4.5 sm:gap-6">
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                <div className="flex items-center gap-2 sm:gap-2.5">
-                  <span aria-hidden className="size-2 bg-gold" />
-                  <span className="text-ink-muted signal">Omega Wiki · Reference</span>
-                </div>
-                {isEditor || isAdmin ? (
-                  <nav aria-label="Editor tools" className="ml-auto flex flex-wrap items-center gap-x-5 gap-y-3">
-                    {isAdmin ? (
-                      <Link href="/wiki/panel" className={TOOL_LINK}>
-                        Editors panel
+      <main className="flex min-h-dvh flex-col overflow-x-clip bg-space-000 text-ink-dim">
+        <header className="wk-hero">
+          <Image src="/omega-mark.png" alt="" width={760} height={760} sizes="760px" aria-hidden className="wk-mark" />
+          <div className="wk-hero-in">
+            <div className="wk-hero-copy">
+              {isEditor || isAdmin ? (
+                <nav aria-label="Editor tools" className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                  {isEditor && me ? (
+                    <>
+                      <Button href="/wiki/new" variant="secondary" size="sm">
+                        New article
+                      </Button>
+                      <Link href={`/wiki?author=${me.id}#articles`} className={TOOL_LINK}>
+                        My articles
                       </Link>
-                    ) : null}
-                    {isEditor && me ? (
-                      <>
-                        <Link href={`/wiki?author=${me.id}#articles`} className={TOOL_LINK}>
-                          My articles
-                        </Link>
-                        <Link href="/wiki/new" className={buttonClasses({ variant: 'primary', size: 'sm' })}>
-                          New article
-                        </Link>
-                      </>
-                    ) : null}
-                  </nav>
-                ) : null}
-              </div>
-
-              <h1 className="text-5xl/none text-ink display-hero sm:text-[72px]">Omega Wiki</h1>
-              <p className="max-w-140 text-base/[26px] text-ink-dim sm:text-lg/7">
-                Formats, banlists, rulings and the client itself, explained by the people who script them.
-              </p>
-
-              <div className="mt-1 flex w-full max-w-170 flex-col gap-2.5 sm:mt-2 sm:gap-3">
-                <WikiSearch defaultQuery={query.search} keep={{ topic, sort: params.sort, author: query.author, status: query.status, from: query.from, to: query.to }} />
-                <div className={twMerge('flex items-center gap-2', WIKI_SCROLL_ROW)}>
-                  <span className="mr-1 shrink-0 text-ink-muted signal-sm">Popular</span>
-                  {POPULAR.map(({ label, to }) => (
-                    <Link key={to} href={to} className={twMerge(WIKI_CHIP, 'min-h-10 sm:min-h-8')}>
-                      {label}
+                    </>
+                  ) : null}
+                  {isAdmin ? (
+                    <Link href="/wiki/panel" className={TOOL_LINK}>
+                      Editors panel
                     </Link>
-                  ))}
-                </div>
+                  ) : null}
+                </nav>
+              ) : null}
+              <Eyebrow
+                tone="cyan"
+                // On a phone the date takes its own line instead of running off the screen.
+                className="flex-wrap"
+                meta={
+                  latest ? (
+                    <>
+                      {published.length} articles · Updated <LocalDay iso={latest} />
+                    </>
+                  ) : undefined
+                }
+              >
+                Omega Wiki
+              </Eyebrow>
+              <h1 className="wk-h1 title display-hero">Formats, banlists, rulings and the client, explained</h1>
+              <p className="max-w-135 text-ink-dim lead">
+                Written by the people who script them. Find a guide, or look up any card by name or passcode.
+              </p>
+              <WikiSearch cards={params.tab === 'cards'} defaultQuery={query.search} keep={{ topic, sort: params.sort, author: query.author, status: query.status, from: query.from, to: query.to }} />
+              <div className="wk-popular">
+                <span className="mr-1 text-ink-muted signal-sm">Popular</span>
+                {POPULAR.map(({ label, to }) => (
+                  <Button key={to} href={to} variant="secondary" size="mono">
+                    {label}
+                  </Button>
+                ))}
               </div>
             </div>
-
-            <StartHere className="flex-[1_1_340px] max-sm:hidden" />
           </div>
-        </section>
+        </header>
 
-        <div className="px-gutter pt-6 sm:hidden">
-          <StartHere />
+        <WeekTicker articles={published} />
+
+        <div className="wk-after">
+          <div aria-hidden className="wk-bg">
+            <Image src="/home-art.webp" alt="" fill sizes="100vw" />
+          </div>
+          <div aria-hidden className="wk-bg wk-bg--end">
+            <Image src="/home-art.webp" alt="" fill sizes="100vw" />
+          </div>
+
+          <AdBanner id="ad-top" placement="content" slim className="wk-adband" />
+
+          <StartSection />
+          {published.length ? <TopicsSection articles={published} /> : null}
+          <MetaSection articles={published} host={listed.length > 0} />
+
+          <ArticleList
+            key={JSON.stringify({ query, topic, sortKey })}
+            first={first}
+            query={query}
+            num={String(2 + (published.length ? 1 : 0) + (hasMetaSection(published) ? 1 : 0)).padStart(2, '0')}
+            heading={query.search ? `Titles matching “${query.search}”` : HEADINGS[sortKey]}
+            total={whole ? listed.length : filtered || isEditor ? undefined : index ? published.length : undefined}
+            topics={topics}
+            sorts={sorts}
+            mostRead={mostRead?.slug}
+            filters={filters}
+            filtersOpen={refinements > 0}
+            note={isEditor ? <p className="text-ink-muted signal-sm">Drafts are shown to you</p> : null}
+            aside={<IndexAside />}
+            empty={
+              !page
+                ? { host: 'shirai', mood: 'unplugged', title: "Couldn't load the articles", note: 'The wiki did not answer. Reload the page in a moment.' }
+                : filtered
+                  ? {
+                      host: 'kurai',
+                      mood: 'surprised',
+                      title: 'No articles match',
+                      note: 'Try a shorter search, or clear the filters.',
+                      line: 'Zero results. Even my worst hands do better.',
+                      clear: true,
+                    }
+                  : { host: 'shirai', mood: 'teach', title: 'No articles yet', note: isEditor ? 'Start with New article above.' : 'Editors are writing the first ones.' }
+            }
+          />
+
+          <AdBanner id="ad-bottom" placement="content" className="wk-adband" />
         </div>
-
-        <AdBanner id="ad-top" placement="content" className={twMerge(AD_BAND, 'pt-10 sm:pt-14')} />
-
-        {published.length ? <TopicsSection articles={published} /> : null}
-        <MetaSection articles={published} />
-
-        <ArticleList
-          key={JSON.stringify({ query, topic, sortKey })}
-          first={first}
-          query={query}
-          num={hasMetaSection(published) ? '03' : '02'}
-          heading={query.search ? `Titles matching “${query.search}”` : 'All articles'}
-          total={whole ? listed.length : filtered || isEditor ? undefined : index ? published.length : undefined}
-          topics={topics}
-          sorts={sorts}
-          filters={filters}
-          filtersOpen={refinements > 0}
-          note={isEditor ? <p className="text-ink-muted signal-sm">Drafts are shown to you</p> : null}
-          aside={<IndexAside articles={published} />}
-          empty={
-            !page
-              ? { title: "Couldn't load the articles", note: 'The wiki API did not answer. Reload the page in a moment.' }
-              : filtered
-                ? { title: 'No articles match', note: 'Try a shorter search, or clear the topic filter.', clear: true }
-                : { title: 'No articles yet', note: isEditor ? 'Start with New article above.' : 'Editors are writing the first ones.' }
-          }
-        />
-
-        <AdBanner id="ad-bottom" placement="content" className={twMerge(AD_BAND, 'pt-10 sm:pt-0 sm:pb-18')} />
       </main>
-      <Footer className="mt-10 sm:mt-0" />
+      <Footer />
     </>
   )
 }

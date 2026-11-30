@@ -1,0 +1,133 @@
+/* Wiki index: page layout only, from the "Wiki home" canvas. Components keep their own styles from @omega-hub/ds.
+   Same rhythm as the landing (app/home/home.css). Desktop from 1101px, tablet from 721px. */
+
+.wk-sec { max-width: var(--container-page); margin: 0 auto; padding-top: 72px; width: 100%; box-sizing: border-box; }
+.wk-body { padding: 32px var(--spacing-gutter) 0; display: flex; flex-direction: column; gap: 24px; }
+.wk-h2 { margin: 0; color: var(--color-ink); }
+
+@keyframes wkBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes wkTick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Hero: copy and search over the mark. The site header is fixed and 60px tall, so the padding clears it first. */
+.wk-hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--color-line); }
+.wk-mark { position: absolute; right: -120px; top: 50%; width: 760px; height: 760px; transform: translateY(-50%); opacity: 0.08; pointer-events: none; }
+.wk-hero-in { position: relative; max-width: var(--container-page); margin: 0 auto; padding: calc(60px + 64px) var(--spacing-gutter) 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px; box-sizing: border-box; }
+.wk-hero-copy { flex: 0 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.wk-h1 { margin: 0; color: var(--color-ink); max-width: 620px; }
+.wk-search { display: flex; flex-direction: column; gap: 12px; max-width: 600px; }
+.wk-search-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.wk-popular { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Ticker */
+.wk-ticker { display: flex; align-items: stretch; height: 48px; background: var(--color-surface-100); border-bottom: 1px solid var(--color-line); overflow: hidden; }
+.wk-ticker__tag { flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 0 20px; background: var(--color-surface-200); border-right: 1px solid var(--color-line-mid); color: var(--color-ink); }
+.wk-ticker__tag i { width: 8px; height: 8px; transform: rotate(45deg); background: var(--color-gold); }
+.wk-ticker__view { flex: 1 1 auto; overflow: hidden; display: flex; align-items: center; }
+.wk-ticker__track { display: flex; gap: 48px; width: max-content; padding-left: 32px; animation: wkTick 40s linear infinite; }
+.wk-ticker:hover .wk-ticker__track { animation-play-state: paused; }
+.wk-tick { display: flex; align-items: center; gap: 10px; white-space: nowrap; color: var(--color-ink-dim); }
+.wk-tick b { font-weight: 700; color: var(--color-ink); }
+.wk-tick__lad { display: inline-flex; align-items: center; gap: 6px; color: var(--color-ink-muted); }
+.wk-tick__lad i { width: 8px; height: 8px; }
+
+/* Background art: under the first sections, fading out, faint again before the footer */
+.wk-after { position: relative; isolation: isolate; padding-bottom: 80px; }
+.wk-bg img { object-fit: cover; object-position: center top; }
+.wk-bg--end img { object-position: center bottom; }
+.wk-bg { position: absolute; left: 0; top: 0; width: 100%; height: 2400px; z-index: -1; pointer-events: none; opacity: 0.4; -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, #000 22%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0) 100%); mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, #000 22%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0) 100%); }
+.wk-bg--end { top: auto; bottom: 0; height: 1600px; opacity: 0.26; -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.4) 45%, rgba(0, 0, 0, 0) 100%); mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.4) 45%, rgba(0, 0, 0, 0) 100%); }
+
+/* Ad band between the ticker and the first section */
+.wk-adband { max-width: var(--container-page); margin: 0 auto; padding: 32px var(--spacing-gutter) 0; box-sizing: border-box; }
+.wk-adband + .wk-sec { padding-top: 56px; }
+
+/* 01 Quest: three steps on a dashed track with lozenge nodes */
+.wk-quest { list-style: none; margin: 0; padding: 30px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; position: relative; }
+.wk-quest::before { content: ""; position: absolute; top: 7px; left: 8px; right: 8px; border-top: 2px dashed var(--color-line-mid); }
+.wk-step { position: relative; min-width: 0; display: flex; }
+.wk-step__node { position: absolute; top: -30px; left: 1px; width: 12px; height: 12px; transform: rotate(45deg); background: var(--color-space-000); border: 2px solid var(--color-cyan); }
+.wk-step__node--on { background: var(--color-cyan); }
+.wk-step__box { flex: 1; min-width: 0; --cut: var(--cut-md); --fill: var(--color-surface-100); --edge: var(--color-line-mid); display: flex; align-items: center; gap: 16px; padding: 14px 18px 14px 14px; min-height: 124px; box-sizing: border-box; color: var(--color-ink); text-decoration: none; transition: transform 120ms ease-out; }
+.wk-step__box:hover { --fill: var(--color-surface-300); --edge: var(--color-line-strong); transform: translateY(-4px); color: var(--color-ink); }
+.wk-step__art { flex-shrink: 0; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; background-color: var(--color-surface-200); background-image: radial-gradient(rgba(142, 166, 199, 0.16) 1px, rgba(0, 0, 0, 0) 1.5px); background-size: 12px 12px; border: 1px solid var(--color-line); }
+.wk-step__box:hover .wk-step__art > * { animation: wkBob 1.6s ease-in-out infinite; }
+.wk-step__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+
+/* 02 Topics */
+.wk-topics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; grid-auto-rows: 1fr; }
+.wk-topics > * { height: 100%; }
+
+/* 03 Meta: head with KurAi, then the report beside the two ladders */
+.wk-meta-head { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: end; }
+.wk-meta-head h2 { grid-column: span 2; }
+.wk-meta { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+.wk-meta > :first-child { min-width: 0; }
+.wk-ladders { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 20px; min-width: 0; }
+
+/* 04 Articles + aside */
+.wk-split { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
+/* A VIP has neither the offer nor the ad: the list takes the column. */
+.wk-split:has(> .wk-aside:empty) { grid-template-columns: minmax(0, 1fr); }
+.wk-split > .wk-aside:empty { display: none; }
+.wk-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.wk-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.wk-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.wk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.wk-more { display: flex; justify-content: center; }
+.wk-aside { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+/* Tablet */
+@media (max-width: 1100px) {
+  .wk-hero-in { padding-top: calc(60px + 48px); gap: 24px; }
+  .wk-h1 { font-size: 52px; }
+  .wk-mark { width: 600px; height: 600px; right: -160px; top: 38%; }
+  .wk-quest { grid-template-columns: minmax(0, 1fr); padding: 0 0 0 34px; gap: 14px; }
+  .wk-quest::before { top: 8px; bottom: 8px; left: 7px; right: auto; border-top: 0; border-left: 2px dashed var(--color-line-mid); }
+  .wk-step__node { top: 50%; left: -33px; margin-top: -8px; }
+  .wk-step__box { min-height: 112px; }
+  .wk-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wk-meta-head { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wk-meta-head h2 { grid-column: span 1; }
+  .wk-meta { grid-template-columns: minmax(0, 1fr); }
+  .wk-ladders { grid-template-rows: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wk-split { grid-template-columns: minmax(0, 1fr); }
+  .wk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wk-aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+
+/* Phone */
+.wk-phone { display: none; }
+@media (max-width: 720px) {
+  .wk-phone { display: revert; }
+  .wk-not-phone { display: none; }
+  .wk-sec { padding-top: 48px; }
+  .wk-body { padding-top: 24px; }
+  .wk-hero-in { padding: calc(60px + 40px) var(--spacing-gutter) 24px; gap: 16px; }
+  .wk-h1 { font-size: 38px; }
+  .wk-adband { padding-top: 24px; }
+  .wk-adband + .wk-sec { padding-top: 40px; }
+  .wk-mark { width: 440px; height: 440px; right: -180px; top: 30%; }
+  .wk-ticker__tag span { display: none; }
+  .wk-ticker__tag { padding: 0 14px; }
+  .wk-step__art { width: 72px; height: 72px; }
+  .wk-step__art img { width: 64px !important; height: 64px !important; }
+  /* The collapsed list shows five here, nine elsewhere. */
+  .wk-grid--short > :nth-child(n + 6) { display: none; }
+  .wk-step__box { gap: 12px; padding: 12px; min-height: 96px; }
+  .wk-topics { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+  .wk-meta-head { grid-template-columns: minmax(0, 1fr); }
+  .wk-ladders { grid-template-columns: minmax(0, 1fr); }
+  .wk-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .wk-aside { grid-template-columns: minmax(0, 1fr); }
+  .wk-bg { height: 1700px; }
+  .wk-bg--end { height: 1200px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wk-ticker__track, .wk-step__box:hover .wk-step__art > * { animation: none; }
+  .wk-step__box { transition: none; }
+  .wk-step__box:hover { transform: none; }
+  /* Standing still, the rest of the ticker is reached by scrolling, and its second copy isn't needed. */
+  .wk-ticker__view { overflow-x: auto; }
+  .wk-tick[aria-hidden="true"] { display: none; }
+}
