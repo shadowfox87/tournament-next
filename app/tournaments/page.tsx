@@ -16,7 +16,7 @@ const EMPTY: TournamentPage = { tournaments: [], nextCursor: null }
 const PAGE_SIZE = 20
 const HOUR_MS = 3_600_000
 const WEEK_MS = 7 * 24 * HOUR_MS
-/** Cards under "Next up". */
+/** The next one and the three after it. */
 const NEXT_UP = 4
 
 /** The page still reads with the API down: a failed call logs and contributes nothing. */
