@@ -1,9 +1,7 @@
 'use client'
 
-import { useSyncExternalStore } from "react";
 import { useLocale } from "next-intl";
-
-const subscribe = () => () => {}
+import { useIsBrowser } from "./use-is-browser";
 
 /**
  * Formats an ISO date in the app's locale and the reader's time zone. The server can't know the
@@ -11,7 +9,7 @@ const subscribe = () => () => {}
  */
 export const LocalTime = ({ iso, options }: { iso: string; options: Intl.DateTimeFormatOptions }) => {
   const locale = useLocale()
-  const isBrowser = useSyncExternalStore(subscribe, () => true, () => false)
+  const isBrowser = useIsBrowser()
   const date = new Date(iso)
 
   return (
