@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "pnpm@11.1.2",
   "scripts": {
-    "dev": "next dev -p 5173",
+    "dev": "node scripts/dev.mjs",
     "build": "next build",
     "start": "next start -p 5173",
     "lint": "eslint",
