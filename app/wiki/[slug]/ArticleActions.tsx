@@ -1,26 +1,24 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { Button, Panel } from '@omega-hub/ds'
 import { useAuth } from '@contexts/auth/auth.context'
-import { GHOST_ACTION } from '@omega/wiki'
-import { buttonClasses } from '@ui/button'
 import { WikiApiError, can, canDelete, deleteArticle, updateArticle } from '@utils/articles'
 
 type ArticleActionsProps = {
   slug: string
   authorId: string
   published: boolean
+  /** Above the controls: the article's dates. */
+  children?: React.ReactNode
 }
-
-const DANGER = 'min-h-10.5 w-full border border-loss text-loss hover:bg-loss hover:text-space-000 signal-chip cursor-pointer'
 
 /**
  * Editor controls on an article. They are rendered from the viewer's `permissions`, which the
  * server revalidates on every route: hiding a button is courtesy, not security.
  */
-export const ArticleActions = ({ slug, authorId, published }: ArticleActionsProps) => {
+export const ArticleActions = ({ slug, authorId, published, children }: ArticleActionsProps) => {
   const { user } = useAuth()
   const router = useRouter()
   const [busy, setBusy] = useState<'publish' | 'delete' | null>(null)
@@ -63,47 +61,39 @@ export const ArticleActions = ({ slug, authorId, published }: ArticleActionsProp
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <Link href={`/wiki/${slug}/edit`} className={GHOST_ACTION}>
+    <Panel tone="framed" label="Editing" className="flex flex-col gap-2">
+      {children}
+      <Button href={`/wiki/${slug}/edit`} variant="secondary" size="mono-md">
         Edit article
-      </Link>
-      <Link href={`/wiki/${slug}/history`} className={GHOST_ACTION}>
+      </Button>
+      <Button href={`/wiki/${slug}/history`} variant="secondary" size="mono-md">
         History
-      </Link>
+      </Button>
 
-      <button
-        type="button"
-        onClick={togglePublished}
-        disabled={busy !== null}
-        className={buttonClasses({ variant: published ? 'ghost' : 'primary', size: 'mono' }) + ' min-h-10.5 w-full'}
-      >
+      <Button variant={published ? 'ghost' : 'primary'} size="mono-md" onClick={togglePublished} disabled={busy !== null}>
         {busy === 'publish' ? 'Saving…' : published ? 'Unpublish' : 'Publish'}
-      </button>
+      </Button>
 
       {canDelete(user, authorId) ? (
         confirming ? (
           <div className="flex gap-2">
-            <button type="button" onClick={remove} disabled={busy !== null} className={DANGER}>
+            <Button variant="danger" size="mono-md" onClick={remove} disabled={busy !== null} className="flex-1">
               {busy === 'delete' ? 'Deleting…' : 'Confirm delete'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirming(false)}
-              className={buttonClasses({ variant: 'ghost', size: 'mono' }) + ' min-h-10.5'}
-            >
+            </Button>
+            <Button variant="ghost" size="mono-md" onClick={() => setConfirming(false)}>
               Cancel
-            </button>
+            </Button>
           </div>
         ) : (
-          <button type="button" onClick={() => setConfirming(true)} className={DANGER}>
+          <Button variant="danger-outline" size="mono-md" onClick={() => setConfirming(true)}>
             Delete article
-          </button>
+          </Button>
         )
       ) : null}
 
-      <p aria-live="polite" className="text-cyan signal-sm">
+      <p aria-live="polite" className="text-crimson-lift signal-sm empty:hidden">
         {error ?? (confirming ? 'This also deletes every revision.' : '')}
       </p>
-    </div>
+    </Panel>
   )
 }

@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 import { MediaCard } from '@omega-hub/ds'
-import { coverUrl } from '@omega/wiki/article'
+import { COVER_SIZES } from '@omega/wiki/article'
 import { LocalDay } from '@omega/wiki/local-day'
 import { getMetaArticles } from '@utils/articles'
 
@@ -24,7 +24,8 @@ export const MetaArticles = async () => {
             size="sm"
             layout="row"
             ratio="1200 / 630"
-            image={coverUrl(a.cover, 176)}
+            image={a.cover?.src}
+            imageSizes={COVER_SIZES.row}
             accent={ladder ? 'gold' : 'cyan'}
             className={ladder ? 'h-full bg-gold' : 'h-full'}
             eyebrow={<span className={ladder ? 'text-gold' : 'text-azure-lift'}>{ladder ? t('tierList', { ladder }) : t('report')}</span>}

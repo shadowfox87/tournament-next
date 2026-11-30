@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { twMerge } from 'tailwind-merge'
+import { Breadcrumbs, Button, SearchField } from '@omega-hub/ds'
 import { searchCards } from '@utils/cards'
 import type { CardArt } from '@utils/types'
 import { WIKI_PAD } from './wiki'
@@ -63,18 +64,14 @@ export const useCardSearch = (query: string, enabled = true) => {
 /** What a card search found: a status line and a link per card. */
 export const CardResults = ({ label, cards, className }: { label: string; cards: CardArt[]; className?: string }) => (
   <div className={twMerge('border-b border-cyan bg-ground-cyan py-3.5', className)} aria-live="polite">
-    <p className="text-cyan signal">{label}</p>
+    <p className="text-cyan-lift signal">{label}</p>
     {cards.length ? (
       <div className="mt-2.5 flex flex-wrap gap-2">
         {cards.map((card) => (
-          <Link
-            key={card.id}
-            href={`/wiki/card/${card.id}`}
-            className="inline-flex items-baseline gap-2 border border-line bg-space-000 px-2.75 py-1.75 text-ink caption font-bold hover:bg-cyan hover:text-cyan-on"
-          >
+          <Button key={card.id} href={`/wiki/card/${card.id}`} variant="secondary" size="sm" className="h-auto max-w-full py-1 whitespace-normal">
             <span>{card.name ?? 'Unknown card'}</span>
-            <span className="mono-handle">{card.id}</span>
-          </Link>
+            <span className="text-ink-muted data">{card.id}</span>
+          </Button>
         ))}
       </div>
     ) : null}
@@ -89,22 +86,17 @@ export const WikiBar = ({ section, placeholder, link }: WikiBarProps) => {
   return (
     <>
       <div className={`flex flex-wrap items-center gap-3.5 border-b border-line bg-ground-subtle py-2.75 ${WIKI_PAD}`}>
-        <span className="whitespace-nowrap text-ink-muted signal">Omega Wiki</span>
-        <span aria-hidden className="text-ink-muted mono-handle">/</span>
-        <span className="whitespace-nowrap text-ink-muted signal">{section}</span>
+        <Breadcrumbs items={[{ label: 'Omega Wiki', href: '/wiki' }, { label: section }]} />
 
-        <span className="min-w-0 flex-[1_1_12rem]">
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={placeholder}
-            aria-label="Search the card database"
-            className="w-full border border-surface-400 bg-surface-200 px-2.75 py-2.25 text-ink caption placeholder:text-ink-muted hover:border-ink-muted focus-visible:border-cyan"
-          />
-        </span>
+        <SearchField
+          label="Search the card database"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={placeholder}
+          className="min-w-0 flex-[1_1_12rem]"
+        />
 
-        <Link href={link.to} className="whitespace-nowrap text-cyan signal hover:text-cyan">
+        <Link href={link.to} className="whitespace-nowrap text-cyan-lift signal hover:text-ink">
           {link.label}
         </Link>
       </div>

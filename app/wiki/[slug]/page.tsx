@@ -3,12 +3,13 @@ import Link from 'next/link'
 import { headers } from 'next/headers'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { twMerge } from 'tailwind-merge'
+import { MediaCard, RailHead } from '@omega-hub/ds'
 import { LocalTime } from '@omega/profile/local-time'
-import { WIKI_ASIDE, WIKI_CARD, WIKI_PAD } from '@omega/wiki'
-import { ARTICLE_DATE_TIME, ArticleBody, ArticleByline, Byline, StatusChip, userName } from '@omega/wiki/article'
+import { ARTICLE_DATE_TIME, COMPACT, COVER_SIZES, StatusChip, userName } from '@omega/wiki/article'
 import { ArticleView } from '@omega/wiki/article-view'
 import { ArticleBar } from '@omega/wiki/article-bar'
+import { Glance } from '@omega/wiki/glance'
+import { LocalDay } from '@omega/wiki/local-day'
 import { articleShareUrl } from '@omega/wiki/share'
 import { ArticleComments } from '@omega/wiki/comments'
 import { HeaderSearch } from '@omega/wiki/wiki-search'
@@ -18,13 +19,14 @@ import { AdVideo } from '@omega/ads/ad-video'
 import { WIKI_BODY_ID } from '@utils/nitro-ads.const'
 import { Footer } from '@ui/footer'
 import { Header } from '@ui/header'
-import { Breadcrumbs } from '@ui/breadcrumbs'
-import { getArticle, getSocial } from '@utils/articles'
+import { getArticle, getLatestArticles, getSocial } from '@utils/articles'
 import { SITE_NAME } from '@utils/config'
 import { jsonLd, pageMetadata } from '@utils/metadata'
-import { renderArticle } from '@utils/remark'
 import type { Article, ArticleSeo, ArticleSocial } from '@utils/types'
-import { renderDocHtml } from '@utils/wiki-doc'
+import { docFromMarkdown, renderDocHtml } from '@utils/wiki-doc'
+import { keepReading, type NextArticle } from '@utils/wiki-keep-reading'
+import { topicOf, WIKI_TOPICS } from '@utils/wiki-topics'
+import { TOPIC_LOOK } from '../topic-look'
 import { ArticleActions } from './ArticleActions'
 
 type ArticleRouteProps = { params: Promise<{ slug: string }> }
@@ -40,17 +42,63 @@ const loadSocial = cache(async (slug: string) => getSocial(slug, (await headers(
 
 type SocialProps = { article: Article; social: ArticleSocial | null }
 
-const Bar = ({ article, social }: SocialProps) => (
-  <ArticleBar slug={article.slug} url={articleShareUrl(article.slug)} title={article.title} social={social} />
-)
-
-/** The banner sits between the article and the conversation, never inside either. */
-const Conversation = ({ article, social }: SocialProps) => (
+/** After the article, outside its ad-spaced column: was it useful, who answers for it, then the conversation. */
+const ArticleEnd = ({ article, social }: SocialProps) => (
   <>
+    <footer className="ar-endbar">
+      <p className="text-ink-muted signal-sm">Was this guide useful?</p>
+      <ArticleBar slug={article.slug} url={articleShareUrl(article.slug)} title={article.title} social={social} />
+      <p className="text-ink-dim body-sm">
+        Spotted a mistake?{' '}
+        <Link href="/wiki/bug-reports-how-to-report-a-ygo-omega-bug" className="font-bold text-cyan-lift hover:text-ink">
+          Tell the editors
+        </Link>{' '}
+        · Written by {userName(article.author)} · Updated <LocalDay iso={article.updatedAt} /> ·{' '}
+        <Link href={`/wiki/${article.slug}/history`} className="text-cyan-lift hover:text-ink">
+          History
+        </Link>
+      </p>
+    </footer>
+    {/* The banner sits between the article and the conversation, never inside either. */}
     <AdBanner id="ad-comments" placement="content" className="mt-12" />
     <ArticleComments slug={article.slug} initial={social?.comments ?? null} />
   </>
 )
+
+const KeepReading = ({ articles, stamp }: { articles: NextArticle[]; stamp?: string }) =>
+  articles.length ? (
+    <section aria-label="Keep reading" className="ar-wrap ar-more">
+      <RailHead as="h2" label="Keep reading" stamp={stamp} />
+      <div className="ar-more__grid">
+        {articles.map((article) => {
+          const topic = topicOf(article)
+          return (
+            <MediaCard
+              key={article.slug}
+              href={`/wiki/${article.slug}`}
+              image={article.cover?.src}
+              imageSizes={COVER_SIZES.grid}
+              size="sm"
+              accent={topic ? TOPIC_LOOK[topic].accent : 'cyan'}
+              eyebrow={topic ? WIKI_TOPICS[topic].label : undefined}
+              title={article.title}
+              titleAs="h3"
+              meta={
+                article.updatedAt ? (
+                  <>
+                    <LocalDay iso={article.updatedAt} />
+                    {article.views === undefined ? null : <> · {COMPACT.format(article.views)} views</>}
+                  </>
+                ) : undefined
+              }
+            >
+              {article.summary || null}
+            </MediaCard>
+          )
+        })}
+      </div>
+    </section>
+  ) : null
 
 /**
  * The head comes whole from `article.seo`, which the server derives from the saved doc: recomputing it
@@ -96,82 +144,7 @@ export async function generateMetadata({ params }: ArticleRouteProps): Promise<M
   return pageMetadata({ title: article.title, path: `/wiki/${article.slug}`, noIndex: !article.publishedAt })
 }
 
-/** Status, dates, history and the editing controls: shared by both article kinds. */
-const ArticleMeta = ({ article }: { article: Article }) => (
-  <div className={twMerge(WIKI_CARD, 'flex flex-col gap-3 p-5')}>
-    <dl className="flex flex-col gap-3">
-      <div>
-        <dt className="text-ink-muted signal">Status</dt>
-        <dd className="mt-1 text-sm/5 text-ink">
-          {article.publishedAt ? (
-            <>
-              Live since <LocalTime iso={article.publishedAt} options={ARTICLE_DATE_TIME} />
-            </>
-          ) : (
-            'Draft — not listed, not indexed'
-          )}
-        </dd>
-      </div>
-      <div>
-        <dt className="text-ink-muted signal">Created</dt>
-        <dd className="mt-1 text-ink-dim mono-data">
-          <LocalTime iso={article.createdAt} options={ARTICLE_DATE_TIME} />
-        </dd>
-      </div>
-    </dl>
-    <Link href={`/wiki/${article.slug}/history`} className="self-start signal-strong hover:text-ink">
-      Read the history →
-    </Link>
-    <ArticleActions slug={article.slug} authorId={article.author.id} published={!!article.publishedAt} />
-  </div>
-)
-
-/** Legacy Markdown article: one body, rendered as it always was. */
-const MarkdownArticle = async ({ article, social }: SocialProps) => {
-  const html = await renderArticle(article.body)
-  const published = !!article.publishedAt
-
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className={twMerge('min-w-0 py-[clamp(24px,3vw,40px)]', WIKI_PAD)}>
-        <article id={WIKI_BODY_ID}>
-          <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Omega Wiki', href: '/wiki' }, { label: article.title }]} />
-
-          <div className="mt-3 flex flex-wrap items-center gap-2.5">
-            <StatusChip publishedAt={article.publishedAt} />
-            {article.publishedAt ? null : <span className="text-ink-muted signal-sm">Only editors can see this page</span>}
-          </div>
-
-          <h1 className="mt-3.5 text-ink display-2">{article.title}</h1>
-
-          <p className="mt-3.5 flex flex-wrap items-center gap-x-3.5 gap-y-2 text-ink-muted body-sm">
-            <Byline user={article.author} />
-            <span aria-hidden>·</span>
-            <span>
-              updated <LocalTime iso={article.updatedAt} options={ARTICLE_DATE_TIME} />
-              {article.updatedBy ? ` by ${userName(article.updatedBy)}` : ''}
-            </span>
-          </p>
-
-          {published ? (
-            <div className="mt-7">
-              <Bar article={article} social={social} />
-            </div>
-          ) : null}
-          <AdVideo id="ad-video" className={published ? undefined : 'mt-7'} />
-          <ArticleBody html={html} className="mt-7" />
-        </article>
-        {published ? <Conversation article={article} social={social} /> : null}
-      </div>
-      <AdArticle targetId={WIKI_BODY_ID} />
-
-      <aside className={twMerge('border-line lg:border-l', WIKI_ASIDE)}>
-        <ArticleMeta article={article} />
-        <AdBanner id="ad-aside" placement="aside" />
-      </aside>
-    </div>
-  )
-}
+const LADDER_TAGS: Record<string, string> = { tcg: 'TCG', genesys: 'Genesys' }
 
 const ArticleRoute = async ({ params }: ArticleRouteProps) => {
   const { slug } = await params
@@ -186,36 +159,67 @@ const ArticleRoute = async ({ params }: ArticleRouteProps) => {
   const hub = article.links?.hub && !article.links.children.length ? await loadArticle(article.links.hub.slug).catch(() => null) : null
   const links = article.links && hub?.links ? { ...article.links, children: hub.links.children } : article.links
 
+  // A Markdown article reads as the blocks the editor would turn it into: one layout for both kinds.
+  const doc = article.doc ?? { ...docFromMarkdown(article.title, article.body), summary: article.summary }
+  const [html, index] = await Promise.all([renderDocHtml(doc), getLatestArticles(100)])
+  const topic = topicOf(article)
+  const views = social?.views
+
   return (
     <>
       <Header extra={<HeaderSearch />} />
-      <main className="flex min-h-dvh flex-col overflow-x-clip bg-space-000 pt-15">
+      <main className="flex min-h-dvh flex-col overflow-x-clip bg-space-000 pt-15 text-ink-dim">
         {/* `jsonLd` escapes `<`: the server doesn't, and a `</script>` in an FAQ answer would close the tag. */}
         {article.publishedAt && article.seo ? <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(article.seo.jsonLd)} /> : null}
 
         {/* The doc is the whole page: same JSON, same component as the editor preview. */}
-        {article.doc ? (
-          <ArticleView
-            doc={article.doc}
-            slug={article.slug}
-            html={await renderDocHtml(article.doc)}
-            links={links}
-            bodyId={WIKI_BODY_ID}
-            meta={
-              <ArticleByline user={article.author} updatedAt={article.updatedAt}>
-                {published ? <Bar article={article} social={social} /> : <StatusChip publishedAt={null} />}
-              </ArticleByline>
-            }
-            lead={<AdVideo id="ad-video" className="mb-5" />}
-            footer={published ? <Conversation article={article} social={social} /> : null}
-          >
-            <ArticleMeta article={article} />
-            <AdBanner id="ad-aside" placement="aside" />
-            <AdArticle targetId={WIKI_BODY_ID} />
-          </ArticleView>
-        ) : (
-          <MarkdownArticle article={article} social={social} />
-        )}
+        <ArticleView
+          doc={doc}
+          slug={article.slug}
+          html={html}
+          links={links}
+          bodyId={WIKI_BODY_ID}
+          meta={
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span>
+                {userName(article.author)} · <LocalDay iso={article.updatedAt} />
+                {views === undefined ? null : <> · {COMPACT.format(views)} views</>}
+              </span>
+              {published ? null : <StatusChip publishedAt={null} />}
+            </div>
+          }
+          glance={
+            <Glance
+              topic={topic ? WIKI_TOPICS[topic].label : undefined}
+              formats={doc.tags.flatMap((tag) => LADDER_TAGS[tag] ?? [])}
+              author={userName(article.author)}
+              updatedAt={article.updatedAt}
+              views={views}
+            />
+          }
+          lead={<AdVideo id="ad-video" className="mb-5" />}
+          footer={published ? <ArticleEnd article={article} social={social} /> : null}
+          more={
+            <KeepReading
+              articles={keepReading(article, article.links?.related ?? [], index)}
+              stamp={topic ? WIKI_TOPICS[topic].label : undefined}
+            />
+          }
+        >
+          <ArticleActions slug={article.slug} authorId={article.author.id} published={published}>
+            <p className="mb-1 text-ink-dim body-sm">
+              {article.publishedAt ? (
+                <>
+                  Live since <LocalTime iso={article.publishedAt} options={ARTICLE_DATE_TIME} />
+                </>
+              ) : (
+                'Draft: not listed, not indexed'
+              )}
+            </p>
+          </ArticleActions>
+          <AdBanner id="ad-aside" placement="aside" className="bg-transparent p-0" />
+          <AdArticle targetId={WIKI_BODY_ID} />
+        </ArticleView>
       </main>
       <Footer />
     </>

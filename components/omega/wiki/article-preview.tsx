@@ -1,6 +1,6 @@
 import { MediaCard } from '@omega-hub/ds'
 import type { WikiArticlePreview } from '@utils/wiki-article-preview'
-import { coverUrl } from './article'
+import { COVER_SIZES } from './article'
 
 /** An `[article=slug]` card inside a post: opens the other article in a new tab. */
 export const ArticlePreview = ({ slug, article }: { slug: string; article?: WikiArticlePreview | null }) => (
@@ -11,7 +11,8 @@ export const ArticlePreview = ({ slug, article }: { slug: string; article?: Wiki
     size="sm"
     ratio="4 / 3"
     accent="cyan"
-    image={coverUrl(article?.cover, 176)}
+    image={article?.cover?.src}
+    imageSizes={COVER_SIZES.row}
     imageAlt={article?.cover?.alt || ''}
     className="clear-both my-5"
     eyebrow={<span className="text-cyan">Wiki article ↗</span>}

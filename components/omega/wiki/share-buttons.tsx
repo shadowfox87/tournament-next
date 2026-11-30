@@ -2,10 +2,8 @@
 
 import { useState, useSyncExternalStore } from 'react'
 import { twMerge } from 'tailwind-merge'
-import { Icon } from '@ui/icon'
-import { buttonClasses } from '@ui/button'
+import { Button, Icon } from '@omega-hub/ds'
 import { shareLinks } from './share'
-import { WIKI_CHIP } from './wiki'
 
 const noSubscribe = () => () => {}
 /** The native share sheet exists on phones and some desktops; read after hydration, never during it. */
@@ -16,7 +14,7 @@ type ShareButtonsProps = {
   title: string
   /** What the row shares, when it isn't the page: `Share figure`. */
   label?: string
-  /** The 28px row a figure carries. */
+  /** The tighter row a figure carries. */
   small?: boolean
 }
 
@@ -25,7 +23,6 @@ export const ShareButtons = ({ url, title, label = 'Share', small }: ShareButton
   const canShare = useCanShare()
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const chip = twMerge(WIKI_CHIP, 'min-h-8 px-3', small && 'min-h-7 px-2.5')
 
   const copy = () =>
     navigator.clipboard.writeText(url).then(
@@ -42,32 +39,31 @@ export const ShareButtons = ({ url, title, label = 'Share', small }: ShareButton
       <div className={twMerge('flex flex-wrap items-center justify-end gap-1.5 sm:gap-2', canShare && 'max-sm:hidden')}>
         <span className="mr-1 text-ink-muted signal-sm">{label}</span>
         {shareLinks(url, title).map((link) => (
-          <a key={link.id} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={`Share on ${link.label}`} className={chip}>
+          <Button
+            key={link.id}
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Share on ${link.label}`}
+            variant="secondary"
+            size="mono"
+            className={small ? 'min-h-7 px-2.5' : undefined}
+          >
             {link.label}
-          </a>
+          </Button>
         ))}
-        <button
-          type="button"
-          onClick={copy}
-          aria-label="Copy link"
-          title="Copy link"
-          className={twMerge(WIKI_CHIP, 'size-9 justify-center px-0', small && 'size-7')}
-        >
+        <Button onClick={copy} aria-label="Copy link" title="Copy link" variant="secondary" size="icon-sm" className={small ? 'size-7' : undefined}>
           <Icon name={copied ? 'check' : 'copy'} size={small ? 14 : 16} />
-        </button>
+        </Button>
       </div>
       {canShare ? (
-        <button
-          type="button"
-          onClick={() => navigator.share({ title, url }).catch(() => {})}
-          className={twMerge(buttonClasses({ variant: 'secondary', size: 'signal' }), 'sm:hidden')}
-        >
+        <Button onClick={() => navigator.share({ title, url }).catch(() => {})} variant="secondary" size="signal" className="sm:hidden">
           <Icon name="share" size={16} />
           {label}
-        </button>
+        </Button>
       ) : null}
       {/* Never display:none: a live region that appears with its text isn't announced. */}
-      <p aria-live="polite" className="basis-full text-right text-cyan signal-sm empty:hidden">
+      <p aria-live="polite" className="basis-full text-right text-cyan-lift signal-sm empty:hidden">
         {error ?? (copied ? 'Link copied.' : '')}
       </p>
     </div>

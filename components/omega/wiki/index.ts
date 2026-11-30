@@ -1,24 +1,2 @@
 export { WikiBar } from './wiki-bar'
-export {
-  AsideBlock,
-  Callout,
-  FactRows,
-  GHOST_ACTION,
-  LINK,
-  Prose,
-  SourceBlock,
-  Tile,
-  TileGrid,
-  TonePill,
-  WIKI_ASIDE,
-  WIKI_CARD,
-  WIKI_CHIP,
-  WIKI_CHIP_ON,
-  WIKI_PAD,
-  WIKI_RAIL,
-  WIKI_SCROLL_ROW,
-  WIKI_TILE,
-  WikiHead,
-  WikiSection,
-  WikiTable,
-} from './wiki'
+export { Callout, LINK, WIKI_PAD } from './wiki'

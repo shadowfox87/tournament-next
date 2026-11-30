@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { headers } from 'next/headers'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { twMerge } from 'tailwind-merge'
+import { Breadcrumbs, EmptyBox } from '@omega-hub/ds'
 import { LocalTime } from '@omega/profile/local-time'
 import { WIKI_PAD, WikiBar } from '@omega/wiki'
 import { ARTICLE_DATE_TIME, ArticleBody, Byline } from '@omega/wiki/article'
@@ -9,7 +10,7 @@ import { Footer } from '@ui/footer'
 import { Header } from '@ui/header'
 import { getArticle, getRevision, getRevisions } from '@utils/articles'
 import { noIndexMetadata } from '@utils/metadata'
-import { WikiBlocks } from '@omega/wiki/blocks'
+import { ArticleBlocks } from '@omega/wiki/blocks'
 import { renderArticle } from '@utils/remark'
 import { renderDocHtml } from '@utils/wiki-doc'
 import { RestoreButton } from './RestoreButton'
@@ -57,18 +58,9 @@ const HistoryPage = async ({ params, searchParams }: HistoryRouteProps) => {
         />
 
         <div className={twMerge('py-[clamp(24px,3vw,40px)]', WIKI_PAD)}>
-          <nav aria-label="Breadcrumb" className="text-ink-muted signal-sm">
-            <Link href="/wiki" className="text-ink-muted hover:text-cyan">
-              Omega Wiki
-            </Link>{' '}
-            /{' '}
-            <Link href={`/wiki/${article.slug}`} className="text-ink-muted hover:text-cyan">
-              {article.slug}
-            </Link>{' '}
-            / history
-          </nav>
+          <Breadcrumbs items={[{ label: 'Omega Wiki', href: '/wiki' }, { label: article.title, href: `/wiki/${article.slug}` }, { label: 'History' }]} />
 
-          <h1 className="mt-4 text-ink display-2">{article.title}</h1>
+          <h1 className="mt-4 text-ink display-1">{article.title}</h1>
           <p className="mt-3 max-w-[62ch] text-ink-dim body">
             {revisions.length
               ? 'Every save is kept, newest first. Open one to read it as it stood, then restore it as a new edit.'
@@ -85,8 +77,8 @@ const HistoryPage = async ({ params, searchParams }: HistoryRouteProps) => {
                       href={`/wiki/${article.slug}/history?rev=${entry.id}`}
                       aria-current={current ? 'true' : undefined}
                       className={twMerge(
-                        'block px-4 py-3.5 hover:bg-ground-soft',
-                        current && 'bg-ground-subtle shadow-selected',
+                        'block px-4 py-3.5 hover:bg-surface-300',
+                        current && 'bg-ground-cyan shadow-selected hover:bg-ground-cyan',
                       )}
                     >
                       <span className="flex items-baseline justify-between gap-3">
@@ -96,7 +88,7 @@ const HistoryPage = async ({ params, searchParams }: HistoryRouteProps) => {
                         </span>
                       </span>
                       <span className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-ink-muted body-sm">
-                        <Byline user={entry.editor} size={18} />
+                        <Byline user={entry.editor} />
                         <LocalTime iso={entry.createdAt} options={ARTICLE_DATE_TIME} />
                       </span>
                     </Link>
@@ -111,22 +103,24 @@ const HistoryPage = async ({ params, searchParams }: HistoryRouteProps) => {
                   <p className="text-ink-muted signal-sm">
                     Revision #{revision.id} · saved <LocalTime iso={revision.createdAt} options={ARTICLE_DATE_TIME} />
                   </p>
-                  <h2 className="mt-2.5 text-ink display-4">{revision.title}</h2>
+                  <h2 className="mt-2.5 text-ink display-2">{revision.title}</h2>
 
                   <div className="mt-4">
                     <RestoreButton slug={article.slug} revisionId={revision.id} />
                   </div>
 
                   {revision.doc && docHtml ? (
-                    <WikiBlocks doc={revision.doc} html={docHtml} className="mt-6 border-t border-line pt-6" />
+                    <div className="mt-6 border-t border-line pt-6">
+                      <ArticleBlocks doc={revision.doc} html={docHtml} />
+                    </div>
                   ) : (
                     <ArticleBody html={html ?? ''} className="mt-6 border-t border-line pt-6" />
                   )}
                 </>
               ) : (
-                <p className="text-ink-muted body">
+                <EmptyBox title={rev ? 'Revision not found' : 'No revision open'}>
                   {rev ? 'That revision does not belong to this article.' : 'Pick a revision to read it.'}
-                </p>
+                </EmptyBox>
               )}
             </div>
           </div>

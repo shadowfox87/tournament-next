@@ -1,4 +1,4 @@
-import type { IconName } from '@ui/icon'
+import type { IconName } from '@omega-hub/ds'
 import { SITE_URL } from '@utils/config'
 
 /** Sharing follows the saved slug even when the document still has an older SEO canonical. */

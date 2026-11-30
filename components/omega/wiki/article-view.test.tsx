@@ -1,11 +1,10 @@
 // @vitest-environment happy-dom
 import { cleanup, render } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { emptyDoc } from '@utils/wiki-doc'
 import { SITE_URL } from '@utils/config'
+import { DsProvider } from '@omega/ds-provider'
 import { ArticleView } from './article-view'
-
-vi.mock('next/image', () => ({ default: () => null }))
 
 afterEach(cleanup)
 
@@ -29,11 +28,10 @@ describe('ArticleView', () => {
     expect(sharedUrls().some((url) => url.includes('/wiki/old-title'))).toBe(false)
   })
 
-  it('puts the lead right after the opening paragraph, in the article the bodyId names', () => {
-    const opening = { ...doc, blocks: [{ id: 'one', type: 'text', md: 'x' }, { id: 'two', type: 'text', md: 'y' }] } as typeof doc
-    const { container } = render(
-      <ArticleView doc={opening} slug="fire-king" html={{ one: <p id="opening" />, two: <p id="next" /> }} bodyId="wiki-body" lead={<div id="ad-video" />} />,
-    )
+  it('puts the lead right after the opening paragraph, even inside a longer block, in the article the bodyId names', () => {
+    const opening = { ...doc, blocks: [{ id: 'one', type: 'text', md: 'x' }] } as typeof doc
+    const html = { one: <><p id="opening" /><p id="next" /></> }
+    const { container } = render(<ArticleView doc={opening} slug="fire-king" html={html} bodyId="wiki-body" lead={<div id="ad-video" />} />)
     const lead = container.querySelector('article#wiki-body #ad-video')
     expect(lead?.previousElementSibling?.querySelector('#opening')).toBeTruthy()
     expect(lead?.nextElementSibling?.querySelector('#next')).toBeTruthy()
@@ -70,5 +68,30 @@ describe('ArticleView', () => {
     const { container } = render(<ArticleView doc={doc} slug="fire-king" html={{}} />)
     expect(container.querySelector('#ad-video')).toBeNull()
     expect(container.querySelector('#wiki-body')).toBeNull()
+  })
+
+  it('links a statistics deck to its own page in a new tab, with every cover through the optimizer', () => {
+    const deck = { key: '115>482', name: 'Sky Striker / Angelechy', ladder: 'genesys', faces: [1, 2] }
+    const { container } = render(
+      <DsProvider><ArticleView doc={{ ...doc, blocks: [{ id: 'deck', type: 'statistics-deck', deck, caption: 'Two covers.' }] } as typeof doc} slug="x" html={{}} /></DsProvider>,
+    )
+    const link = container.querySelector('article a[href="/statistics/archetypes/115%3E482?ladder=genesys"]')
+    expect(link?.getAttribute('target')).toBe('_blank')
+    const covers = Array.from(link!.querySelectorAll('img'), (img) => img.getAttribute('srcset'))
+    expect(covers).toHaveLength(2)
+    expect(covers.every((src) => src?.startsWith('/_next/image?'))).toBe(true)
+    expect(container.textContent).toContain('Two covers.')
+  })
+
+  it('shows the answers our own pipeline rendered, not the Markdown source', () => {
+    const { container } = render(
+      <ArticleView
+        doc={{ ...doc, blocks: [{ id: 'faq', type: 'faq', items: [{ q: 'Why?', md: '**source**' }] }] } as typeof doc}
+        slug="x"
+        html={{ 'faq:0': <p id="answer">Rendered</p> }}
+      />,
+    )
+    expect(container.querySelector('details[open] #answer')?.textContent).toBe('Rendered')
+    expect(container.textContent).not.toContain('source')
   })
 })

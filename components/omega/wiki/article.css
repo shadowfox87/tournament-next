@@ -1,0 +1,69 @@
+/* Wiki articles and card pages: page layout only, from the "Omega Wiki" canvas (article.css there).
+   Components keep their own styles from @omega-hub/ds. Desktop from 1101px, tablet from 721px. */
+
+/* The design system's article header pads 24px, so the columns under it do too. */
+.ar-wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
+.ar-after { position: relative; isolation: isolate; }
+.ar-bg { position: absolute; left: 0; top: 0; width: 100%; height: 1800px; z-index: -1; pointer-events: none; opacity: 0.22; -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, #000 18%, rgba(0, 0, 0, 0.4) 55%, rgba(0, 0, 0, 0) 100%); mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, #000 18%, rgba(0, 0, 0, 0.4) 55%, rgba(0, 0, 0, 0) 100%); }
+.ar-bg img { object-fit: cover; object-position: center top; }
+
+/* Article: contents | body | infobox and ad. The side column scrolls with the page: an ad in it must not stick. */
+.ar-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr) 300px; grid-template-areas: "toc body side"; gap: 40px; align-items: start; padding-top: 40px; padding-bottom: 72px; }
+/* Without headings the body takes the contents' place. */
+.ar-shell--plain { grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "body side"; }
+/* Under the fixed 60px site header, and scrolling inside itself when a long article outgrows the window. */
+.ar-toc { grid-area: toc; min-width: 0; position: sticky; top: 84px; max-height: calc(100dvh - 108px); overflow-y: auto; scrollbar-width: none; }
+.ar-toc::-webkit-scrollbar { display: none; }
+.ar-body { grid-area: body; min-width: 0; max-width: 760px; }
+.ar-side { grid-area: side; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.ar-endbar { display: flex; flex-direction: column; gap: 16px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--color-line); }
+.ar-more { padding-bottom: 80px; display: flex; flex-direction: column; gap: 24px; }
+.ar-more__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.ar-phone { display: none; }
+
+/* Card page: the card and its facts | text, banlists, usage… It keeps to the page container, so the Nitro rails clear it. */
+.cd-head > div, .cd-wrap { max-width: var(--container-page); }
+.cd-shell { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 48px; align-items: start; padding-top: 40px; padding-bottom: 72px; }
+.cd-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.cd-main { display: flex; flex-direction: column; gap: 48px; min-width: 0; }
+.cd-sec { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+/* A block's own margin would double the section's gap. */
+.cd-sec > :is(figure, section, a) { margin-top: 0; margin-bottom: 0; }
+.cd-scan { display: block; width: 100%; height: auto; aspect-ratio: 421 / 614; background: var(--color-surface-200); }
+.cd-text { --cut: var(--cut-lg); --fill: var(--color-surface-100); --edge: var(--color-line-mid); padding: 24px; display: flex; flex-direction: column; gap: 14px; color: var(--color-ink); }
+.cd-text ul { margin: 0; padding: 0 0 0 4px; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.cd-text li { display: flex; gap: 10px; }
+.cd-text li::before { content: ""; flex-shrink: 0; width: 7px; height: 7px; margin-top: 8px; transform: rotate(45deg); background: var(--color-ember); }
+.cd-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Tablet */
+@media (max-width: 1100px) {
+  .ar-shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "toc" "body"; gap: 28px; padding-top: 32px; }
+  .ar-shell--plain { grid-template-areas: "side" "body"; }
+  .ar-toc { position: static; max-height: none; }
+  .ar-body { max-width: none; }
+  .ar-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .ar-more__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Three cards would leave one alone on the second row. */
+  .ar-more__grid > :nth-child(3):last-child { display: none; }
+  .cd-shell { grid-template-columns: 280px minmax(0, 1fr); gap: 32px; }
+}
+
+/* Phone */
+@media (max-width: 720px) {
+  .ar-shell { gap: 24px; padding-top: 24px; padding-bottom: 48px; }
+  .ar-side { grid-template-columns: minmax(0, 1fr); }
+  /* A long article's contents would push its first line off the screen: they fold here. */
+  .ar-phone { display: block; }
+  .ar-not-phone { display: none; }
+  .ar-more__grid { grid-template-columns: minmax(0, 1fr); }
+  .ar-more__grid > :nth-child(3):last-child { display: block; }
+  .ar-more { padding-bottom: 56px; }
+  .cd-shell { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 24px; }
+  .cd-scan { max-width: 300px; margin: 0 auto; }
+  .cd-main { gap: 40px; }
+  .cd-text { padding: 18px; }
+  /* Two figures a row: an odd last one takes its whole row, not half of it beside an empty cell. */
+  .cd-sec > dl > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .ar-bg { height: 1200px; }
+}

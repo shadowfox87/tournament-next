@@ -1,11 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { Icon } from '@ui/icon'
 import { twMerge } from 'tailwind-merge'
+import { Button, Icon } from '@omega-hub/ds'
 import { useAuth } from '@contexts/auth/auth.context'
-import { buttonClasses } from '@ui/button'
 import { countView, likeArticle, socialError, unlikeArticle } from '@utils/articles'
 import { setReturnTo } from '@utils/return-to'
 import type { ArticleSocial } from '@utils/types'
@@ -21,12 +19,12 @@ type ArticleBarProps = {
   social: ArticleSocial | null
 }
 
-const STAT = 'inline-flex items-center gap-1.5 text-ink-dim mono-data'
+const STAT = 'inline-flex items-center gap-1.5 text-ink-dim data'
 
 const commentCount = (social: ArticleSocial) =>
   social.comments.reduce((total, thread) => total + (thread.deleted ? 0 : 1) + thread.replies.length, 0)
 
-/** The right end of the article's byline: views, the like, the comment count, then share. */
+/** The end of the article: the like, the comment count, then share. It also counts the view. */
 export const ArticleBar = ({ slug, url, title, social }: ArticleBarProps) => {
   const { user } = useAuth()
   const [like, setLike] = useState({ likes: social?.likes ?? 0, liked: social?.liked ?? false })
@@ -56,40 +54,35 @@ export const ArticleBar = ({ slug, url, title, social }: ArticleBarProps) => {
   const likeLabel = (
     <>
       <Icon name={like.liked ? 'heart' : 'heartOutline'} className={twMerge(like.liked && 'text-crimson-lift')} />
-      <span className="mono-data">{COMPACT.format(like.likes)}</span>
+      <span className="data">{COMPACT.format(like.likes)}</span>
     </>
   )
 
   return (
-    <div className="flex flex-1 flex-wrap items-center justify-end gap-x-5 gap-y-3 max-sm:justify-between">
+    <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
       {social ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className={STAT}>
-            <Icon name="eye" />
-            {COMPACT.format(social.views)}
-            <span className="sr-only">{social.views === 1 ? 'view' : 'views'}</span>
-          </span>
-
           {user === null ? (
-            <Link
+            <Button
               href="/login"
               onClick={() => setReturnTo(location.pathname)}
               aria-label={`Sign in to like this article (${like.likes} likes)`}
-              className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+              variant="secondary"
+              size="sm"
             >
               {likeLabel}
-            </Link>
+            </Button>
           ) : (
-            <button
-              type="button"
+            <Button
               onClick={toggleLike}
               disabled={pending || user === undefined}
               aria-pressed={like.liked}
               aria-label={`Like this article (${like.likes} likes)`}
-              className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+              variant="secondary"
+              size="sm"
             >
               {likeLabel}
-            </button>
+            </Button>
           )}
 
           <a href="#comments" className={twMerge(STAT, 'hover:text-cyan')}>
@@ -103,7 +96,7 @@ export const ArticleBar = ({ slug, url, title, social }: ArticleBarProps) => {
       <ShareButtons url={url} title={title} />
 
       {/* Never display:none: a live region that appears with its text isn't announced. */}
-      <p aria-live="polite" className="basis-full text-right text-cyan signal-sm empty:hidden">
+      <p aria-live="polite" className="basis-full text-crimson-lift signal-sm empty:hidden">
         {error}
       </p>
     </div>
