@@ -43,6 +43,8 @@ export const DAY_YEAR: Intl.DateTimeFormatOptions = { ...DAY, year: 'numeric' }
 
 
 export const TIME_ONLY: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' }
+/** `19:42` in every locale, as the design system writes times: the tournament pages, whose timeline has a 24-hour scale. */
+export const TIME_24: Intl.DateTimeFormatOptions = { ...TIME_ONLY, hourCycle: 'h23' }
 
 /** Only Edison sets a card pool, and only ever an upper bound: the cutoff year, for the caller to word. */
 export const cardPoolYear = (cardPool: { releasedFrom: string | null; releasedUntil: string | null }) =>
