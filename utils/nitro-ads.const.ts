@@ -115,7 +115,7 @@ export const INTERSTITIAL_AD_OPTIONS = {
 
 /**
  * In-content sizes: the more sizes a slot takes, the more bidders compete. Each slot keeps the ones
- * that fit its width when it asks (`fitSizes`). Every slot reserves 250px, the tallest of them, so
+ * that fit its width when it asks (`fitSizes`). Every `content` slot reserves 250px, the tallest of them, so
  * no fill shifts the page.
  */
 export const CONTENT_SIZES = [
@@ -123,6 +123,14 @@ export const CONTENT_SIZES = [
   [970, 90],
   [728, 90],
   [300, 250],
+  [320, 100],
+  [320, 50],
+] as const satisfies NitroAdSizes
+
+/** For a band, which reserves 100px at every width: only what fits it. */
+export const BAND_SIZES = [
+  [970, 90],
+  [728, 90],
   [320, 100],
   [320, 50],
 ] as const satisfies NitroAdSizes

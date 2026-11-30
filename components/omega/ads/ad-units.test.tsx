@@ -96,6 +96,15 @@ describe('AdBanner', () => {
     expect(sizes.every(([width]) => width <= 800)).toBe(true)
   })
 
+  it('keeps a band to creatives no taller than the 100px it reserves, at any width', async () => {
+    const { container } = render(<AdBanner id="ad-top" placement="band" />)
+    await settle()
+    const sizes = (vi.mocked(createNitroPlacement).mock.calls[0]?.[1] as unknown as { sizes: [number, number][] }).sizes
+    expect(Math.max(...sizes.map(([, height]) => height))).toBe(100)
+    expect(container.querySelector('#ad-top')?.parentElement?.className).toContain('min-h-[100px]')
+    expect((container.firstElementChild as HTMLElement).className).not.toContain('max-lg:hidden')
+  })
+
   it('shows our VIP promo when Nitro is blocked', async () => {
     vi.mocked(createNitroPlacement).mockRejectedValueOnce(new Error('blocked'))
     vi.spyOn(console, 'warn').mockImplementation(() => {})
