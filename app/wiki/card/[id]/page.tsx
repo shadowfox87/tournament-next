@@ -1,37 +1,24 @@
+import { Fragment } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { twMerge } from 'tailwind-merge'
-import { CardArt } from '@omega/card-art'
+import { Button, Chip, FactGrid, RailHead, StatGrid, WikiArticleHeader, WikiArticlePreview, WikiCards, WikiInfobox } from '@omega-hub/ds'
 import { CardStrip } from '@app/banlist-timeline/card-strip'
-import {
-  AsideBlock,
-  Callout,
-  FactRows,
-  GHOST_ACTION,
-  LINK,
-  Prose,
-  SourceBlock,
-  Tile,
-  TileGrid,
-  TonePill,
-  WIKI_ASIDE,
-  WIKI_PAD,
-  WikiBar,
-  WikiSection,
-  WikiTable,
-} from '@omega/wiki'
+import { Callout, LINK } from '@omega/wiki'
+import { PageArt } from '@omega/wiki/page-art'
+import { HeaderSearch } from '@omega/wiki/wiki-search'
+import '@omega/wiki/article.css'
 import { AdBanner } from '@omega/ads/ad-banner'
 import { AdVideo } from '@omega/ads/ad-video'
 import { Footer } from '@ui/footer'
 import { Header } from '@ui/header'
-import { buttonClasses } from '@ui/button'
-import { Chip } from '@ui/chip'
+import { pct } from '@utils/analytics'
 import { BANLISTS, cardByPasscode, cardPath, currentBanlist, STATUS_TONE, statusOn, type BanStatus } from '@utils/banlist'
 import { SITE_URL } from '@utils/config'
-import { CARD_ART_URL } from '@utils/const'
+import { CARD_ART_URL, CARD_IMAGE_URL, CARD_SCAN_URL } from '@utils/const'
 import { jsonLd, metaDescription, pageMetadata } from '@utils/metadata'
+import { cardHref } from '@utils/statistics'
 import {
-  ATTRIBUTE_COLOR,
   getBanlists,
   getCard,
   legalityRows,
@@ -42,12 +29,18 @@ import {
   titleCase,
   type WikiCard,
 } from '@utils/wiki'
+import { articlesNaming, cardTextParts, cardUsage, within, type CardUsage } from '@utils/wiki-card'
+import { CopyPasscode } from './copy-passcode'
+import { LegalityTable } from './legality-table'
 
 type CardRouteProps = { params: Promise<{ id: string }> }
 
 const EXTRA_DECK = ['fusion', 'synchro', 'xyz', 'link']
 
 const BAN_LABEL: Record<BanStatus, string> = { F: 'Forbidden', L: 'Limited', S: 'Semi-Limited', U: 'Unlimited', N: 'Unlimited' }
+
+/** What the statistics and the mentions get to answer in: the page never waits longer, it opens without them. */
+const EXTRAS_MS = 2500
 
 const isExtraDeck = (card: WikiCard) => card.monsterTypes.some((type) => EXTRA_DECK.includes(type))
 
@@ -57,35 +50,24 @@ const typeLine = (card: WikiCard) =>
     ? [card.race, ...card.monsterTypes].filter((part): part is string => !!part).map(titleCase).join(' / ')
     : card.humanReadableCardType
 
-/** The tiles under the title. Spells and traps have no stats, so they get their own pair. */
-const statTiles = (card: WikiCard) => {
-  if (card.kind !== 'monster') {
-    return [
-      { label: 'Card type', value: titleCase(card.kind), className: 'text-cyan' },
-      { label: 'Property', value: card.spellTrapType ? titleCase(card.spellTrapType) : 'Normal', className: 'text-ink' },
-    ]
-  }
-
-  return [
-    {
-      label: 'Attribute',
-      value: card.attribute ? titleCase(card.attribute) : '-',
-      className: (card.attribute && ATTRIBUTE_COLOR[card.attribute]) ?? 'text-ink',
-    },
-    { label: levelLabel(card), value: statLabel(card.level), className: 'text-cyan' },
-    { label: 'ATK', value: statLabel(card.atk), className: 'text-ink' },
-    // A Link monster has no DEF and must never show one; its arrows are the stat that replaces it.
-    card.monsterTypes.includes('link')
-      ? { label: 'Markers', value: String(card.linkMarkers.length), className: 'text-ink' }
-      : { label: 'DEF', value: statLabel(card.def), className: 'text-ink' },
-  ]
+/** One plain sentence from the card's own data: there is no written summary to show. */
+const summaryOf = (card: WikiCard) => {
+  if (card.kind !== 'monster') return `${/^[aeiou]/i.test(card.humanReadableCardType) ? 'An' : 'A'} ${card.humanReadableCardType}.`
+  const level = card.level === null ? '' : `${levelLabel(card)} ${card.level} `
+  const stats = card.def === null ? `${statLabel(card.atk)} ATK` : `${statLabel(card.atk)} ATK and ${statLabel(card.def)} DEF`
+  return `A ${level}${card.attribute ? `${card.attribute.toUpperCase()} ` : ''}${typeLine(card)} monster with ${stats}.`
 }
 
-const quickFacts = (card: WikiCard) => [
+const tagsOf = (card: WikiCard) => [
+  titleCase(card.kind),
+  ...(card.kind === 'monster' ? card.monsterTypes : [card.spellTrapType ?? 'normal']).map(titleCase),
+]
+
+const facts = (card: WikiCard) => [
   { label: 'Passcode', value: String(card.id) },
-  { label: 'Card type', value: card.humanReadableCardType },
-  ...(card.kind === 'monster' ? [{ label: 'Type line', value: typeLine(card) }] : []),
+  { label: 'Card type', value: tagsOf(card).join(' · ') },
   ...(card.attribute ? [{ label: 'Attribute', value: card.attribute.toUpperCase() }] : []),
+  ...(card.kind === 'monster' && card.race ? [{ label: 'Type', value: titleCase(card.race) }] : []),
   ...(card.level !== null ? [{ label: levelLabel(card), value: String(card.level) }] : []),
   ...(card.kind === 'monster'
     ? [{
@@ -93,12 +75,31 @@ const quickFacts = (card: WikiCard) => [
         value: card.def === null ? statLabel(card.atk) : `${statLabel(card.atk)} / ${statLabel(card.def)}`,
       }]
     : []),
-  ...(card.scale !== null ? [{ label: 'Pendulum scale', value: String(card.scale) }] : []),
+  // A Link monster has no DEF and must never show one; its arrows are the stat that replaces it.
+  ...(card.linkMarkers.length ? [{ label: 'Markers', value: String(card.linkMarkers.length) }] : []),
+  ...(card.scale !== null ? [{ label: 'Scale', value: String(card.scale) }] : []),
   { label: 'Deck', value: isExtraDeck(card) ? 'Extra' : 'Main' },
-  { label: 'Alt artworks', value: card.alternateArts.length ? String(card.alternateArts.length) : 'None' },
-  { label: 'Errata', value: card.erratas.length ? String(card.erratas.length) : 'None' },
-  { label: 'Treated as', value: card.ruleId ? String(card.ruleId) : 'Itself' },
+  ...(card.ruleId ? [{ label: 'Treated as', value: String(card.ruleId) }] : []),
 ]
+
+const LADDER = { tcg: 'TCG', genesys: 'Genesys' }
+
+/** Each ladder's share of lists, then how many copies, from the ladder that runs it most. */
+const usageStats = ({ ladders }: CardUsage) => {
+  const main = ladders.toSorted((a, b) => b.answer.all.lists - a.answer.all.lists)[0]
+  return [
+    ...ladders.map(({ scope, answer }) => ({
+      label: `${LADDER[scope.ladder]} decks running it`,
+      value: pct(answer.all.inclusion),
+      hint: 'Share of ranked decks this season',
+    })),
+    ...(main && main.answer.all.copies !== null
+      ? [{ label: 'Average copies', value: main.answer.all.copies.toFixed(1), hint: `In ${LADDER[main.scope.ladder]} decks that run it` }]
+      : []),
+  ]
+}
+
+type Section = { label: string; stamp?: string; body: React.ReactNode }
 
 export async function generateMetadata({ params }: CardRouteProps) {
   const { id } = await params
@@ -120,22 +121,209 @@ const CardRoute = async ({ params }: CardRouteProps) => {
   const [card, banlists] = await Promise.all([getCard(id), getBanlists()])
   if (!card) notFound()
 
+  // An alternate artwork and a double-script TCG print share the original's history, games and mentions.
+  const original = card.alias || card.idOriginal
+  const [usage, mentions] = await Promise.all([
+    within(cardUsage(original), EXTRAS_MS),
+    within(articlesNaming([original, card.id]), EXTRAS_MS),
+  ])
   const legality = legalityRows(card, banlists)
   const genesys = banlists.find((list) => list.pointCap !== null)
   const debut = tcgDebut(card)
-  // The F&L history is keyed by the original print: an alternate artwork and a double-script TCG print share it.
-  const banned = cardByPasscode(card.alias || card.idOriginal)
+  const banned = cardByPasscode(original)
   const current = currentBanlist().index
   const translations = [
     { label: 'Português', value: card.i18n.pt },
     { label: '日本語', value: card.i18n.jp },
   ].filter((entry) => !!entry.value)
+  const count = (total: number, noun: string) => `${total} ${noun}${total === 1 ? '' : 's'}`
+
+  // In reading order; each takes the next number, so one without data leaves no gap.
+  const sections: (Section | null)[] = [
+    {
+      label: 'Card text',
+      stamp: 'As printed',
+      body: (
+        <div className="cd-text cut notch">
+          <span className="text-ink-muted signal-sm">[ {typeLine(card)} ]</span>
+          {cardTextParts(card.description).map((part, i) =>
+            part.type === 'text' ? (
+              <p key={i} className="body">{part.text}</p>
+            ) : (
+              <ul key={i} className="body">
+                {part.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            ),
+          )}
+        </div>
+      ),
+    },
+    {
+      label: 'Banlists',
+      stamp: 'Current lists',
+      body: legality.length ? (
+        <>
+          <LegalityTable rows={legality} />
+          {genesys ? (
+            <p className="text-ink-muted caption">
+              Genesys prices cards against a {genesys.pointCap}-point deck cap instead of capping copies
+              {genesys.bannedTypes.length ? `, and bans ${genesys.bannedTypes.map(titleCase).join(' and ')} monsters outright` : ''}.
+            </p>
+          ) : null}
+        </>
+      ) : (
+        <Callout>
+          The banlist service did not answer, so this card&apos;s legality is not shown. Nothing about the card itself
+          changed. Reload in a moment.
+        </Callout>
+      ),
+    },
+    usage && {
+      label: 'Ranked usage',
+      stamp: 'From ranked games',
+      body: (
+        <>
+          <StatGrid items={usageStats(usage)} />
+          <div className="cd-actions">
+            {usage.ladders.map(({ scope }) => (
+              <Button key={scope.ladder} href={cardHref(original, scope)} variant="secondary" size="mono-md">
+                {LADDER[scope.ladder]} statistics
+              </Button>
+            ))}
+          </div>
+        </>
+      ),
+    },
+    usage?.with
+      ? {
+          label: 'Played with',
+          stamp: usage.with.deck,
+          body: (
+            <WikiCards
+              cards={usage.with.cards.map((other) => ({ ...other, image: CARD_IMAGE_URL(other.id) }))}
+              perRow={3}
+              caption={`What ${usage.with.deck} lists run most beside it, this season's deck that plays it most.`}
+            />
+          ),
+        }
+      : null,
+    {
+      label: 'Banlist history',
+      stamp: 'TCG since 2002',
+      body:
+        banned >= 0 ? (
+          <>
+            <p className="text-ink-dim body">
+              On {BANLISTS.filter((list) => statusOn(banned, list.index) !== 'U').length} of {BANLISTS.length} TCG
+              Forbidden &amp; Limited Lists. Today:{' '}
+              <b className={STATUS_TONE[statusOn(banned, current)].text}>{BAN_LABEL[statusOn(banned, current)]}</b>.
+              Each cell is one list; open it to see everything that list changed.
+            </p>
+            <CardStrip card={banned} selected={current} />
+            <div className="cd-actions">
+              <Button href={cardPath(banned)} variant="secondary" size="mono-md">Full banlist history</Button>
+              <Button href="/banlist-timeline" variant="secondary" size="mono-md">Every banlist</Button>
+            </div>
+          </>
+        ) : (
+          <p className="text-ink-dim body">
+            This card has never been on a TCG Forbidden &amp; Limited List.{' '}
+            <Link href="/banlist-timeline" className={LINK}>See every list since 2002</Link>.
+          </p>
+        ),
+    },
+    {
+      label: 'Releases and errata',
+      stamp: card.erratas.length ? count(card.erratas.length, 'earlier text') : 'No errata',
+      body: (
+        <>
+          <FactGrid
+            columns={2}
+            items={[
+              { label: 'OCG debut', value: releaseDate(card.released.ocg) },
+              { label: 'TCG debut', value: releaseDate(debut) },
+            ]}
+          />
+          {debut && debut !== card.released.tcg ? (
+            <p className="text-ink-muted caption">
+              The current wording shipped {releaseDate(card.released.tcg)}; the debut above is the date of the oldest
+              text below.
+            </p>
+          ) : null}
+          {card.erratas.map((errata) => (
+            <div key={errata.id} className="flex flex-col gap-2.5 border border-line bg-surface-100 p-4.5">
+              <p className="text-cyan-lift signal">
+                {errata.date ? releaseDate(errata.date) : 'Date unknown'} · passcode {errata.id}
+              </p>
+              <p className="text-ink-dim body-sm">{errata.description}</p>
+            </div>
+          ))}
+        </>
+      ),
+    },
+    card.archetypes.length || card.supports.length
+      ? {
+          label: 'Archetypes',
+          stamp: 'By name and by database tag',
+          body: (
+            <div className="flex flex-wrap gap-2.5">
+              {card.archetypes.map((archetype) => (
+                <Chip key={`is-${archetype}`} tone="gold">Member · {archetype}</Chip>
+              ))}
+              {card.supports.map((archetype) => (
+                <Chip key={`supports-${archetype}`} tone="indigo">Supports · {archetype}</Chip>
+              ))}
+            </div>
+          ),
+        }
+      : null,
+    translations.length
+      ? {
+          label: 'Other languages',
+          stamp: count(translations.length, 'translation'),
+          body: (
+            <div className={twMerge('grid gap-px border border-line bg-line', translations.length > 1 && 'sm:grid-cols-2')}>
+              {translations.map(({ label, value }) => (
+                <div key={label} className="bg-surface-100 px-4.5 py-4">
+                  <p className="text-ink-muted signal-sm">{label}</p>
+                  <p className="mt-2 text-ink body-strong">{value?.name}</p>
+                  <p className="mt-2 whitespace-pre-line text-ink-dim body-sm">{value?.desc}</p>
+                </div>
+              ))}
+            </div>
+          ),
+        }
+      : null,
+    card.alternateArts.length
+      ? {
+          label: 'Other artworks',
+          stamp: count(card.alternateArts.length, 'artwork'),
+          body: (
+            <WikiCards
+              perRow={4}
+              cards={card.alternateArts.slice(0, 8).map((art) => ({ id: art, name: card.name, note: String(art), image: CARD_IMAGE_URL(art) }))}
+            />
+          ),
+        }
+      : null,
+    mentions?.length
+      ? {
+          label: 'Mentioned in',
+          stamp: count(mentions.length, 'article'),
+          body: mentions.slice(0, 4).map(({ slug, title, summary, cover }) => (
+            <WikiArticlePreview key={slug} slug={slug} article={{ slug, title, summary, cover: cover ? { src: cover.src, alt: '' } : undefined }} />
+          )),
+        }
+      : null,
+  ]
 
   return (
     <>
-      <Header />
+      <Header extra={<HeaderSearch />} />
       {/* Full width for the ground; the page itself keeps to --container-page so the Nitro rails clear it. */}
-      <main data-clear-gutters className="flex min-h-dvh flex-col overflow-x-clip bg-space-000 pt-16">
+      <main data-clear-gutters className="flex min-h-dvh flex-col overflow-x-clip bg-space-000 pt-15 text-ink-dim">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={jsonLd({
@@ -143,252 +331,71 @@ const CardRoute = async ({ params }: CardRouteProps) => {
             '@type': 'BreadcrumbList',
             itemListElement: [
               { '@type': 'ListItem', position: 1, name: 'Omega Wiki', item: `${SITE_URL}/wiki` },
-              { '@type': 'ListItem', position: 2, name: card.name, item: `${SITE_URL}/wiki/card/${card.alias || card.idOriginal}` },
+              { '@type': 'ListItem', position: 2, name: card.name, item: `${SITE_URL}/wiki/card/${original}` },
             ],
           })}
         />
-        <div className="mx-auto flex w-full max-w-page flex-1 flex-col border-line xl:border-x">
-        <WikiBar section="Cards" placeholder="Search cards by name or part of one" link={{ label: 'Articles', to: '/wiki' }} />
+        <WikiArticleHeader
+          className="cd-head"
+          title={card.name}
+          summary={summaryOf(card)}
+          tags={tagsOf(card)}
+          crumbs={[
+            { label: 'Home', href: '/' },
+            { label: 'Omega Wiki', href: '/wiki' },
+            { label: 'Cards', href: '/wiki?tab=cards' },
+          ]}
+          meta={`Passcode ${card.id} · Card data from the Omega client`}
+        />
 
-        <div className="grid flex-1 border-b border-line-strong lg:grid-cols-[minmax(0,1fr)_23.25rem]">
-          <article className="min-w-0 lg:border-r lg:border-line">
-            <header className={twMerge('border-b border-line pt-9 pb-6.5', WIKI_PAD)}>
-              <p className="text-ink-muted signal">
-                Card page · passcode {card.id}
-              </p>
-              <h1 className="mt-3 text-ink display-1">{card.name}</h1>
-
-              {card.alias ? (
-                <Prose>
-                  This is an alternate artwork.{' '}
-                  <Link href={`/wiki/card/${card.alias}`} className={LINK}>See the original print</Link>{' '}for the
-                  canonical page.
-                </Prose>
-              ) : card.idOriginal !== card.id ? (
-                <Prose>
-                  This is the TCG print of a double-script card, which goes by its OCG passcode.{' '}
-                  <Link href={`/wiki/card/${card.idOriginal}`} className={LINK}>See the OCG print</Link>{' '}for the
-                  canonical page.
-                </Prose>
-              ) : null}
-
-              <TileGrid className={card.kind === 'monster' ? 'grid-cols-2 md:grid-cols-4' : 'grid-cols-2'}>
-                {statTiles(card).map(({ label, value, className }) => (
-                  <Tile key={label} label={label}>
-                    <p className={twMerge('mt-1.75 font-display text-2xl uppercase', className)}>{value}</p>
-                  </Tile>
-                ))}
-              </TileGrid>
-
-              <p className="mt-3.5 text-ink-muted mono-note">
-                {card.kind === 'monster'
-                  ? `[ ${typeLine(card)} ] · ${card.humanReadableCardType} · ${isExtraDeck(card) ? 'Extra' : 'Main'} Deck`
-                  : `${card.humanReadableCardType} · Main Deck`}
-              </p>
-            </header>
-
-            <div className={WIKI_PAD}>
-              <AdVideo id="ad-video" className="mt-8" />
-            </div>
-
-            <WikiSection index="01" title="Card text">
-              <div className="mt-4 border border-line bg-surface-100 p-5.5">
-                <p className="whitespace-pre-line text-ink body">{card.description}</p>
+        <div className="ar-after">
+          <PageArt />
+          <div className="ar-wrap cd-wrap cd-shell">
+            <aside aria-label="Card facts" className="cd-side">
+              {/* The whole printed card, at its original 421×614. */}
+              {/* eslint-disable-next-line @next/next/no-img-element -- already sized and cached at the edge (`app/card-image`). */}
+              <img src={CARD_SCAN_URL(card.imageId ?? card.id)} alt={`${card.name} card`} width={421} height={614} fetchPriority="high" className="cd-scan" />
+              <WikiInfobox compact infobox={{ facts: facts(card) }} />
+              <div className="cd-actions">
+                <Button href="/deck-builder" variant="secondary">Open Deck Builder</Button>
+                <CopyPasscode id={card.id} />
               </div>
-              <p className="mt-2.5 text-ink-muted mono-note">
-                English text as printed. The card database markup is stripped before display.
-              </p>
-            </WikiSection>
+              <AdBanner id="ad-aside" placement="aside" className="bg-transparent p-0" />
+              {/* The column ends long before the sections: a half page fills it. */}
+              <AdBanner id="ad-aside-tall" placement="tall" className="bg-transparent p-0" />
+            </aside>
 
-            {translations.length ? (
-              <WikiSection index="02" title="Other languages">
-                <div className="mt-4 grid gap-px bg-line sm:grid-cols-2">
-                  {translations.map(({ label, value }) => (
-                    <div key={label} className="bg-space-000 px-4.5 py-4">
-                      <p className="text-ink-muted signal-sm">{label}</p>
-                      <p className="mt-2 text-ink body font-bold">{value?.name}</p>
-                      <p className="mt-2 whitespace-pre-line text-ink-dim caption">{value?.desc}</p>
-                    </div>
-                  ))}
-                </div>
-                <p className="mt-2.5 text-ink-muted mono-note">
-                  Search and filters run on the English text only.
+            <div className="cd-main">
+              {card.id !== original ? (
+                <p className="text-ink-dim body">
+                  {card.alias ? 'This is an alternate artwork.' : 'This is the TCG print of a double-script card, which goes by its OCG passcode.'}{' '}
+                  <Link href={`/wiki/card/${original}`} className={LINK}>
+                    {card.alias ? 'See the original print' : 'See the OCG print'}
+                  </Link>{' '}
+                  for the canonical page.
                 </p>
-              </WikiSection>
-            ) : null}
-
-            <WikiSection index="03" title="Legality">
-              {legality.length ? (
-                <>
-                  <WikiTable
-                    template="1.4fr 1fr 1fr"
-                    columns={['List', 'Status', 'Copies']}
-                    rows={legality.map((row) => ({
-                      key: row.list,
-                      cells: [
-                        <span key="list" className="min-w-0 text-sm font-bold text-ink">{row.list}</span>,
-                        <TonePill key="status" tone={row.tone}>{row.status}</TonePill>,
-                        <span key="copies" className="text-ink-dim mono-data">{row.copies}</span>,
-                      ],
-                    }))}
-                  />
-                  <Prose className="text-ink-muted caption">
-                    Genesys prices cards against a {genesys?.pointCap ?? 100}-point deck cap instead of capping copies,
-                    and bans {genesys?.bannedTypes.map(titleCase).join(' and ') || 'whole card types'} monsters outright.
-                    A card with no points entry is free; a banned type is unplayable at any price.
-                  </Prose>
-                </>
-              ) : (
-                <Callout>
-                  The banlist service did not answer, so this card&apos;s legality is not shown. Nothing about the card
-                  itself changed. Reload in a moment.
-                </Callout>
-              )}
-            </WikiSection>
-
-            <AdBanner id="ad-mid" placement="content" className={twMerge('border-b border-line py-8', WIKI_PAD)} />
-
-            <WikiSection index="04" title="Banlist history">
-              {banned >= 0 ? (
-                <div className="mt-4 flex flex-col gap-5">
-                  <Prose className="mt-0">
-                    On {BANLISTS.filter((list) => statusOn(banned, list.index) !== 'U').length} of {BANLISTS.length}{' '}
-                    TCG Forbidden &amp; Limited Lists since 2002. Today:{' '}
-                    <b className={STATUS_TONE[statusOn(banned, current)].text}>{BAN_LABEL[statusOn(banned, current)]}</b>.
-                    Each cell is one list; open it to see everything that list changed.
-                  </Prose>
-                  <CardStrip card={banned} selected={current} />
-                  <div className="flex flex-wrap gap-2.25">
-                    <Link href={cardPath(banned)} className={twMerge(GHOST_ACTION, 'w-auto')}>Full banlist history</Link>
-                    <Link href="/banlist-timeline" className={twMerge(GHOST_ACTION, 'w-auto')}>Every banlist</Link>
-                  </div>
-                </div>
-              ) : (
-                <Prose>
-                  This card has never been on a TCG Forbidden &amp; Limited List.{' '}
-                  <Link href="/banlist-timeline" className={LINK}>See every list since 2002</Link>.
-                </Prose>
-              )}
-            </WikiSection>
-
-            <WikiSection index="05" title="Errata history">
-              {card.erratas.length ? (
-                <div className="mt-4 flex flex-col gap-3">
-                  {card.erratas.map((errata) => (
-                    <div key={errata.id} className="border border-line p-4.5">
-                      <p className="text-cyan signal">
-                        {errata.date ? releaseDate(errata.date) : 'Date unknown'} · passcode {errata.id}
-                      </p>
-                      <p className="mt-2.5 text-ink-dim body-sm">{errata.description}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <Callout>
-                  No errata recorded. The printed text above is the only wording this card has had, so its TCG release
-                  date is also its debut.
-                </Callout>
-              )}
-            </WikiSection>
-
-            <WikiSection index="06" title="Releases">
-              <TileGrid className="sm:grid-cols-2">
-                <Tile label="OCG debut">
-                  <p className="mt-2 text-ink display-6">{releaseDate(card.released.ocg)}</p>
-                </Tile>
-                <Tile label="TCG debut">
-                  <p className="mt-2 text-ink display-6">{releaseDate(debut)}</p>
-                </Tile>
-              </TileGrid>
-              {debut && debut !== card.released.tcg ? (
-                <Prose className="text-ink-muted caption">
-                  The current wording shipped {releaseDate(card.released.tcg)}; the debut above is the date of the oldest
-                  text in the errata history.
-                </Prose>
               ) : null}
-            </WikiSection>
+              {card.ruleId ? (
+                <p className="text-ink-dim body">
+                  Always treated as <Link href={`/wiki/card/${card.ruleId}`} className={LINK}>{card.ruleId}</Link>.
+                </p>
+              ) : null}
 
-            <WikiSection index="07" title="Archetypes and support" className="border-b-0">
-              {card.archetypes.length || card.supports.length ? (
-                <>
-                  <div className="mt-4 flex flex-wrap gap-2.5">
-                    {card.archetypes.map((archetype) => (
-                      <Chip key={`is-${archetype}`} tone="gold" className="px-3 py-2">
-                        Member · {archetype}
-                      </Chip>
-                    ))}
-                    {card.supports.map((archetype) => (
-                      <Chip key={`supports-${archetype}`} tone="indigo" className="px-3 py-2">
-                        Supports · {archetype}
-                      </Chip>
-                    ))}
-                  </div>
-                  <Prose className="text-sm">
-                    Membership is read two ways at once: cards whose name carries the archetype, and cards the database
-                    tags into it. Both are counted here, which is what a player means by &ldquo;the{' '}
-                    {card.archetypes[0] ?? card.supports[0]}{' '}cards&rdquo;.
-                  </Prose>
-                </>
-              ) : (
-                <Prose>This card belongs to no archetype and supports none.</Prose>
-              )}
-            </WikiSection>
-            <AdBanner id="ad-bottom" placement="content" className={twMerge('py-8', WIKI_PAD)} />
-          </article>
-
-          <aside className={twMerge(WIKI_ASIDE, 'border-t border-line lg:border-t-0')}>
-            <CardArt
-              art={{ id: card.imageId ?? card.id, name: card.name }}
-              sizes="(min-width: 1024px) 23.25rem, 100vw"
-              priority
-              className="aspect-square border-b border-line"
-            >
-              <span className="absolute bottom-0 left-0 bg-space-000 px-2.5 py-1.5 text-ink-muted signal">
-                Artwork 1 of {card.alternateArts.length + 1}
-              </span>
-            </CardArt>
-
-            <AsideBlock label="Quick facts">
-              <FactRows facts={quickFacts(card)} />
-            </AsideBlock>
-
-            <AdBanner id="ad-aside" placement="aside" />
-
-            <AsideBlock label="Play it">
-              <div className="mt-2.75 flex flex-col gap-2.25">
-                <Link
-                  href="/deck-builder"
-                  className={twMerge(buttonClasses({ size: 'sm' }), 'min-h-10.5 w-full')}
-                >
-                  Add to deck
-                </Link>
-                <Link href="/wiki" className={GHOST_ACTION}>Read the wiki overview</Link>
-              </div>
-            </AsideBlock>
-
-            <SourceBlock
-              endpoints={[`GET /cards/${card.id}`, 'GET /banlists']}
-              synced="Card data syncs once a day from the game database. This page revalidates hourly."
-            />
-
-            <AsideBlock label="See also">
-              <div className="mt-2.5 flex flex-col gap-2 text-sm">
-                {card.alternateArts.slice(0, 6).map((alternate) => (
-                  <Link key={alternate} href={`/wiki/card/${alternate}`} className={LINK}>
-                    {card.name}, artwork {alternate}
-                  </Link>
+              {sections
+                .filter((section) => section !== null)
+                .map(({ label, stamp, body }, i) => (
+                  <Fragment key={label}>
+                    <section aria-label={label} className="cd-sec">
+                      <RailHead as="h2" num={String(i + 1).padStart(2, '0')} label={label} stamp={stamp} />
+                      {body}
+                    </section>
+                    {i === 0 ? <AdVideo id="ad-video" /> : null}
+                    {i === 1 ? <AdBanner id="ad-mid" placement="content" /> : null}
+                  </Fragment>
                 ))}
-                {card.ruleId ? (
-                  <Link href={`/wiki/card/${card.ruleId}`} className={LINK}>Always treated as {card.ruleId}</Link>
-                ) : null}
-                <Link href="/wiki" className={LINK}>Welcome to the Omega Wiki</Link>
-              </div>
-            </AsideBlock>
-
-            {/* The column ends long before the article: a half page fills it. */}
-            <AdBanner id="ad-aside-tall" placement="tall" />
-          </aside>
-        </div>
+              <AdBanner id="ad-bottom" placement="content" />
+            </div>
+          </div>
         </div>
       </main>
       <Footer />
