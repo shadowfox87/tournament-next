@@ -3,8 +3,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { twMerge } from 'tailwind-merge'
-import { buttonClasses } from '@ui/button'
-import { Icon, type IconName } from '@ui/icon'
+import { Button, Icon, type IconName } from '@omega-hub/ds'
 
 type CopyButtonProps = {
   /** What lands on the clipboard. Omitted: the page's own URL. */
@@ -34,10 +33,10 @@ export const CopyButton = ({ value, label, icon, variant = 'secondary', size = '
 
   return (
     <span className={twMerge('inline-flex items-center gap-3', className)}>
-      <button type="button" onClick={copy} className={buttonClasses({ variant, size })}>
+      <Button variant={variant} size={size} onClick={copy}>
         {icon ? <Icon name={icon} size={16} /> : null}
         {label}
-      </button>
+      </Button>
       <span aria-live="polite" className="text-ink-muted signal-sm empty:hidden">
         {state === 'copied' ? t('copied') : state === 'error' ? t('failed') : ''}
       </span>

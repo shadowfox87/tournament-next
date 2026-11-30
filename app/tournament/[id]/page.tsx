@@ -2,12 +2,11 @@ import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import TournamentPage from '@app/tournament'
 import { cardsByIds } from '@utils/cards'
-import { frameOf } from '@utils/deck/model'
 import { log } from '@utils/log'
 import { pageMetadata } from '@utils/metadata'
 import { getTournament } from '@utils/tournaments'
 import type { TournamentDetail } from '@utils/types'
-import type { Frames } from '../helpers'
+import { joinCards, type Cards } from '../cards'
 import { tabOf } from '../TournamentTabs'
 
 type TournamentRouteProps = {
@@ -42,26 +41,25 @@ export async function generateMetadata({ params }: TournamentRouteProps) {
 }
 
 /**
- * Card frames for every decklist and the card tables, joined from `/cards`: the tournament API sends no
- * card type. Without them the lists still render, ungrouped.
+ * Every card of the decklists and the card tables. Their types, levels and scans come from `/cards`; when it
+ * fails the cards keep their names and the lists show only scans.
  */
-const framesOf = async ({ standings, stats }: TournamentDetail): Promise<Frames> => {
-  const ids = [
+const cardsOf = async ({ standings, stats }: TournamentDetail): Promise<Cards> => {
+  const entries = [
     ...standings.flatMap(({ deck }) => (deck ? [...deck.main, ...deck.extra, ...deck.side] : [])),
     ...stats.cards.main,
     ...stats.cards.extra,
-  ].map((card) => card.id)
-  if (!ids.length) return {}
+  ]
+  if (!entries.length) return {}
   try {
-    const cards = await cardsByIds(ids)
-    return Object.fromEntries([...cards].map(([id, card]) => [id, frameOf(card)]))
+    return joinCards(entries, await cardsByIds(entries.map((card) => card.id)))
   } catch (error) {
     log('error', 'API_ERROR', { call: 'GET /cards?id=', page: '/tournament/:id', err: error })
-    return {}
+    return joinCards(entries, new Map())
   }
 }
 
-/** When the API was read: the live page shows it and counts down to the next read. */
+/** When the API was read: the live page shows it. */
 const clock = () => new Date().toISOString()
 
 const TournamentRoute = async ({ params, searchParams }: TournamentRouteProps) => {
@@ -70,9 +68,10 @@ const TournamentRoute = async ({ params, searchParams }: TournamentRouteProps) =
   if (!detail) notFound()
 
   const live = detail.tournament.status === 'live'
-  // Decks are held back while live: nothing to join yet.
-  const frames = live ? {} : await framesOf(detail)
-  return <TournamentPage detail={detail} frames={frames} tab={tabOf(q.tab, live)} now={clock()} />
+  const tab = tabOf(q.tab)
+  // Decks are held back while live, and the rounds show no cards: nothing to join.
+  const cards = live || tab === 'rounds' ? {} : await cardsOf(detail)
+  return <TournamentPage detail={detail} cards={cards} tab={tab} now={clock()} />
 }
 
 export default TournamentRoute

@@ -1,46 +1,60 @@
 import { twMerge } from 'tailwind-merge'
+import { ResultPill } from '@omega-hub/ds'
 import type { CardFrame } from '@utils/deck/model'
-import type { DeckCard, Standing, TournamentDeck, TournamentPlayer, TournamentRound } from '@utils/types'
+import type { Standing, TournamentDeck, TournamentPlayer, TournamentRound } from '@utils/types'
 
 /** Only `standings` carries full players; rounds reference them by id. */
 export type Roster = Map<string, TournamentPlayer>
 export const rosterOf = (standings: Standing[]): Roster => new Map(standings.map(({ player }) => [player.id, player]))
 
-/** A duelist's result in one round. `pending`: still being played; `none`: not paired (dropped, or no pairing yet). */
-export type RoundResult = 'W' | 'L' | 'D' | 'BYE' | 'pending' | 'none'
+/**
+ * A duelist's result in one round. `pending`: still being played; `unplayed`: the tournament ended without it;
+ * `none`: not paired (dropped, or no pairing yet).
+ */
+export type RoundResult = 'W' | 'L' | 'D' | 'BYE' | 'pending' | 'unplayed' | 'none'
 
-export const resultIn = (round: TournamentRound | undefined, playerId: string): RoundResult => {
+export const resultIn = (round: TournamentRound | undefined, playerId: string, live: boolean): RoundResult => {
   if (!round) return 'none'
   if (round.bye === playerId) return 'BYE'
   const match = round.matches.find((m) => m.player1 === playerId || m.player2 === playerId)
   if (!match) return 'none'
-  if (match.outcome === 'unplayed') return 'pending'
+  if (match.outcome === 'unplayed') return live ? 'pending' : 'unplayed'
   if (match.outcome === 'draw') return 'D'
   return match.outcome === (match.player1 === playerId ? 'player1' : 'player2') ? 'W' : 'L'
 }
 
-const PILL: Record<RoundResult, string> = {
-  W: 'bg-win/15 text-win',
-  L: 'bg-loss/15 text-loss',
-  D: 'bg-draw/15 text-draw',
-  BYE: 'bg-azure-lift/15 text-azure-lift',
-  pending: 'border border-dashed border-line-mid text-ink-muted',
-  none: 'border border-dashed border-line-mid text-ink-muted',
-}
-const TEXT: Record<RoundResult, string> = { W: 'W', L: 'L', D: 'D', BYE: 'BYE', pending: '⋯', none: '—' }
+/** A result that isn't a letter: the word carries it. */
+const MARK = 'inline-flex h-5.5 items-center gap-1.5 rounded-xs px-1.5 whitespace-nowrap signal-count'
 
-/** One round's result as a tinted mono pill. `label` names the pending and empty ones, which only show a glyph. */
-export const Pill = ({ result, label, className }: { result: RoundResult; label?: string; className?: string }) => (
-  <span
-    aria-label={label}
-    className={twMerge('inline-flex h-5.5 min-w-5.5 items-center justify-center rounded-xs px-1 font-mono text-[11px] leading-none font-bold', PILL[result], className)}
-  >
-    {TEXT[result]}
+/** The bye, or a match nobody played. */
+export const DashedMark = ({ label }: { label: string }) => (
+  <span className={twMerge(MARK, 'border border-dashed border-line-strong text-ink-muted')}>{label}</span>
+)
+
+/** A match on the table. */
+export const LiveMark = ({ label }: { label: string }) => (
+  <span className={twMerge(MARK, 'bg-crimson/20 text-crimson-lift')}>
+    <span aria-hidden className="size-1.5 shrink-0 rounded-round bg-current motion-safe:animate-blink" />
+    {label}
   </span>
 )
 
-/** Passcode → card frame, joined from `/cards`: the tournament API sends no card type. */
-export type Frames = Record<number, CardFrame>
+type RoundMarkProps = { result: RoundResult; labels: { bye: string; live: string; unplayed: string; none: string } }
+
+/** A duelist's round: the design system's W, L or D pill, the bye, a match being played or never played, or a dash. */
+export const RoundMark = ({ result, labels }: RoundMarkProps) => {
+  if (result === 'BYE') return <DashedMark label={labels.bye} />
+  if (result === 'unplayed') return <DashedMark label={labels.unplayed} />
+  if (result === 'pending') return <LiveMark label={labels.live} />
+  if (result === 'none') {
+    return (
+      <span role="img" aria-label={labels.none} className={twMerge(MARK, 'w-5.5 justify-center border border-dashed border-line-mid text-ink-muted')}>
+        –
+      </span>
+    )
+  }
+  return <ResultPill result={result} />
+}
 
 export const FRAME_BG: Record<CardFrame, string> = {
   normal: 'bg-type-normal',
@@ -54,26 +68,6 @@ export const FRAME_BG: Record<CardFrame, string> = {
   trap: 'bg-type-trap',
 }
 
-/** Game order: monster frames, then spells, then traps. */
-const FRAME_ORDER: CardFrame[] = ['normal', 'effect', 'ritual', 'fusion', 'synchro', 'xyz', 'link', 'spell', 'trap']
-const rankOf = (frame: CardFrame | undefined) => (frame ? FRAME_ORDER.indexOf(frame) : FRAME_ORDER.length)
-
-/** Monsters, spells, traps, then cards `/cards` didn't know; by name within a group. */
-export const sortByFrame = (cards: DeckCard[], frames: Frames) =>
-  [...cards].sort((a, b) => rankOf(frames[a.id]) - rankOf(frames[b.id]) || (a.name ?? '').localeCompare(b.name ?? ''))
-
-/** Monsters, spells and traps among `cards`, counting copies. Cards without a known frame fall in none. */
-export const kindsOf = (cards: DeckCard[], frames: Frames) => {
-  const kinds = { monsters: 0, spells: 0, traps: 0 }
-  for (const card of cards) {
-    const frame = frames[card.id]
-    if (frame === 'spell') kinds.spells += card.count
-    else if (frame === 'trap') kinds.traps += card.count
-    else if (frame) kinds.monsters += card.count
-  }
-  return kinds
-}
-
 /** The deck as the game names it, else its top archetype, else its stat grouping. */
 export const deckName = (deck: TournamentDeck | null) => deck?.name ?? deck?.archetypes[0]?.name ?? deck?.archetype ?? null
 
@@ -81,3 +75,5 @@ export const deckName = (deck: TournamentDeck | null) => deck?.name ?? deck?.arc
 export const SERIES = [1, 2, 3, 4, 5, 6].map((n) => `var(--color-series-${n})`)
 
 export const META = 'signal-sm text-ink-muted'
+/** A number in a table cell. */
+export const FIGURE = 'stat text-sm whitespace-nowrap'

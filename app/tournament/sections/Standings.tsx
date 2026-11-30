@@ -1,270 +1,211 @@
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { twMerge } from 'tailwind-merge'
+import { Avatar, Button, Chip, EmptyBox, RailHead } from '@omega-hub/ds'
+import { AdBanner } from '@omega/ads/ad-banner'
 import { CardArt } from '@omega/card-art'
+import { LocalTime } from '@omega/profile/local-time'
 import { CopyButton } from '@omega/tournament/copy-deck'
-import { formatRate, formatRecord } from '@omega/tournament/labels'
+import { TIME_24, formatRate, formatRecord } from '@omega/tournament/labels'
+import { NodeTable, type NodeColumn } from '@omega/tournament/node-table'
 import { playerName } from '@omega/tournament/player'
-import { Avatar } from '@ui/avatar'
-import { Button } from '@ui/button'
-import { Chip } from '@ui/chip'
-import { Icon } from '@ui/icon'
 import { toYdke } from '@utils/deck/codecs/ydke'
-import type { CardFrame } from '@utils/deck/model'
-import type { DeckCard, Standing, TournamentDeck, TournamentRound, TournamentSummary } from '@utils/types'
-import { FRAME_BG, META, Pill, SERIES, deckName, kindsOf, resultIn, sortByFrame, type Frames } from '../helpers'
-
-/** Rank, duelist, points and the chevron on a phone; every column from `lg`. */
-const COLS =
-  'grid grid-cols-[44px_minmax(0,1fr)_44px_24px] items-center gap-3.5 px-4 lg:grid-cols-[44px_minmax(180px,1.3fr)_auto_minmax(170px,1.2fr)_72px_64px_64px_44px_24px] lg:px-4.5'
-const LG = 'max-lg:hidden'
+import type { Standing, TournamentDetail } from '@utils/types'
+import { typesOf, zonesOf, type Cards } from '../cards'
+import { FIGURE, META, RoundMark, SERIES, deckName, resultIn } from '../helpers'
+import { DeckView } from './DeckView'
+import { LiveNotes } from './LiveNotes'
+import { StandingsTable } from './StandingsTable'
 
 /** The deck-builder link for a decklist, or nothing when the list can't be encoded. */
-const builderHref = (deck: TournamentDeck) => {
-  const expand = (cards: DeckCard[]) => cards.flatMap((card) => Array<number>(card.count).fill(card.id))
+const builderHref = (zones: ReturnType<typeof zonesOf>) => {
   try {
-    return `/deck-builder?d=${encodeURIComponent(toYdke({ main: expand(deck.main), extra: expand(deck.extra), side: expand(deck.side) }))}&copy`
+    return `/deck-builder?d=${encodeURIComponent(toYdke(zones))}&copy`
   } catch {
     return null
   }
 }
 
-/** The legend's entries: Normal and Effect fold into one "Monster". */
-const legendOf = (frames: CardFrame[]) => {
-  const seen = new Set(frames.map((frame) => (frame === 'normal' ? 'effect' : frame)))
-  return (['effect', 'ritual', 'fusion', 'synchro', 'xyz', 'link', 'spell', 'trap'] as const).filter((frame) => seen.has(frame))
-}
-
-const Line = ({ card, frame }: { card: DeckCard; frame: CardFrame | undefined }) => {
-  const t = useTranslations('Tournaments.stats')
-  return (
-    <li className="grid grid-cols-[22px_minmax(0,1fr)] items-center gap-2">
-      <span className="text-right font-mono text-xs leading-5 font-bold text-ink-muted">{card.count}</span>
-      <span className="flex min-w-0 items-center gap-2 text-ink body-sm">
-        <i aria-hidden className={twMerge('h-3.5 w-0.75 shrink-0', frame ? FRAME_BG[frame] : 'bg-line-mid')} />
-        <Link href={`/wiki/card/${card.id}`} className="truncate text-ink hover:text-cyan">
-          {card.name ?? t('fallbackName', { id: card.id })}
-        </Link>
-      </span>
-    </li>
-  )
-}
-
-/** One zone of the list: a ruled heading with its count, then the cards; the main deck flows down two columns. */
-const Zone = ({ label, meta, cards, frames, two }: { label: string; meta: string; cards: DeckCard[]; frames: Frames; two?: boolean }) => {
-  const sorted = sortByFrame(cards, frames)
-  const columns = two ? [sorted.slice(0, Math.ceil(sorted.length / 2)), sorted.slice(Math.ceil(sorted.length / 2))] : [sorted]
-  return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
-        <span className="text-ink signal-strong">{label}</span>
-        <span className={META}>{meta}</span>
-      </div>
-      <div className={twMerge('grid gap-x-6', two && 'min-[720px]:grid-cols-2')}>
-        {columns.map((column, i) => (
-          <ul key={i} className="flex flex-col gap-1">
-            {column.map((card) => (
-              <Line key={card.id} card={card} frame={frames[card.id]} />
-            ))}
-          </ul>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/** The registered deck under its row: archetypes, copy and open, the three zones, the frame legend. */
-const DeckPanel = ({ deck, frames, anchor }: { deck: TournamentDeck | null; frames: Frames; anchor?: boolean }) => {
+/** A duelist's registered deck: whose and what, copy and open, then the cards. */
+const DeckPanel = ({ standing, cards }: { standing: Standing; cards: Cards }) => {
   const t = useTranslations('Tournaments')
-  if (!deck) return <p className="border-t border-line bg-surface-200 px-6 py-5 text-ink-muted body-sm">{t('standings.deckUnavailable')}</p>
-
-  const count = (cards: DeckCard[]) => cards.reduce((sum, card) => sum + card.count, 0)
-  const kinds = kindsOf(deck.main, frames)
-  const known = kinds.monsters + kinds.spells + kinds.traps
-  const legend = legendOf([...deck.main, ...deck.extra, ...deck.side].flatMap((card) => frames[card.id] ?? []))
-  const builder = builderHref(deck)
+  const { player, deck, rank } = standing
+  const name = playerName(player, t('player.unknown'))
+  const lead = deck?.archetypes[0]
+  const zones = deck ? zonesOf(deck) : null
+  const types = zones ? typesOf(zones, cards) : null
+  const builder = zones ? builderHref(zones) : null
 
   return (
-    <div id={anchor ? 'deck' : undefined} className="flex flex-col gap-5 border-t border-line bg-surface-200 px-6 pt-6 pb-7 lg:pl-19">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-col gap-2.5">
-          <span className="text-ink-muted signal">{t('standings.registered')}</span>
-          <div className="flex flex-wrap gap-2">
-            {deck.archetypes.map((archetype, i) => (
-              <Chip key={archetype.name} className="text-ink">
-                <span aria-hidden className="size-2 shrink-0" style={{ background: SERIES[i] }} />
-                {archetype.name} · {archetype.cards}
-              </Chip>
-            ))}
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2.5">
-          <CopyButton value={deck.code} label={t('standings.copyCode')} size="mono" />
-          {builder ? (
-            <Button href={builder} variant="secondary" size="mono">
-              {t('deck.openBuilder')}
-            </Button>
+    <section aria-label={t('standings.decklist', { rank: t('record.rank', { rank }) })} className="cut notch [--cut:var(--cut-lg)]">
+      <div className="relative flex flex-wrap items-center gap-4 border-b border-line p-4 min-[721px]:px-6 min-[721px]:py-5">
+        {lead ? (
+          <span aria-hidden className="absolute inset-y-px right-px w-[55%] mask-[linear-gradient(90deg,transparent,#000_70%)] opacity-32 grayscale clip-notch-lg">
+            <CardArt art={{ id: lead.art, name: lead.name }} alt="" sizes="640px" className="size-full" />
+          </span>
+        ) : null}
+        <Avatar name={name} src={player.avatar} cosmetics={player.cosmetics} size="lg" />
+        <div className="relative flex min-w-50 flex-1 flex-col gap-1.5">
+          <span className="text-ink-dim signal-sm">{t('standings.decklist', { rank: t('record.rank', { rank }) })}</span>
+          <h3 className="m-0 text-ink display-2">
+            {deckName(deck) ?? t('standings.noArchetype')}{' '}
+            <span className="text-lg font-medium text-ink-dim">
+              {t('standings.by')}{' '}
+              <Link href={`/profile/${player.id}`} className="text-ink hover:text-cyan">
+                {name}
+              </Link>
+            </span>
+          </h3>
+          {/* Otherwise the list's own bar has them. */}
+          {zones && !types?.known ? (
+            <span className="text-ink-dim signal-sm">
+              {t('standings.counts', { main: zones.main.length, extra: zones.extra.length, side: zones.side.length })}
+            </span>
+          ) : null}
+          {deck && deck.archetypes.length > 1 ? (
+            <span className="flex flex-wrap gap-2 pt-1">
+              {deck.archetypes.map((archetype, i) => (
+                <Chip key={archetype.name} className="text-ink">
+                  <span aria-hidden className="size-2 shrink-0" style={{ background: SERIES[i] }} />
+                  {archetype.name} · {archetype.cards}
+                </Chip>
+              ))}
+            </span>
           ) : null}
         </div>
+        {deck ? (
+          <div className="relative flex flex-wrap gap-2.5">
+            <CopyButton value={deck.code} label={t('standings.copyCode')} icon="copy" />
+            {builder ? (
+              <Button href={builder} variant="secondary">
+                {t('deck.openBuilder')}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
       </div>
-      <div className="grid gap-6 min-[980px]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
-        <Zone
-          label={t('standings.main')}
-          meta={known ? t('deck.mainMeta', { count: count(deck.main), ...kinds }) : t('standings.cards', { count: count(deck.main) })}
-          cards={deck.main}
-          frames={frames}
-          two
-        />
-        <Zone label={t('standings.extra')} meta={t('standings.cards', { count: count(deck.extra) })} cards={deck.extra} frames={frames} />
-        <Zone label={t('standings.side')} meta={t('standings.cards', { count: count(deck.side) })} cards={deck.side} frames={frames} />
-      </div>
-      {legend.length ? (
-        <div className="flex flex-wrap gap-4">
-          {legend.map((frame) => (
-            <span key={frame} className={twMerge('inline-flex items-center gap-1.5', META)}>
-              <i aria-hidden className={twMerge('h-3 w-1', FRAME_BG[frame])} />
-              {t(`deck.frame.${frame === 'effect' ? 'monster' : frame}`)}
-            </span>
-          ))}
+
+      {zones && types ? (
+        <div className="p-4 min-[721px]:px-6 min-[721px]:py-5">
+          <DeckView deck={zones} cards={cards} types={types} />
         </div>
-      ) : null}
-    </div>
+      ) : (
+        <p className="m-0 p-4 text-ink-dim body-sm min-[721px]:px-6 min-[721px]:py-5">{t('standings.deckUnavailable')}</p>
+      )}
+    </section>
   )
 }
 
-type StandingsProps = { tournament: TournamentSummary; standings: Standing[]; rounds: TournamentRound[]; frames: Frames }
-
 /**
- * The table: rank, duelist, a pill per round, deck, record, tiebreakers, points. On a finished tournament a row is
- * a `<details>` that opens into its decklist, one at a time (`name`) with no client code; the winner's starts open.
+ * The standings: rank, duelist, a mark per round, deck, record, tiebreakers, points. Finished, a row opens its
+ * decklist under the table. While it runs the API holds the lists back, so a duelist links to their profile instead.
  */
-export const Standings = ({ tournament, standings, rounds, frames }: StandingsProps) => {
+export const Standings = ({ detail, cards, now }: { detail: TournamentDetail; cards: Cards; now: string }) => {
   const t = useTranslations('Tournaments')
   const locale = useLocale()
+  const { tournament, standings, rounds } = detail
   const live = tournament.status === 'live'
-  const [champion] = standings
-  if (!champion) return <p className="text-ink-muted body-sm">{t('standings.empty')}</p>
+  if (!standings.length) return <EmptyBox title={t('standings.empty')} />
 
-  const pills = (id: string) => (
-    <span className="flex gap-1">
-      {rounds.map((round) => (
-        <Pill key={round.number} result={resultIn(round, id)} label={t('rounds.inProgress')} />
-      ))}
-    </span>
+  const marks = { bye: t('standings.byeTag'), live: t('standings.live'), unplayed: t('rounds.unplayed'), none: t('standings.none') }
+  const label = t(live ? 'standings.now' : 'standings.label')
+
+  const columns: NodeColumn[] = [
+    { key: 'rank', label: t('standings.rank'), width: 56 },
+    { key: 'duelist', label: t('standings.duelist') },
+    { key: 'rounds', label: rounds.map((round) => `R${round.number}`).join(' · ') },
+    { key: 'deck', label: t('standings.deck') },
+    { key: 'record', label: t('stats.record'), numeric: true },
+    { key: 'omw', label: t('standings.omw'), numeric: true },
+    { key: 'oomw', label: t('standings.oomw'), numeric: true },
+    { key: 'points', label: t('standings.points'), numeric: true },
+  ]
+
+  const rows = standings.map((standing) => {
+    const { rank, player, points, deck, tiebreakers, dropped } = standing
+    const name = playerName(player, t('player.unknown'))
+    const deckLabel = deckName(deck)
+    const nameClass = player.name?.trim() ? 'text-ink body-strong' : 'text-ink-muted body-strong'
+    return {
+      id: player.id,
+      cells: {
+        rank: <span className={twMerge('stat text-[22px]', rank === 1 ? 'text-gold' : 'text-ink')}>{rank}</span>,
+        duelist: (
+          <span className="flex items-center gap-3">
+            {/* The name follows: the portrait would only repeat it. */}
+            <span aria-hidden className="flex">
+              <Avatar name={name} src={player.avatar} cosmetics={player.cosmetics} size="sm" />
+            </span>
+            <span className="flex min-w-0 flex-col">
+              {live ? (
+                <Link href={`/profile/${player.id}`} className={twMerge(nameClass, 'hover:text-cyan')}>
+                  {name}
+                </Link>
+              ) : (
+                <span className={nameClass}>{name}</span>
+              )}
+              {player.handle ? <span className="font-mono text-xs text-ink-muted">{player.handle}</span> : null}
+            </span>
+            {dropped ? <Chip>{t('standings.dropped')}</Chip> : null}
+          </span>
+        ),
+        rounds: (
+          <span className="flex gap-1">
+            {rounds.map((round) => (
+              <RoundMark key={round.number} result={resultIn(round, player.id, live)} labels={marks} />
+            ))}
+          </span>
+        ),
+        deck: live ? (
+          <span className="text-ink-muted italic">{t('standings.deckHidden')}</span>
+        ) : (
+          <span className={deckLabel ? 'font-medium text-ink' : 'text-ink-muted'}>{deckLabel ?? t('standings.noArchetype')}</span>
+        ),
+        record: <span className={twMerge(FIGURE, 'text-ink')}>{formatRecord(standing)}</span>,
+        omw: <span className={FIGURE}>{formatRate(tiebreakers.opponentsMatchWin, locale)}</span>,
+        oomw: <span className={FIGURE}>{formatRate(tiebreakers.opponentsOpponentsMatchWin, locale)}</span>,
+        points: <span className="stat text-xl text-ink">{points}</span>,
+      },
+      deck: live ? null : <DeckPanel standing={standing} cards={cards} />,
+    }
+  })
+
+  const after = (
+    <>
+      <p className={twMerge(META, 'm-0 leading-4')}>{live ? t('standings.liveNote') : `${t('standings.pickNote')} · ${t('standings.note')}`}</p>
+      <AdBanner id="ad-mid" placement="band" />
+    </>
   )
 
   return (
-    <section aria-label={t('standings.label')} className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-ink-dim signal">{t(live ? 'deck.liveLabel' : 'deck.finalLabel')}</span>
-        {live ? null : <span className={META}>{t('deck.clickRow')}</span>}
-      </div>
-
-      <div className="overflow-x-auto border border-line">
-        <div className="flex min-w-0 flex-col gap-px bg-line lg:min-w-240">
-          <div aria-hidden className={twMerge(COLS, 'bg-surface-200 py-2.5', META)}>
-            <span>{t('standings.rank')}</span>
-            <span>{t('standings.duelist')}</span>
-            <span className={LG}>{rounds.map((round) => `R${round.number}`).join(' · ')}</span>
-            <span className={LG}>{t('standings.deck')}</span>
-            <span className={twMerge(LG, 'text-right')}>{t('stats.record')}</span>
-            <span className={twMerge(LG, 'text-right')}>{t('standings.omw')}</span>
-            <span className={twMerge(LG, 'text-right')}>{t('standings.oomw')}</span>
-            <span className="text-right">{t('standings.points')}</span>
-            <span />
-          </div>
-
-          <ol className="flex flex-col gap-px">
-            {standings.map((standing) => {
-              const { rank, player, points, deck, tiebreakers, dropped } = standing
-              const name = playerName(player, t('player.unknown'))
-              const lead = deck?.archetypes[0]
-              const share = deck ? deck.archetypes.reduce((sum, a) => sum + a.cards, 0) : 0
-              const label = deckName(deck)
-
-              const cells = (
-                <>
-                  <span className={twMerge('stat', rank === 1 ? 'text-gold' : rank <= 4 ? 'text-ink' : 'text-ink-muted')}>{rank}</span>
-
-                  <span className="flex min-w-0 items-center gap-3">
-                    <Avatar name={name} src={player.avatar} cosmetics={player.cosmetics} size="sm" className="size-8 text-xs" />
-                    <span className="flex min-w-0 flex-col">
-                      <Link href={`/profile/${player.id}`} className={twMerge('truncate body-strong hover:text-cyan', player.name ? 'text-ink' : 'text-ink-muted')}>
-                        {name}
-                      </Link>
-                      {player.handle ? <span className={twMerge('truncate', META)}>{player.handle}</span> : null}
-                    </span>
-                    {dropped ? <Chip className="[--fill:transparent]">{t('standings.dropped')}</Chip> : null}
-                  </span>
-
-                  <span className={LG}>{pills(player.id)}</span>
-
-                  <span className={twMerge(LG, 'flex min-w-0 items-center gap-2.5')}>
-                    {live ? (
-                      <span className={twMerge('inline-flex items-center gap-1.5', META)}>
-                        <Icon name="lock" size={12} />
-                        {t('standings.deckHidden')}
-                      </span>
-                    ) : (
-                      <>
-                        {lead ? (
-                          <CardArt art={{ id: lead.art, name: lead.name }} alt="" sizes="32px" className="size-8 shrink-0" />
-                        ) : (
-                          <span aria-hidden className="dots size-8 shrink-0 bg-surface-200" />
-                        )}
-                        <span className="flex min-w-0 flex-1 flex-col gap-1.25">
-                          <span className={twMerge('truncate body-sm', label ? 'text-ink' : 'text-ink-muted')}>{label ?? t('standings.noArchetype')}</span>
-                          {lead && share ? (
-                            <span aria-hidden className="block h-0.75 max-w-30 bg-surface-300">
-                              <span className="block h-full bg-series-1" style={{ width: `${(lead.cards / share) * 100}%` }} />
-                            </span>
-                          ) : null}
-                        </span>
-                      </>
-                    )}
-                  </span>
-
-                  <span className={twMerge(LG, 'text-right text-ink-dim data')}>{formatRecord(standing)}</span>
-                  <span className={twMerge(LG, 'text-right text-ink-dim data')}>{formatRate(tiebreakers.opponentsMatchWin, locale)}</span>
-                  <span className={twMerge(LG, 'text-right text-ink-muted data')}>{formatRate(tiebreakers.opponentsOpponentsMatchWin, locale)}</span>
-                  <span className="text-right text-ink stat">{points}</span>
-                </>
-              )
-
-              // The API sends no decklist while live: nothing to open until it ends.
-              if (live) {
-                return (
-                  <li key={player.id} className={twMerge(COLS, 'bg-surface-100 py-3', dropped && 'opacity-65')}>
-                    {cells}
-                    <span />
-                  </li>
-                )
-              }
-
-              // ponytail: every decklist ships in the HTML (~7 KB gzipped each); switch to `?deck=` if 64-player events hurt.
-              return (
-                <li key={player.id} className="flex flex-col">
-                  <details name="standing-deck" open={standing === champion} className="group">
-                    <summary
-                      className={twMerge(
-                        COLS,
-                        'cursor-pointer list-none bg-surface-100 py-3 hover:bg-surface-200 group-open:bg-surface-300 group-open:shadow-selected [&::-webkit-details-marker]:hidden',
-                        dropped && 'opacity-65',
-                      )}
-                    >
-                      {cells}
-                      <Icon name="down" size={16} className="text-ink-muted group-open:rotate-180" />
-                    </summary>
-                    <DeckPanel deck={deck} frames={frames} anchor={standing === champion} />
-                  </details>
-                </li>
-              )
-            })}
-          </ol>
-        </div>
-      </div>
-
-      <span className={twMerge(META, 'leading-4')}>{t('standings.note')}</span>
+    <section aria-label={label} className="flex flex-col gap-4">
+      <RailHead
+        num="01"
+        label={label}
+        stamp={
+          live ? (
+            <>
+              {t('list.live.updated')} <LocalTime iso={now} options={TIME_24} /> · {t('live.standingsStamp')}
+            </>
+          ) : (
+            t('standings.stamp')
+          )
+        }
+        as="h2"
+        className="px-0"
+      />
+      {live ? (
+        <>
+          <NodeTable columns={columns} rows={rows.map(({ id, cells }) => ({ id, cells }))} label={label} className="min-w-215" />
+          {after}
+          <EmptyBox title={t('standings.hiddenTitle')}>{t('standings.hiddenNote')}</EmptyBox>
+          <LiveNotes detail={detail} />
+        </>
+      ) : (
+        <StandingsTable columns={columns} rows={rows} label={label}>
+          {after}
+        </StandingsTable>
+      )}
     </section>
   )
 }
