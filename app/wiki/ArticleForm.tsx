@@ -1,10 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { twMerge } from 'tailwind-merge'
-import { buttonClasses } from '@ui/button'
+import { Button, Field, TextArea, TextInput } from '@omega-hub/ds'
 import { WikiApiError, createArticle, updateArticle } from '@utils/articles'
 import type { Article, ArticlePatch } from '@utils/types'
 
@@ -14,13 +12,6 @@ const BODY_MAX = 100_000
 
 /** The server rejects raw HTML instead of stripping it, so the writer learns it isn't allowed. */
 const RAW_HTML = /<[a-zA-Z/!]/
-
-export const FIELD =
-  'w-full border border-surface-400 bg-surface-200 px-3 py-2.5 text-ink body-sm placeholder:text-ink-muted hover:border-ink-muted focus-visible:border-cyan'
-
-export const LABEL = 'block text-ink-muted signal-sm'
-
-export const HELP = 'mt-1.5 text-ink-muted mono-note'
 
 /** `message` is written for developers, so every failure maps to copy an editor can act on. */
 export const failure = (error: unknown) => {
@@ -102,83 +93,50 @@ export const ArticleForm = ({ article }: ArticleFormProps) => {
         event.preventDefault()
         void save(false)
       }}
-      className="max-w-[80ch]"
+      className="flex max-w-[80ch] flex-col gap-5"
     >
-      <div>
-        <label htmlFor="article-title" className={LABEL}>
-          Title
-        </label>
-        <input
-          id="article-title"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          maxLength={TITLE_MAX}
-          required
-          className={twMerge(FIELD, 'mt-2')}
-        />
-        <p className={HELP}>
-          {title.trim().length}/{TITLE_MAX}
-        </p>
-      </div>
+      <Field label="Title" meta={`${title.trim().length}/${TITLE_MAX}`}>
+        <TextInput value={title} onChange={(event) => setTitle(event.target.value)} maxLength={TITLE_MAX} required />
+      </Field>
 
-      <div className="mt-5">
-        <label htmlFor="article-slug" className={LABEL}>
-          Address
-        </label>
-        <input
-          id="article-slug"
+      <Field
+        label="Address"
+        hint={`/wiki/${slug.trim() || '…'} · lowercase words joined by hyphens.${article ? ' Changing this breaks every existing link to the article.' : ''}`}
+      >
+        <TextInput
+          mono
           value={slug}
           onChange={(event) => setSlug(event.target.value)}
           maxLength={80}
           placeholder={article ? undefined : 'derived from the title'}
-          className={twMerge(FIELD, 'mt-2')}
         />
-        <p className={HELP}>
-          /wiki/{slug.trim() || '…'} · lowercase words joined by hyphens.
-          {article ? ' Changing this breaks every existing link to the article.' : ''}
-        </p>
-      </div>
+      </Field>
 
-      <div className="mt-5">
-        <label htmlFor="article-body" className={LABEL}>
-          Body (Markdown)
-        </label>
-        <textarea
-          id="article-body"
-          value={body}
-          onChange={(event) => setBody(event.target.value)}
-          rows={22}
-          required
-          className={twMerge(FIELD, 'mt-2 resize-y font-mono')}
-        />
-        <p className={HELP}>
-          {body.length.toLocaleString('en-US')}/{BODY_MAX.toLocaleString('en-US')} · no raw HTML, and links must be
-          full http(s) addresses.
-        </p>
-      </div>
+      <Field
+        label="Body (Markdown)"
+        meta={`${body.length.toLocaleString('en-US')}/${BODY_MAX.toLocaleString('en-US')}`}
+        hint="No raw HTML, and links must be full http(s) addresses."
+      >
+        <TextArea mono value={body} onChange={(event) => setBody(event.target.value)} rows={22} required />
+      </Field>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={status === 'saving'} className={buttonClasses({ variant: 'primary', size: 'sm' })}>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" size="sm" disabled={status === 'saving'}>
           {status === 'saving' ? 'Saving…' : article ? 'Save changes' : 'Save draft'}
-        </button>
+        </Button>
 
         {article ? null : (
-          <button
-            type="button"
-            onClick={() => void save(true)}
-            disabled={status === 'saving'}
-            className={buttonClasses({ variant: 'secondary', size: 'sm' })}
-          >
+          <Button variant="secondary" size="sm" onClick={() => void save(true)} disabled={status === 'saving'}>
             Save and publish
-          </button>
+          </Button>
         )}
 
-        <Link href={article ? `/wiki/${article.slug}` : '/wiki'} className={buttonClasses({ variant: 'ghost', size: 'sm' })}>
+        <Button href={article ? `/wiki/${article.slug}` : '/wiki'} variant="ghost" size="sm">
           Cancel
-        </Link>
+        </Button>
       </div>
 
-      <p aria-live="polite" role={error ? 'alert' : undefined} className="mt-3.5 text-cyan body-sm">
+      <p aria-live="polite" role={error ? 'alert' : undefined} className="text-crimson-lift body-sm empty:hidden">
         {error ?? ''}
       </p>
     </form>
