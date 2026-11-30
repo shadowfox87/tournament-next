@@ -182,7 +182,7 @@ Todas as chaves de `seo` são opcionais e `""` conta como ausente. O servidor mo
 | `hub` | slug do hub, ≤ 80 |
 | `related` | até 6 slugs |
 
-O servidor confere que `hub` e `related` apontam para artigos que existem. A aba SEO do editor (`SeoTab.tsx`, `SeoRail.tsx`, regras em `utils/wiki-seo.ts`) mostra a prévia da busca e uma lista de checagens (`fix`, `warn`, `pass`). A caixa de publicação (`PublishDialog.tsx`) separa o que o servidor recusa (`validateDoc` e o endereço, que desligam o botão) do que só prejudica o ranking. Essas checagens orientam quem edita; só `validateDoc` bloqueia um salvamento.
+O servidor confere que `hub` e `related` apontam para artigos que existem. A aba SEO do editor (`WikiSeoSettings` e `WikiSeoRail` do `@omega-hub/ds`, com as regras de `utils/wiki-seo.ts`) mostra a prévia da busca e uma lista de checagens (`fix`, `warn`, `pass`). A caixa de publicação (`WikiPublishDialog`) separa o que o servidor recusa (`validateDoc` e o endereço, que desligam o botão) do que só prejudica o ranking. Essas checagens orientam quem edita; só `validateDoc` bloqueia um salvamento.
 
 ---
 
@@ -435,26 +435,25 @@ Falta o backfill opcional que converte artigos legados com as regras de §10.1. 
 
 | Arquivo | Papel |
 |---|---|
-| `utils/wiki-doc.ts` | Tipos, `DOC_LIMITS`, `BLOCK_CATALOG`, `emptyBlock`, `validateDoc`, `renderDocHtml`, allowlist de `src` (`isAllowedSrc`), `parseYouTube`, `docFromMarkdown`, `shareCrop` |
+| `utils/wiki-doc.ts` | Tipos, `DOC_LIMITS`, `BLOCK_CATALOG`, `emptyBlock`, `validateDoc`, `renderDocHtml`, `parseYouTube`, `docFromMarkdown`, `shareCrop` |
 | `utils/wiki-seo.ts` | Checagens de SEO (`seoChecks`, `seoScore`), título e descrição como a busca os mostra |
 | `utils/wiki-topics.ts` | Os quatro tópicos do índice e a regra que classifica cada artigo |
 | `utils/wiki-statistics-deck.ts`, `utils/wiki-article-preview.ts` | Dados dos blocos `statistics-deck` e `article-preview` |
 | `utils/articles.ts` | `createArticle`/`updateArticle` (aceitam doc), `uploadWikiAsset` (fluxo §4), editores, curtidas e comentários |
 | `utils/types.ts` | `Article.doc`, `DocArticleDraft`, `DocArticlePatch` |
 | `components/omega/wiki/article-view.tsx` | A página inteira a partir de um doc (capa, blocos, infobox, sumário) |
-| `components/omega/wiki/blocks.tsx` | Um `case` por tipo de bloco |
-| `components/omega/wiki/lightbox.tsx` | Galeria + visualizador (`<dialog>` nativo) |
-| `components/omega/wiki/video.tsx` | YouTube que só carrega no play |
-| `components/omega/wiki/code-block.tsx` | Bloco de código com cores por linguagem |
-| `components/omega/wiki/statistics-deck.tsx`, `article-preview.tsx` | Renderização dos dois blocos de WIKI_EDITOR_BLOCKS.md |
+| `components/omega/wiki/article.css` | Layout das páginas de artigo e de carta (canvas "Omega Wiki") |
+| `utils/wiki-keep-reading.ts` | O que aparece em "Keep reading": os relacionados e, até três, os mais lidos do tópico |
+| `utils/wiki-card.ts` | Dados da página de carta: texto em partes, uso no ranked, cartas jogadas junto e artigos que a citam |
+| `components/omega/wiki/blocks.tsx` | `ArticleBlocks`: o `WikiBlocks` do `@omega-hub/ds` com as cartas, os decks e os botões de compartilhar do site |
+| `components/omega/ds-image.ts` | `resolveImage` do provider do DS: passa as imagens da wiki e dos `MediaCard` pelo otimizador do Next |
+| `utils/wiki-src.ts` | De onde uma imagem da wiki pode vir (`isAllowedSrc`), separado para não levar o Markdown a todas as páginas |
+| `components/omega/wiki/article-preview.tsx` | Cartão de `[article=slug]` e do bloco `article-preview` |
 | `components/omega/wiki/comments.tsx`, `share-buttons.tsx` | Comentários e botões de compartilhar |
 | `app/wiki/page.tsx`, `app/wiki/ad-breaks.ts` | Índice com filtro por tópico; `adAfter` põe um banner a cada 12 linhas, nunca depois da última |
-| `app/wiki/editor/DocEditor.tsx` | Editor: abas Outline e Add block, drag & drop, página, preview, JSON, rascunho local, salvar |
-| `app/wiki/editor/SeoTab.tsx`, `SeoRail.tsx`, `PublishDialog.tsx` | Aba SEO, prévia da busca e confirmação de publicação |
-| `app/wiki/editor/HistoryRail.tsx` | Revisões e restauração dentro do editor |
+| `app/wiki/editor/DocEditor.tsx` | O `WikiEditor` do `@omega-hub/ds` ligado à API: salvar, publicar, e o preview com o componente da página publicada |
+| `app/wiki/editor/hooks.ts` | As APIs do site no formato que o editor do DS pede (buscas, nome da carta, upload, revisões) |
 | `app/wiki/editor/LegacyEditor.tsx` | Formulário Markdown antigo + botão "Convert to blocks" |
-| `app/wiki/editor/fields.tsx` | Campos de cada bloco e `blockSummary` |
-| `app/wiki/editor/AssetLibrary.tsx` | Biblioteca: upload, arte por passcode, caminho local, alt, crédito, ponto focal |
 | `app/wiki/panel/` | Painel de editores (promover e rebaixar) |
 | `scripts/wiki-tier-list.ts` | Gera as páginas semanais em `docs/wiki-pages/` (`pnpm tierlist`) |
 
@@ -462,8 +461,8 @@ Falta o backfill opcional que converte artigos legados com as regras de §10.1. 
 
 1. Back: aceitar o novo `type` no validador (e deployar).
 2. `utils/wiki-doc.ts`: variante em `WikiBlock`, entrada em `BLOCK_CATALOG`, `emptyBlock`, regra em `validateDoc` (e em `renderDocHtml` se tiver Markdown).
-3. `components/omega/wiki/blocks.tsx`: o `case` que renderiza.
-4. `app/wiki/editor/fields.tsx`: o `case` com os campos e o resumo em `blockSummary`.
+3. `components/omega/wiki/blocks.tsx`: só se o bloco precisar de dados do site (imagens, links).
+4. `@omega-hub/ds`: o `case` em `WikiBlocks` e o bloco no catálogo, nos campos (`WikiBlockFields`) e no resumo do editor. Publicar a versão e atualizar a dependência aqui.
 5. Este documento: §5.4.
 
 Todo `switch` sobre `block.type` termina em `default: return block satisfies never`: o TypeScript **não compila** enquanto o tipo novo não for tratado em `emptyBlock`, `validateDoc`, no renderer, nos campos e no resumo.
