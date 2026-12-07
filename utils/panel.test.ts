@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as panel from './panel'
-import { createFilter, createSeries, deckCount, deleteSeries, DEFAULT_CLASSIFICATION, EMPTY_RULES, getDeck, getDeckAlongside, getSeasonUnder, getVersionChanges, ignoreSetcode, listIgnored, resetArchetypeStaples, setArchetypeStaples, unignoreSetcode, listDecks, previewFilter, getPanelDeck, listPanelDecks, listSeries, listStaples, resetStaple, setStaple, startAnalyticsSync, updateApiAccount, updateSeries, updateSettings } from './panel'
+import { createFilter, createSeries, deckCount, deleteSeries, DEFAULT_CLASSIFICATION, EMPTY_RULES, getDeck, getDeckAlongside, getSeasonUnder, getVersionChanges, ignoreSetcode, listIgnored, resetArchetypeStaples, setArchetypeStaples, unignoreSetcode, listDecks, previewFilter, getPanelDeck, listPanelDecks, listSeries, listStaples, resetStaple, setStaple, startAnalyticsSync, updateApiAccount, issueApiKey, deleteApiKey, getApiUsage, listApiAccounts, panelErrorText, updateSeries, updateSettings } from './panel'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -66,6 +66,42 @@ describe('settings and keys', () => {
     await updateApiAccount('123456789012345678', { blocked: true })
     expect(url(mock).pathname).toBe('/panel/api-keys/123456789012345678')
     expect(JSON.parse(String(init(mock).body))).toEqual({ blocked: true })
+  })
+
+  it('issues a key with an empty JSON body when no name is given', async () => {
+    const mock = stub({ key: 'omg_x', prefix: 'omg_x', account: {} }, 201)
+    expect((await issueApiKey('123456789012345678')).key).toBe('omg_x')
+    expect(url(mock).pathname).toBe('/panel/api-keys/123456789012345678/key')
+    expect(init(mock).method).toBe('POST')
+    expect(JSON.parse(String(init(mock).body))).toEqual({})
+  })
+
+  it('searches accounts only when asked', async () => {
+    const all = stub({ accounts: [] })
+    await listApiAccounts()
+    expect(url(all).searchParams.has('search')).toBe(false)
+    const found = stub({ accounts: [] })
+    await listApiAccounts(undefined, '1234')
+    expect(url(found).searchParams.get('search')).toBe('1234')
+    expect(url(found).searchParams.get('limit')).toBe('200')
+  })
+
+  it('says a bare 403 in words and keeps the server message otherwise', async () => {
+    stub({}, 403)
+    expect(panelErrorText(await listApiAccounts().catch((e: unknown) => e))).toBe('This account can’t do that.')
+    stub({ error: 'FORBIDDEN', message: 'Account is blocked.' }, 403)
+    expect(panelErrorText(await issueApiKey('123456789012345678').catch((e: unknown) => e))).toBe('Account is blocked.')
+  })
+
+  it('deletes a key and reads usage', async () => {
+    const del = stub(null, 204)
+    await deleteApiKey('123456789012345678')
+    expect(init(del).method).toBe('DELETE')
+    expect(url(del).pathname).toBe('/panel/api-keys/123456789012345678/key')
+    const usage = stub({ days: [{ day: '2026-12-07', requests: 4, limited: 1 }] })
+    expect(await getApiUsage('123456789012345678', 7)).toEqual([{ day: '2026-12-07', requests: 4, limited: 1 }])
+    expect(url(usage).pathname).toBe('/panel/api-keys/123456789012345678/usage')
+    expect(url(usage).searchParams.get('days')).toBe('7')
   })
 })
 

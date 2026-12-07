@@ -20,6 +20,11 @@ type DialogProps = {
    * the footer is the actions on the right. `eyebrow` and `description` are ignored.
    */
   size?: 'md' | 'sm'
+  /**
+   * `false`: Escape, the scrim and the X don't close it; only an action in the footer does. For a
+   * dialog whose content can't be shown again (a secret shown once).
+   */
+  dismissable?: boolean
   className?: string
   children: React.ReactNode
 }
@@ -30,7 +35,7 @@ const PANEL = 'cut notch flex max-h-[calc(100dvh-96px)] flex-col drop-shadow-[0_
  * A native modal `<dialog>`: focus is trapped and Escape closes it for free. The panel is notched and
  * sits 64px from the top over a blurred scrim; header, body and footer split by hairlines.
  */
-export const Dialog = ({ open, onClose, title, eyebrow, description, footer, size = 'md', className, children }: DialogProps) => {
+export const Dialog = ({ open, onClose, title, eyebrow, description, footer, size = 'md', dismissable = true, className, children }: DialogProps) => {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -46,7 +51,8 @@ export const Dialog = ({ open, onClose, title, eyebrow, description, footer, siz
       ref={ref}
       aria-labelledby={titleId}
       onClose={onClose}
-      onClick={(event) => event.target === event.currentTarget && onClose()}
+      onCancel={(event) => !dismissable && event.preventDefault()}
+      onClick={(event) => dismissable && event.target === event.currentTarget && onClose()}
       className={twMerge(
         'mx-auto mt-16 max-h-[calc(100dvh-96px)] w-[min(1040px,calc(100vw-32px))] max-w-none overflow-visible bg-transparent p-0 text-ink backdrop:bg-scrim backdrop:backdrop-blur-[10px]',
         size === 'sm' && 'mt-[min(200px,16dvh)] w-[min(520px,calc(100vw-32px))]',
@@ -56,14 +62,14 @@ export const Dialog = ({ open, onClose, title, eyebrow, description, footer, siz
         <div className={twMerge(PANEL, 'gap-5.5 overflow-y-auto p-5 [--edge:var(--color-line-mid)] min-[720px]:p-7', className)}>
           <header className="flex items-center justify-between gap-4">
             <h2 id={titleId} className="text-ink-muted signal-strong">{title}</h2>
-            <button
+            {dismissable ? <button
               type="button"
               aria-label="Close"
               onClick={onClose}
               className="cut grid size-11 shrink-0 cursor-pointer place-items-center text-ink-dim [--cut:var(--cut-xs)] [--edge:var(--color-surface-200)] [--fill:var(--color-surface-200)] hover:text-ink hover:[--edge:var(--color-surface-300)] hover:[--fill:var(--color-surface-300)]"
             >
               <Icon name="close" />
-            </button>
+            </button> : null}
           </header>
           {children}
           {footer ? <footer className="flex flex-wrap justify-end gap-4">{footer}</footer> : null}
@@ -76,9 +82,11 @@ export const Dialog = ({ open, onClose, title, eyebrow, description, footer, siz
               <h2 id={titleId} className="display-2">{title}</h2>
               {description ? <p className="text-ink-dim body">{description}</p> : null}
             </div>
-            <button type="button" aria-label="Close" onClick={onClose} className={twMerge(buttonClasses({ variant: 'ghost', size: 'icon' }), 'max-lg:size-11')}>
-              <Icon name="close" />
-            </button>
+            {dismissable ? (
+              <button type="button" aria-label="Close" onClick={onClose} className={twMerge(buttonClasses({ variant: 'ghost', size: 'icon' }), 'max-lg:size-11')}>
+                <Icon name="close" />
+              </button>
+            ) : null}
           </header>
           <div className="min-h-0 overflow-y-auto px-5 py-6 min-[720px]:px-8">{children}</div>
           {footer ? <footer className="flex flex-wrap items-center gap-4 border-t border-line px-5 py-5 min-[720px]:px-8">{footer}</footer> : null}

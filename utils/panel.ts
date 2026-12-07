@@ -20,8 +20,12 @@ class PanelApiError extends Error {
   /** Extra context some errors carry (who never signed in, which params are valid…). */
   details?: Record<string, unknown>
 
+  /** Whether the server said something; `message` always has text, its own or a fallback. */
+  fromServer: boolean
+
   constructor(status: number, code?: string, message?: string, details?: Record<string, unknown>) {
     super(message ?? `Panel API failed with ${status}`)
+    this.fromServer = Boolean(message)
     this.status = status
     this.code = code
     this.details = details
@@ -35,7 +39,7 @@ class PanelApiError extends Error {
 export const panelErrorText = (error: unknown) => {
   if (error instanceof PanelApiError) {
     if (error.status === 401) return 'Your session expired. Sign in again.'
-    if (error.status === 403 && !error.message) return 'This account can’t do that.'
+    if (error.status === 403 && !error.fromServer) return 'This account can’t do that.'
     return error.message
   }
   return error instanceof Error ? error.message : 'Something went wrong.'
@@ -454,14 +458,37 @@ export type ApiAccount = {
   rotatedAt: string | null
   lastUsedAt: string | null
   blockedAt: string | null
+  /** Recorded requests (the server writes once a minute, so the last minute is missing). UTC days. */
+  requestsToday: number
+  requests30d: number
 }
 
-export const listApiAccounts = (signal?: AbortSignal) =>
-  request<{ accounts: ApiAccount[] }>(`/panel/api-keys${search({ limit: 200 })}`, { signal }).then((page) => page.accounts)
+export type ApiUsageDay = { day: string; requests: number; limited: number }
+
+/** `query`: digits match the start of a Discord id, anything else a part of the username. */
+export const listApiAccounts = (signal?: AbortSignal, query?: string) =>
+  request<{ accounts: ApiAccount[] }>(`/panel/api-keys${search({ limit: 200, search: query || undefined })}`, { signal }).then((page) => page.accounts)
 
 /** Blocking drops the key at once and stops the owner from making another. */
 export const updateApiAccount = (discordId: string, body: { rateLimit?: number; blocked?: boolean }) =>
   request<ApiAccount>(`/panel/api-keys/${encodeURIComponent(discordId)}`, json('PATCH', body))
+
+/**
+ * Issues or rotates the key of a Discord id, creating the account if it never signed in to the
+ * portal. The plain key is only in this answer. `403` = blocked.
+ */
+export const issueApiKey = (discordId: string, username?: string) =>
+  request<{ key: string; prefix: string; account: Omit<ApiAccount, 'requestsToday' | 'requests30d'> }>(
+    `/panel/api-keys/${encodeURIComponent(discordId)}/key`,
+    json('POST', username ? { username } : {}),
+  )
+
+/** Deletes the key; the account, its limit and its usage stay. */
+export const deleteApiKey = (discordId: string) => request<void>(`/panel/api-keys/${encodeURIComponent(discordId)}/key`, json('DELETE'))
+
+/** Requests per UTC day, zeros filled in, oldest first. */
+export const getApiUsage = (discordId: string, days = 30) =>
+  request<{ days: ApiUsageDay[] }>(`/panel/api-keys/${encodeURIComponent(discordId)}/usage${search({ days })}`).then((r) => r.days)
 
 /* ---------------------------------------------------------------- *
  * Analysts (section 11.1) — `user.manage`, same shape as `/wiki/editors`

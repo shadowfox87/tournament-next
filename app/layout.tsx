@@ -18,8 +18,8 @@ import { MessengerDock, MessengerProvider } from '@omega/messenger'
 import { DsProvider } from '@omega/ds-provider'
 import { Ads } from '@omega/ads/ads'
 import { Tracking } from '@omega/tracking/tracking'
-import Script from 'next/script'
-import { GTM_BOOTSTRAP, GTM_SCRIPT_URL } from '@utils/gtm'
+import { Gtm } from '@omega/tracking/gtm'
+import { GTM_BOOTSTRAP } from '@utils/gtm'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -73,7 +73,6 @@ export default async function RootLayout({
         />
         {/* Consent defaults first: they must be on the dataLayer before gtm.js runs a tag. */}
         <script dangerouslySetInnerHTML={{ __html: GTM_BOOTSTRAP }} />
-        <Script id="gtm" src={GTM_SCRIPT_URL} strategy="afterInteractive" />
       </head>
       <body className="relative" suppressHydrationWarning>
         <ClientMessages>
@@ -84,6 +83,8 @@ export default async function RootLayout({
                 {children}
                 <MessengerDock />
                 <Ads />
+                {/* gtm.js itself: skipped on /admin (components/omega/tracking/gtm.tsx). */}
+                <Gtm />
                 <Tracking />
               </DsProvider>
             </MessengerProvider>

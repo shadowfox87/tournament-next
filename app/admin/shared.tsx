@@ -271,19 +271,22 @@ export const useAction = (reload: () => void) => {
   const toast = useToast()
   const [pending, setPending] = useState<string | null>(null)
   const [flash, setFlash] = useState<string | null>(null)
-  const run = (id: string, request: Promise<unknown>, done: Omit<Notice, 'tone'> & { flash?: string }) => {
+  /** Resolves `true` when the write went through, so a caller can close or clear what started it. */
+  const run = (id: string, request: Promise<unknown>, done: Omit<Notice, 'tone'> & { flash?: string }): Promise<boolean> => {
     setPending(id)
-    request.then(
+    return request.then(
       () => {
         setPending(null)
         setFlash(done.flash ?? null)
         if (done.flash) setTimeout(() => setFlash((was) => (was === done.flash ? null : was)), 1800)
         toast({ tone: 'ok', title: done.title, body: done.body, undo: done.undo })
         reload()
+        return true
       },
       (e: unknown) => {
         setPending(null)
         toast({ tone: 'bad', title: "That didn't go through", body: panelErrorText(e) })
+        return false
       },
     )
   }
