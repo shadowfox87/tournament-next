@@ -16,3 +16,5 @@ docker-compose*.yml
 .agents
 graphify-out
 docs
+# utils/wiki-ticker.test.ts imports these fixtures, and next build type-checks test files too.
+!docs/wiki-pages
