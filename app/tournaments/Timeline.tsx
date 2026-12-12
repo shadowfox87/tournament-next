@@ -9,6 +9,7 @@ import { useIsBrowser } from '@omega/profile/use-is-browser'
 import { FormatChip, formatColor } from '@omega/tournament/format'
 import { TIME_24, banlistLabel, formatDuration, minutesBetween } from '@omega/tournament/labels'
 import { playerName } from '@omega/tournament/player'
+import { isRunning, isStalled } from '@utils/tournaments'
 import type { TournamentSummary } from '@utils/types'
 import { dayOf, hourOf } from './time'
 import { placeDay } from './place-day'
@@ -94,10 +95,12 @@ export const Timeline = ({ tournaments, now, busy }: TimelineProps) => {
                 <ul className="ot-tl-track" style={track}>
                   {rows.map((row, i) => {
                     const { id, format, players, winner } = row
-                    const live = row.status === 'live'
+                    const live = isRunning(row)
+                    // Stuck with no end: its "running for" would only grow, so it shows no length.
+                    const stalled = isStalled(row)
                     const block = day.blocks[i]!
                     const color = formatColor(format)
-                    const duration = formatDuration(row.startedAt, ends[i]!)
+                    const duration = stalled ? '—' : formatDuration(row.startedAt, ends[i]!)
                     const name = winner ? (winner.name?.trim() ? playerName(winner) : t('unlinked')) : null
                     const banlist = fullBanlist(row)
                     const item: ItemStyle = { '--acc': color, '--row': block.row, '--left': `${block.left}%`, '--width': `${block.width}%`, '--ran': `${block.ran}%` }
@@ -125,6 +128,8 @@ export const Timeline = ({ tournaments, now, busy }: TimelineProps) => {
                               <span aria-hidden className="size-1.5 shrink-0 rounded-round bg-current motion-safe:animate-blink" />
                               {tt('status.live')}
                             </span>
+                          ) : stalled ? (
+                            <span className="truncate text-ink-muted signal-chip">{tt('status.stalled')}</span>
                           ) : (
                             <span className={name ? 'truncate text-[13px] leading-5 font-bold text-ink' : 'truncate text-ink-muted body-sm'}>{name ?? t('noWinner')}</span>
                           )}

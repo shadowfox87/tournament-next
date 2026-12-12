@@ -5,6 +5,7 @@ import { Avatar, Chip, EmptyBox, RailHead, ResultPill } from '@omega-hub/ds'
 import { LocalTime } from '@omega/profile/local-time'
 import { TIME_24 } from '@omega/tournament/labels'
 import { playerName } from '@omega/tournament/player'
+import { isRunning } from '@utils/tournaments'
 import type { Standing, TournamentMatch, TournamentRound, TournamentStats, TournamentSummary } from '@utils/types'
 import { DashedMark, LiveMark, META, deckName } from '../helpers'
 
@@ -191,7 +192,8 @@ export const Rounds = ({ tournament, rounds, standings, stats }: RoundsProps) =>
   if (!current) return <EmptyBox title={t('rounds.empty')} />
 
   const entrants: Entrants = new Map(standings.map((standing) => [standing.player.id, standing]))
-  const live = tournament.status === 'live'
+  // A stalled tournament is stuck: its unplayed matches are unplayed, not in play.
+  const live = isRunning(tournament)
   const { played, total, games } = stats.matches
 
   return (

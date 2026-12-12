@@ -9,6 +9,7 @@ import { DAY, TIME_24, banlistLabel, cardPoolYear, formatDuration, formatNumber,
 import { playerName } from '@omega/tournament/player'
 import { RoundBar } from '@omega/tournament/round-bar'
 import { roundState } from '@omega/tournament/round-state'
+import { isStalled } from '@utils/tournaments'
 import type { Standing, TournamentDetail, TournamentSummary } from '@utils/types'
 import { deckName } from './helpers'
 
@@ -70,8 +71,8 @@ const Podium = ({ standings }: { standings: Standing[] }) => {
   )
 }
 
-/** The round being played and who leads, while it runs. */
-const Leaders = ({ detail }: { detail: TournamentDetail }) => {
+/** The round being played and who leads, while it runs. `stalled`: where it stopped, nothing in play. */
+const Leaders = ({ detail, stalled }: { detail: TournamentDetail; stalled: boolean }) => {
   const t = useTranslations('Tournaments')
   const tl = useTranslations('Tournaments.list.live')
   const { tournament, standings, rounds } = detail
@@ -83,7 +84,7 @@ const Leaders = ({ detail }: { detail: TournamentDetail }) => {
       <span className="flex flex-col gap-2">
         <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <span className="text-ink title text-[22px]">{current ? progress : t('live.waitingFirst')}</span>
-          {current ? (
+          {current && !stalled ? (
             <span className="text-ink-dim signal-sm">
               {t('rounds.paired')} <LocalTime iso={current.startedAt} options={TIME_24} /> · {t('page.inPlay', { count: pending.length })}
             </span>
@@ -116,8 +117,10 @@ export const Banner = ({ detail, now }: { detail: TournamentDetail; now: string 
   const { tournament, standings, rounds } = detail
   const { id, format, players, startedAt, endedAt } = tournament
   const settings = useSettings(tournament)
-  const live = tournament.status === 'live'
-  const status = t(live ? 'status.live' : 'status.finished')
+  const stalled = isStalled(tournament)
+  // A stalled tournament is `live` in the data but stuck: it reads as not completed, never as live.
+  const live = tournament.status === 'live' && !stalled
+  const status = t(stalled ? 'status.stalled' : live ? 'status.live' : 'status.finished')
   const { current, phase } = roundState(rounds, tournament.rounds)
   const facts = { players, rounds: tournament.rounds }
 
@@ -131,7 +134,7 @@ export const Banner = ({ detail, now }: { detail: TournamentDetail; now: string 
         <>
           {/* A phone has no room for the badge beside the title. */}
           <span className="min-[561px]:hidden">{status} · </span>
-          {live ? `${t('page.started')} ` : null}
+          {live || stalled ? `${t('page.started')} ` : null}
           <LocalTime iso={startedAt} options={DAY} /> · <LocalTime iso={startedAt} options={TIME_24} />
           {endedAt ? (
             <>
@@ -174,9 +177,11 @@ export const Banner = ({ detail, now }: { detail: TournamentDetail; now: string 
         <span className="text-base leading-6">
           {endedAt
             ? t('page.lead.done', { ...facts, duration: formatDuration(startedAt, endedAt) })
-            : t(`page.lead.${phase}`, { ...facts, round: current?.number ?? 0 })}
+            : stalled
+              ? t('page.lead.stalled', { ...facts, round: current?.number ?? 0 })
+              : t(`page.lead.${phase}`, { ...facts, round: current?.number ?? 0 })}
         </span>
-        {live ? <Leaders detail={detail} /> : standings.length ? <Podium standings={standings} /> : null}
+        {live || stalled ? <Leaders detail={detail} stalled={stalled} /> : standings.length ? <Podium standings={standings} /> : null}
       </span>
     </ArtCard>
   )

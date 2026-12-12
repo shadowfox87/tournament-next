@@ -26,12 +26,16 @@ const TABS = [
 
 type Tab = (typeof TABS)[number]['id']
 
-type Load<T> = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: T }
+type Load<T> = { status: 'loading' } | { status: 'error'; message: string; final: boolean } | { status: 'ready'; data: T }
 
-const failure = (error: unknown) => {
-  if (error instanceof AnalyticsApiError && error.status === 403) return 'Both duelists hide their match history from you.'
-  if (error instanceof AnalyticsApiError && error.status === 404) return 'No play log was recorded for this duel.'
-  return "Couldn't load this duel. Try again in a moment."
+/** `final`: the answer won't change on a retry (not allowed, nothing recorded), so no Retry button. */
+const failure = (error: unknown): { message: string; final: boolean } => {
+  // Either duelist can block it: a private profile, hidden decks or timeline, or a delay or window.
+  if (error instanceof AnalyticsApiError && error.code === 'TIMELINE_UNAVAILABLE')
+    return { message: 'Timeline not available. Both duelists of this match must show its timeline.', final: true }
+  if (error instanceof AnalyticsApiError && error.status === 403) return { message: 'Timeline not available for this duel.', final: true }
+  if (error instanceof AnalyticsApiError && error.status === 404) return { message: 'No play log was recorded for this duel.', final: true }
+  return { message: "Couldn't load this duel. Try again in a moment.", final: false }
 }
 
 /** Fetches once, when the tab is first shown; the answer is cached for the life of the row. */
@@ -45,7 +49,7 @@ const useLoad = <T,>(active: boolean, load: (signal: AbortSignal) => Promise<T>)
     const abort = new AbortController()
     load(abort.signal).then(
       (data) => setState({ status: 'ready', data }),
-      (error) => !abort.signal.aborted && setState({ status: 'error', message: failure(error) }),
+      (error) => !abort.signal.aborted && setState({ status: 'error', ...failure(error) }),
     )
     return () => abort.abort()
     // `load` closes over the match id only, which never changes for a mounted row.
@@ -145,12 +149,14 @@ const GamePicker = ({
   )
 }
 
-const Failed = ({ message, onRetry }: { message: string; onRetry: () => void }) => (
+const Failed = ({ message, onRetry }: { message: string; onRetry?: () => void }) => (
   <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border border-line bg-surface-100 px-4 py-3.5">
     <p className="text-ink-dim body-sm">{message}</p>
-    <button type="button" onClick={onRetry} className="min-h-11 cursor-pointer border border-surface-400 px-3 text-ink-dim signal hover:border-ink hover:text-ink">
-      Retry
-    </button>
+    {onRetry ? (
+      <button type="button" onClick={onRetry} className="min-h-11 cursor-pointer border border-surface-400 px-3 text-ink-dim signal hover:border-ink hover:text-ink">
+        Retry
+      </button>
+    ) : null}
   </div>
 )
 
@@ -188,7 +194,7 @@ export const MatchAnalytics = ({ matchId, opponentId }: { matchId: string; oppon
           timeline.state.status === 'loading' ? (
             <Skeleton rows={5} label="Loading the timeline…" />
           ) : timeline.state.status === 'error' ? (
-            <Failed message={timeline.state.message} onRetry={timeline.retry} />
+            <Failed message={timeline.state.message} onRetry={timeline.state.final ? undefined : timeline.retry} />
           ) : timeline.state.data.games[current] ? (
             <>
               <p className="mb-3 text-ink-muted body-sm">
@@ -202,7 +208,7 @@ export const MatchAnalytics = ({ matchId, opponentId }: { matchId: string; oppon
         ) : stats.state.status === 'loading' ? (
           <Skeleton rows={4} label="Loading the statistics…" />
         ) : stats.state.status === 'error' ? (
-          <Failed message={stats.state.message} onRetry={stats.retry} />
+          <Failed message={stats.state.message} onRetry={stats.state.final ? undefined : stats.retry} />
         ) : stats.state.data.games[current] ? (
           <GameStatsView game={stats.state.data.games[current]} players={stats.state.data.players} />
         ) : (

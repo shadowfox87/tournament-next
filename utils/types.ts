@@ -66,7 +66,7 @@ export type LadderStats = {
   allTime: LadderRecord
   /** Newest first. The open season is always there, even at 0-0-0. */
   seasons: LadderSeason[]
-  /** Recent results, oldest first. One character per duel: `W`, `L` or `D`. */
+  /** Recent results, oldest first. One character per duel: `W`, `L` or `D`. Always `null` on a delayed profile. */
   recent: string | null
   topDeck?: { name: string; art: CardArt } | null
   topDeckMeta?: { duels: number; wins: number } | null
@@ -108,7 +108,10 @@ export type Match = {
   when: string | null
   self: MatchSide
   opponent: MatchSide
-  /** The play-by-play (`/analytics/matches/{id}/timeline`) answers for this viewer. */
+  /**
+   * The play-by-play (`/analytics/matches/{id}/timeline`) answers for this viewer. `true` only when both
+   * duelists allow it: either one's private profile, hidden decks or timeline, or delay/window blocks it.
+   */
   timeline: boolean
 }
 
@@ -171,6 +174,11 @@ export type ProfileView = {
   matches: boolean
   /** `null` = no limit (a VIP on their own profile). */
   matchWindow: MatchWindow | null
+  /**
+   * The duel history and the ladder numbers (`elo`, `tier`, season and all-time W/L/D, `duelsPlayed`, the
+   * elo chart) are 24–48 h old. `recent` is `null`; a ladder first played in that window is `played: false`,
+   * and a season that just opened can read 0–0.
+   */
   delayed: boolean
   pastSeasonMatches: boolean
   timeline: boolean
@@ -198,7 +206,7 @@ export type ProfileIdentity = {
   displayName: string | null
   handle: string | null
   avatar: string | null
-  /** Absent when the duelist hides their last seen from this viewer. */
+  /** Absent when the duelist hides their last seen from this viewer, or the profile is private to them. */
   lastLogin?: string | null
   /** Game `accountrank >= 1`. Staff are VIP too; the raw rank is never exposed. */
   isVip: boolean
@@ -206,10 +214,13 @@ export type ProfileIdentity = {
   isDonator: boolean
   /** The site's one full admin. Only a badge: routes are gated by the site role. */
   isAdmin: boolean
-  /** When the battlepass ends. Can be in the past: check `hasPass`, not `!== null`. */
-  passDueDate: string | null
-  /** `passDueDate` is set and still in the future. */
-  hasPass: boolean
+  /**
+   * When the battlepass ends. Can be in the past: check `hasPass`, not `!== null`.
+   * Absent (not `null`) on a private profile the viewer doesn't own: render nothing.
+   */
+  passDueDate?: string | null
+  /** `passDueDate` is set and still in the future. Absent on a private profile the viewer doesn't own. */
+  hasPass?: boolean
   /** The viewer's standing with this duelist. `none` when signed out or viewing your own. */
   relation: RelationStatus
   /** Visible profile: `profile` + `avatar` slots. Private: `avatar` only. */
@@ -435,6 +446,8 @@ export type WelcomeTournament = {
   id: number
   name: string
   status: TournamentStatus
+  /** As on `TournamentSummary`. `live` already leaves stalled ones out. */
+  stalled: boolean
   banlist: string
   format: string
   /** Ladder season code (`tcg-1`) or the lowercased format (`edison`). Picks the banner. */
@@ -493,6 +506,11 @@ type TournamentSettings = {
 export type TournamentSummary = {
   id: number
   status: TournamentStatus
+  /**
+   * Still `live`, but nothing happened in it for over 3 hours: stuck, it will never finish. Always `false`
+   * once `finished`. Show it as not completed: no live badge, countdown or polling. See `isRunning`.
+   */
+  stalled: boolean
   /** Free text from the game, and the value the `banlist` filter takes. */
   banlist: string
   /** `TCG`, `Genesys`, `Edison` or `Rush Duel`. Never show the raw `OCG` banlist text. */
@@ -882,7 +900,10 @@ export type RankedSeason = {
  * and `tier` is its band, computed by the server. Don't recompute either.
  */
 export type LeaderboardEntry = {
-  /** 1-based, dense, and also the cursor. */
+  /**
+   * 1-based and the duelist's real place. Not dense: below 100, VIPs who hide this ladder's elo are left
+   * out, so ranks can skip (`101, 103`). Render it; never number rows by their position.
+   */
   rank: number
   /** Discord snowflake. Keep it a string. */
   id: string
@@ -915,7 +936,10 @@ export type LeaderboardPage = {
   syncedAt: string | null
   /** `wins`/`loses`/`draws` are the season's record, and only duelists who played it are listed. */
   entries: LeaderboardEntry[]
-  /** `null` on the last page. Pass it back as `cursor`; never build an offset. */
+  /**
+   * `null` on the last page, and the only stop condition: a page can hold fewer than `limit` entries (even
+   * none) while this is set. Pass it back as `cursor`; never build an offset.
+   */
   nextCursor: string | null
 }
 
@@ -938,7 +962,10 @@ export type SeasonStandingsPage = {
   season: Omit<PastSeason, 'standings'>
   /** `elo`, `tier` and `rank` are frozen at the close; `name`, `handle` and `avatar` are read now. */
   entries: LeaderboardEntry[]
-  /** `null` on the last page. Pass it back as `cursor`; never build an offset. */
+  /**
+   * `null` on the last page, and the only stop condition: a page can hold fewer than `limit` entries (even
+   * none) while this is set. Pass it back as `cursor`; never build an offset.
+   */
   nextCursor: string | null
 }
 

@@ -742,7 +742,8 @@
         "pairing": "{players, plural, one {# duelist} other {# duelists}}, {rounds, plural, one {# Swiss round} other {# Swiss rounds}}, no top cut. The first round is about to start.",
         "playing": "{players, plural, one {# duelist} other {# duelists}}, {rounds, plural, one {# Swiss round} other {# Swiss rounds}}, no top cut. Round {round} is being played now.",
         "waiting": "{players, plural, one {# duelist} other {# duelists}}, {rounds, plural, one {# Swiss round} other {# Swiss rounds}}, no top cut. Round {round} is over and the next pairing is on its way.",
-        "ending": "{players, plural, one {# duelist} other {# duelists}}, {rounds, plural, one {# Swiss round} other {# Swiss rounds}}, no top cut. The last round is over and the final standings are on their way."
+        "ending": "{players, plural, one {# duelist} other {# duelists}}, {rounds, plural, one {# Swiss round} other {# Swiss rounds}}, no top cut. The last round is over and the final standings are on their way.",
+        "stalled": "{players, plural, one {# duelist} other {# duelists}}, {rounds, plural, one {# Swiss round} other {# Swiss rounds}}. It stopped in round {round}: nothing has happened in over 3 hours, so it won't finish."
       }
     },
     "live": {
@@ -861,7 +862,8 @@
         "other": "{format} at <time></time>. Plenty of time to decide which banlist to blame.",
         "playing": "Round {round} is paired. Last chance to remember what the side deck was for.",
         "waiting": "Round {round} is over. Somebody is recounting their side deck.",
-        "ending": "The last match is in. Now the math gets to duel."
+        "ending": "The last match is in. Now the math gets to duel.",
+        "stalled": "Round {round} never wrapped up. The table went quiet over 3 hours ago, so this one stays unfinished."
       }
     },
     "meta": {
@@ -877,7 +879,8 @@
     },
     "status": {
       "live": "Live",
-      "finished": "Finished"
+      "finished": "Finished",
+      "stalled": "Not completed"
     },
     "mode": {
       "short": {
@@ -919,6 +922,7 @@
       "loading": "Loading…",
       "loadMore": "Load more",
       "error": "We couldn’t load tournaments. Try again.",
+      "statsBusy": "Counts are busy. Trying again in a moment…",
       "aside": {
         "titles": "Most titles",
         "titlesStamp": "All finished",
@@ -1002,7 +1006,9 @@
       "live": "Live",
       "byeTag": "Bye",
       "none": "Not paired",
-      "showDecklist": "Show decklist"
+      "showDecklist": "Show decklist",
+      "stalled": "Standings when it stopped",
+      "stalledNote": "It stopped before the last round, so these standings are final as they are"
     },
     "rounds": {
       "tabsLabel": "Round",

@@ -62,9 +62,23 @@ describe('edit profile form', () => {
   it('catches bios the API would reject', () => {
     expect(bioProblem('**fine** [site](https://a.b)')).toBeNull()
     expect(bioProblem('<b>no</b>')).toMatch(/HTML/)
-    expect(bioProblem('<https://a.b>')).toMatch(/HTML/)
     expect(bioProblem('[site](a.b)')).toMatch(/http/)
     expect(bioProblem('[1]: ftp://a.b')).toMatch(/http/)
     expect(bioProblem('x'.repeat(2001))).toMatch(/2000/)
+  })
+
+  it('accepts autolinks, site paths and anchors', () => {
+    expect(bioProblem('Live at <https://twitch.tv/x>')).toBeNull()
+    expect(bioProblem('[deck](/decks/12) and [top](#top)')).toBeNull()
+    expect(bioProblem('[site]( https://a.b)')).toBeNull()
+    expect(bioProblem('[1]: /wiki/x')).toBeNull()
+    expect(bioProblem('<http://a.b and more')).toMatch(/HTML/)
+  })
+
+  it('rejects bracketed link text pointing anywhere else', () => {
+    expect(bioProblem('[[x]](javascript:alert(1))')).toMatch(/http/)
+    expect(bioProblem('[a\\]b](javascript:alert(1))')).toMatch(/http/)
+    expect(bioProblem('[x](<javascript:alert(1)>)')).not.toBeNull()
+    expect(bioProblem('[x](//evil.example)')).toMatch(/http/)
   })
 })

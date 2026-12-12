@@ -47,6 +47,8 @@ const HM: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hou
 const DAY: Intl.DateTimeFormatOptions = { dateStyle: 'medium' }
 const profileHref = (id: string) => `/profile/${id}`
 const seasonTitle = (s: Pick<RankedSeason, 'label' | 'ordinal'>) => s.label || `Season ${s.ordinal}`
+/** Below rank 100 the API drops VIPs who hide this ladder's rating, and everyone else keeps their real rank. */
+const HIDDEN_NOTE = 'Below rank 100, VIPs who hide their rating are left out, so a rank can be skipped.'
 /** A new season shows no ladder for its first two hours: the first games don't make a ranking yet. */
 const GATHER_MS = 2 * 3_600_000
 
@@ -342,6 +344,8 @@ export const LeaderboardBrowser = ({
     if (!boards[boardKey(ladder, seasonCode)]) loadTop(ladder, seasonCode)
   }
 
+  /* A page can come back short, even empty, while `nextCursor` is still set (hidden VIPs are dropped after the
+     page is cut): only a `null` cursor ends the ladder, so the button stays until then. */
   const more = () => {
     const id = ladder
     const key = boardKey(id, code)
@@ -537,7 +541,8 @@ export const LeaderboardBrowser = ({
               />
             ) : null}
             <div className="oh-rl-foot">
-              <span className="oh-rl-count">{entries.length ? `Showing 1–${entries.at(-1)?.rank}` : ''}</span>
+              {/* Ranks can skip below 100 (hidden VIPs), so the last rank isn't a count. */}
+              <span className="oh-rl-count">{entries.length ? `Showing ranks 1–${entries.at(-1)?.rank}` : ''}</span>
               {st.nextCursor ? (
                 <Button variant="secondary" onClick={more} disabled={st.status === 'more'}>
                   {st.status === 'more' ? null : <Icon name="down" />}
@@ -553,8 +558,8 @@ export const LeaderboardBrowser = ({
 
       <p className="oh-rl-note">
         {closed
-          ? `Rating, tier and rank are frozen as ${seasonName} closed. W–L–D counts only games in that season, and names and avatars are current.`
-          : 'Rating and tier are read from the game server and cached for 30 minutes, so a profile can be a little ahead of this list. W–L–D counts only games in the open season. Only duelists who have played it are listed.'}
+          ? `Rating, tier and rank are frozen as ${seasonName} closed. W–L–D counts only games in that season, and names and avatars are current. ${HIDDEN_NOTE}`
+          : `Rating and tier are read from the game server and cached for 30 minutes, so a profile can be a little ahead of this list. W–L–D counts only games in the open season. Only duelists who have played it are listed. ${HIDDEN_NOTE}`}
       </p>
     </div>
   )

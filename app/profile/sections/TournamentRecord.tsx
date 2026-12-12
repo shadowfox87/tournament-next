@@ -8,7 +8,7 @@ import { Panel } from '@ui/panel'
 import { StatGrid } from '@ui/stat-grid'
 import { LocalTime } from '@omega/profile/local-time'
 import { formatNumber, formatRecord } from '@omega/tournament/labels'
-import { listPlayerTournaments } from '@utils/tournaments'
+import { isStalled, listPlayerTournaments } from '@utils/tournaments'
 import type { PlayerEntry, PlayerTournaments } from '@utils/types'
 import { Rail } from './rail'
 
@@ -19,6 +19,7 @@ const LINK = 'self-start font-mono text-[11px] leading-3.5 font-bold tracking-[0
 
 const Entry = ({ entry: { tournament, standing } }: { entry: PlayerEntry }) => {
   const t = useTranslations('Tournaments.record')
+  const tt = useTranslations('Tournaments')
   return (
     <Link
       href={`/tournament/${tournament.id}`}
@@ -31,6 +32,7 @@ const Entry = ({ entry: { tournament, standing } }: { entry: PlayerEntry }) => {
         <b className="truncate text-sm">{t('tournament', { id: tournament.id })}</b>
         <span className="font-mono text-[10px] leading-3 tracking-[0.14em] text-ink-muted uppercase">
           {tournament.format} · <LocalTime iso={tournament.endedAt ?? tournament.startedAt} options={DATE} />
+          {isStalled(tournament) ? ` · ${tt('status.stalled')}` : null}
         </span>
       </span>
       <span className="font-mono text-xs leading-none text-ink-dim tabular-nums">{formatRecord(standing)}</span>

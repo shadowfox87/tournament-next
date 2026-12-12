@@ -179,7 +179,7 @@ const ProfileBody = ({ profile, asVisitor }: { profile: Profile; asVisitor: bool
       <>
         {asVisitor ? <VisitorBanner id={profile.id} /> : null}
         {header}
-        <Rail num={ranked} label="Ranked & tournaments" stamp="Rank from last sync" />
+        <Rail num={ranked} label="Ranked & tournaments" stamp={view.delayed ? 'Shown with a delay' : 'Rank from last sync'} />
         <FreeLadders ladders={profile.ladders} currentSeasons={profile.currentSeasons} tournaments={profile.tournaments} />
         <AdBanner id="ad-mid" placement="content" className="md:hidden" />
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -210,8 +210,9 @@ const ProfileBody = ({ profile, asVisitor }: { profile: Profile; asVisitor: bool
       {header}
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-6">
-          <Rail num={ranked} label="Ranked ladders" stamp="Rating live · rank from last sync" />
-          <VipLadders ladders={profile.ladders} currentSeasons={profile.currentSeasons} first={first} charts={view.charts} />
+          {/* Delayed, the ladder numbers are 24–48 h old like the history: nothing here is live. */}
+          <Rail num={ranked} label="Ranked ladders" stamp={view.delayed ? 'Stats shown with a delay' : 'Rating live · rank from last sync'} />
+          <VipLadders ladders={profile.ladders} currentSeasons={profile.currentSeasons} first={first} charts={view.charts} delayed={view.delayed} />
           <Rail num={duels} label="Duel history" stamp="Ranked only" className="mt-4" />
           {history}
         </div>

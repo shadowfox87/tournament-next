@@ -3,7 +3,7 @@ import { Footer } from '@ui/footer'
 import { Header } from '@ui/header'
 import { log } from '@utils/log'
 import { pageMetadata } from '@utils/metadata'
-import { getCalendar, getTournament, listTournaments } from '@utils/tournaments'
+import { getCalendar, getTournament, isRunning, listTournaments } from '@utils/tournaments'
 import type { CalendarEntry, TournamentDetail, TournamentPage } from '@utils/types'
 import { TournamentBrowser } from './TournamentBrowser'
 
@@ -27,9 +27,12 @@ const failed =
     return fallback
   }
 
-/** The live tournament's whole page: the banner shows its round, the match on the table and the standings. */
+/**
+ * The live tournament's whole page: the banner shows its round, the match on the table and the standings.
+ * A stalled one is stuck for good: it gets no live card, countdown or polling, only its row in the list.
+ */
 const liveDetail = async (page: TournamentPage): Promise<TournamentDetail | null> => {
-  const live = page.tournaments[0]
+  const live = page.tournaments.find(isRunning)
   return live ? getTournament(String(live.id)).catch(failed('GET /tournaments/:id', null)) : null
 }
 

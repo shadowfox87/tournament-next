@@ -10,6 +10,7 @@ import { TIME_24, formatRate, formatRecord } from '@omega/tournament/labels'
 import { NodeTable, type NodeColumn } from '@omega/tournament/node-table'
 import { playerName } from '@omega/tournament/player'
 import { toYdke } from '@utils/deck/codecs/ydke'
+import { isStalled } from '@utils/tournaments'
 import type { Standing, TournamentDetail } from '@utils/types'
 import { typesOf, zonesOf, type Cards } from '../cards'
 import { FIGURE, META, RoundMark, SERIES, deckName, resultIn } from '../helpers'
@@ -104,11 +105,14 @@ export const Standings = ({ detail, cards, now }: { detail: TournamentDetail; ca
   const t = useTranslations('Tournaments')
   const locale = useLocale()
   const { tournament, standings, rounds } = detail
+  // `live` is the data: decks held back, names link out. `running` is whether anything is still being played.
   const live = tournament.status === 'live'
+  const stalled = isStalled(tournament)
+  const running = live && !stalled
   if (!standings.length) return <EmptyBox title={t('standings.empty')} />
 
   const marks = { bye: t('standings.byeTag'), live: t('standings.live'), unplayed: t('rounds.unplayed'), none: t('standings.none') }
-  const label = t(live ? 'standings.now' : 'standings.label')
+  const label = t(stalled ? 'standings.stalled' : live ? 'standings.now' : 'standings.label')
 
   const columns: NodeColumn[] = [
     { key: 'rank', label: t('standings.rank'), width: 56 },
@@ -152,7 +156,7 @@ export const Standings = ({ detail, cards, now }: { detail: TournamentDetail; ca
         rounds: (
           <span className="flex gap-1">
             {rounds.map((round) => (
-              <RoundMark key={round.number} result={resultIn(round, player.id, live)} labels={marks} />
+              <RoundMark key={round.number} result={resultIn(round, player.id, running)} labels={marks} />
             ))}
           </span>
         ),
@@ -172,7 +176,7 @@ export const Standings = ({ detail, cards, now }: { detail: TournamentDetail; ca
 
   const after = (
     <>
-      <p className={twMerge(META, 'm-0 leading-4')}>{live ? t('standings.liveNote') : `${t('standings.pickNote')} · ${t('standings.note')}`}</p>
+      <p className={twMerge(META, 'm-0 leading-4')}>{stalled ? t('standings.stalledNote') : live ? t('standings.liveNote') : `${t('standings.pickNote')} · ${t('standings.note')}`}</p>
       <AdBanner id="ad-mid" placement="band" />
     </>
   )
@@ -183,7 +187,7 @@ export const Standings = ({ detail, cards, now }: { detail: TournamentDetail; ca
         num="01"
         label={label}
         stamp={
-          live ? (
+          running ? (
             <>
               {t('list.live.updated')} <LocalTime iso={now} options={TIME_24} /> · {t('live.standingsStamp')}
             </>
@@ -199,7 +203,7 @@ export const Standings = ({ detail, cards, now }: { detail: TournamentDetail; ca
           <NodeTable columns={columns} rows={rows.map(({ id, cells }) => ({ id, cells }))} label={label} className="min-w-215" />
           {after}
           <EmptyBox title={t('standings.hiddenTitle')}>{t('standings.hiddenNote')}</EmptyBox>
-          <LiveNotes detail={detail} />
+          {running ? <LiveNotes detail={detail} /> : null}
         </>
       ) : (
         <StandingsTable columns={columns} rows={rows} label={label}>

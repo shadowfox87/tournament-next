@@ -8,7 +8,7 @@ import { FormatChip } from '@omega/tournament/format'
 import { banlistLabel } from '@omega/tournament/labels'
 import { LiveRefresh } from '@omega/tournament/live-refresh'
 import { PageAfter, PageMark } from '@omega/tournament/page-art'
-import { getTournamentsStats, listTournaments } from '@utils/tournaments'
+import { getTournamentsStats, isRateLimited, listTournaments } from '@utils/tournaments'
 import type { CalendarEntry, TournamentDetail, TournamentPage, TournamentSummary, TournamentsStats } from '@utils/types'
 import { appendPage, mergeFresh, type LoadedList } from './list'
 import { NextUp } from './NextUp'
@@ -17,6 +17,9 @@ import { Timeline } from './Timeline'
 import { useStartRefresh } from './use-start-refresh'
 
 const PAGE_SIZE = 20
+/** A rate-limited stats read waits this long when `Retry-After` can't be read, and never longer than the cap. */
+const STATS_RETRY_S = 15
+const STATS_RETRY_MAX_S = 60
 const SHELL = 'relative mx-auto flex w-full max-w-page flex-col px-gutter'
 
 type Banlist = Pick<TournamentSummary, 'banlist' | 'format'>
@@ -45,6 +48,9 @@ export const TournamentBrowser = ({ live, first, upcoming, now }: TournamentBrow
   const [read, setRead] = useState(first)
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle')
   const [stats, setStats] = useState<TournamentsStats | null>(null)
+  // Over the stats rate limit: the counts say they're coming instead of failing, and the read tries again.
+  const [statsBusy, setStatsBusy] = useState(false)
+  const [statsAttempt, setStatsAttempt] = useState(0)
 
   const onStart = useStartRefresh(live !== null)
   const { tournaments, nextCursor } = list
@@ -62,13 +68,28 @@ export const TournamentBrowser = ({ live, first, upcoming, now }: TournamentBrow
      filter's counts and older banlists — never the list itself. */
   useEffect(() => {
     const controller = new AbortController()
+    let retry: ReturnType<typeof setTimeout> | undefined
     getTournamentsStats({}, controller.signal)
-      .then(setStats)
-      .catch((error) => {
-        if (!controller.signal.aborted) console.error(error)
+      .then((read) => {
+        setStats(read)
+        setStatsBusy(false)
       })
-    return () => controller.abort()
-  }, [])
+      .catch((error) => {
+        if (controller.signal.aborted) return
+        if (isRateLimited(error)) {
+          setStatsBusy(true)
+          const wait = Math.min(error.retryAfter ?? STATS_RETRY_S, STATS_RETRY_MAX_S)
+          retry = setTimeout(() => setStatsAttempt((n) => n + 1), wait * 1000)
+          return
+        }
+        setStatsBusy(false)
+        console.error(error)
+      })
+    return () => {
+      controller.abort()
+      clearTimeout(retry)
+    }
+  }, [statsAttempt])
 
   const load = async (filter: string, cursor?: string) => {
     const token = ++run.current
@@ -135,6 +156,11 @@ export const TournamentBrowser = ({ live, first, upcoming, now }: TournamentBrow
                 value={older.some((row) => row.banlist === banlist) ? banlist : ''}
                 onChange={(event) => apply(event.target.value)}
               />
+            ) : null}
+            {statsBusy ? (
+              <span role="status" className="text-ink-muted signal-sm">
+                {t('browser.statsBusy')}
+              </span>
             ) : null}
           </div>
 

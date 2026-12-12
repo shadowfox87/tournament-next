@@ -742,7 +742,8 @@
         "pairing": "{players, plural, one {# duelista} other {# duelistas}}, {rounds, plural, one {# rodada suíça} other {# rodadas suíças}}, sem top cut. A primeira rodada já vai começar.",
         "playing": "{players, plural, one {# duelista} other {# duelistas}}, {rounds, plural, one {# rodada suíça} other {# rodadas suíças}}, sem top cut. A rodada {round} está sendo jogada agora.",
         "waiting": "{players, plural, one {# duelista} other {# duelistas}}, {rounds, plural, one {# rodada suíça} other {# rodadas suíças}}, sem top cut. A rodada {round} acabou e o próximo pareamento já vem.",
-        "ending": "{players, plural, one {# duelista} other {# duelistas}}, {rounds, plural, one {# rodada suíça} other {# rodadas suíças}}, sem top cut. A última rodada acabou e a classificação final já vem."
+        "ending": "{players, plural, one {# duelista} other {# duelistas}}, {rounds, plural, one {# rodada suíça} other {# rodadas suíças}}, sem top cut. A última rodada acabou e a classificação final já vem.",
+        "stalled": "{players, plural, one {# duelista} other {# duelistas}}, {rounds, plural, one {# rodada suíça} other {# rodadas suíças}}. Parou na rodada {round}: nada aconteceu em mais de 3 horas, então não vai terminar."
       }
     },
     "live": {
@@ -861,7 +862,8 @@
         "other": "{format} às <time></time>. Dá tempo de escolher qual banlist culpar.",
         "playing": "A rodada {round} está pareada. Última chance de lembrar para que servia o side deck.",
         "waiting": "A rodada {round} acabou. Alguém está recontando o side deck.",
-        "ending": "A última partida acabou. Agora quem duela é a matemática."
+        "ending": "A última partida acabou. Agora quem duela é a matemática.",
+        "stalled": "A rodada {round} nunca terminou. A mesa ficou em silêncio há mais de 3 horas, então este fica sem conclusão."
       }
     },
     "meta": {
@@ -877,7 +879,8 @@
     },
     "status": {
       "live": "Ao vivo",
-      "finished": "Encerrado"
+      "finished": "Encerrado",
+      "stalled": "Não concluído"
     },
     "mode": {
       "short": {
@@ -919,6 +922,7 @@
       "loading": "Carregando…",
       "loadMore": "Carregar mais",
       "error": "Não conseguimos carregar os torneios. Tente de novo.",
+      "statsBusy": "As contagens estão ocupadas. Tentando de novo em instantes…",
       "aside": {
         "titles": "Mais títulos",
         "titlesStamp": "Todos finalizados",
@@ -1002,7 +1006,9 @@
       "live": "Ao vivo",
       "byeTag": "Bye",
       "none": "Sem pareamento",
-      "showDecklist": "Mostrar decklist"
+      "showDecklist": "Mostrar decklist",
+      "stalled": "Classificação quando parou",
+      "stalledNote": "Parou antes da última rodada, então esta classificação fica como está"
     },
     "rounds": {
       "tabsLabel": "Rodada",

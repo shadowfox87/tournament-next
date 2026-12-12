@@ -15,6 +15,7 @@ import { DeckArt } from "@omega/profile/deck-art";
 import { dayKey, DAY_MS, useNow } from "@omega/profile/use-now";
 import { formatNumber, formatRecord, WINDOW_LABEL } from "@omega/profile/labels";
 import { getMatches, ProfileApiError } from "@utils/profile";
+import { isStalled } from "@utils/tournaments";
 import type { EloDay, Match, MatchPage, MatchWindow, TimelineEvent } from "@utils/types";
 import { CAPTION, ordinal } from "./Ladders";
 
@@ -174,7 +175,7 @@ const eventText = (event: TimelineEvent, first: string): { icon: 'trophy' | 'sta
       return {
         icon: 'star',
         title: `${ordinal(event.standing.rank)} in Tournament #${event.tournament.id}`,
-        sub: `${event.tournament.format} · Swiss · ${formatRecord(event.standing)} · ${formatNumber(event.tournament.players)} players`,
+        sub: `${event.tournament.format} · Swiss · ${formatRecord(event.standing)} · ${formatNumber(event.tournament.players)} players${isStalled(event.tournament) ? ' · Not completed' : ''}`,
         highlight: podium,
         time: event.at,
       }
@@ -411,9 +412,9 @@ export const MatchHistory = ({ profileId, first, vip, matchWindow, delayed, seas
           <span className="flex items-center gap-4">
             <Icon name="history" size={16} className="text-gold max-md:hidden" />
             <span className={twMerge(CAPTION, 'text-ink-dim')}>{matchWindow ? WINDOW_LABEL[matchWindow] : 'All duels'}</span>
-            {delayed ? <><span className={CAPTION}>·</span><span className={twMerge(CAPTION, 'text-ink-dim')}>Shown 24 h late</span></> : null}
+            {delayed ? <><span className={CAPTION}>·</span><span className={twMerge(CAPTION, 'text-ink-dim')}>Stats and history shown with a delay</span></> : null}
           </span>
-          {delayed ? <span className="text-[13px] text-ink-muted md:ml-auto">{first}&apos;s newest duels appear here a day after they&apos;re played.</span> : null}
+          {delayed ? <span className="text-[13px] text-ink-muted md:ml-auto">{first}&apos;s rating, records and newest duels show up a day or two after they&apos;re played.</span> : null}
         </div>
       ) : null}
 

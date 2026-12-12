@@ -9,6 +9,7 @@ import { playerName } from '@omega/tournament/player'
 import { roundState } from '@omega/tournament/round-state'
 import { Footer } from '@ui/footer'
 import { Header } from '@ui/header'
+import { isStalled } from '@utils/tournaments'
 import type { TournamentDetail } from '@utils/types'
 import { Banner } from './Banner'
 import type { Cards } from './cards'
@@ -30,6 +31,14 @@ type TournamentPageProps = {
 /** KurAI on where the rounds are, or on how the winner got there. A quip: every fact in it is on the page. */
 const HostLine = ({ detail: { tournament, standings, rounds } }: { detail: TournamentDetail }) => {
   const t = useTranslations('Tournaments')
+  if (isStalled(tournament)) {
+    const { current } = roundState(rounds, tournament.rounds)
+    return (
+      <CharacterLine character="kurai" mood="think" compact stamp={t('status.stalled')} className="max-w-190">
+        {t('list.host.stalled', { round: current?.number ?? 0 })}
+      </CharacterLine>
+    )
+  }
   if (tournament.status === 'live') {
     const { current, phase } = roundState(rounds, tournament.rounds)
     return (
@@ -59,6 +68,8 @@ const TournamentPage = ({ detail, cards, tab, now }: TournamentPageProps) => {
   const { players, startedAt, endedAt } = tournament
   const { matches } = stats
   const live = tournament.status === 'live'
+  // Stuck for good: still `live` in the data (decks held back), but nothing is in play and nothing to poll.
+  const stalled = isStalled(tournament)
   const { current, pending } = roundState(rounds, tournament.rounds)
   const dropped = standings.filter((standing) => standing.dropped).length
 
@@ -81,14 +92,16 @@ const TournamentPage = ({ detail, cards, tab, now }: TournamentPageProps) => {
       label: t('detail.facts.matches'),
       value: `${matches.played}/${matches.total}`,
       hint:
-        live && pending.length
+        live && !stalled && pending.length
           ? t('page.inPlay', { count: pending.length })
-          : !live && matches.unplayed
+          : (!live || stalled) && matches.unplayed
             ? t('detail.facts.unplayed', { count: matches.unplayed })
             : t('detail.facts.allPlayed'),
     },
     { label: t('stats.games'), value: matches.games, hint: t('page.gameThree', { count: matches.threeGameMatches }) },
-    live
+    stalled
+      ? { label: t('page.length'), value: '—', hint: t('status.stalled') }
+      : live
       ? {
           label: t('page.running'),
           value: formatDuration(startedAt, now),
@@ -113,7 +126,7 @@ const TournamentPage = ({ detail, cards, tab, now }: TournamentPageProps) => {
     <>
       <Header />
       <main data-clear-gutters className="flex min-h-dvh flex-col overflow-x-hidden pt-16 pb-18">
-        {live ? <LiveRefresh /> : null}
+        {live && !stalled ? <LiveRefresh /> : null}
         <div className={`${SHELL} isolate pt-6`}>
           <PageMark />
           <Breadcrumbs label={t('detail.breadcrumb')} items={[{ label: t('detail.breadcrumbRoot'), href: '/tournaments' }, { label: `#${tournament.id}` }]} />

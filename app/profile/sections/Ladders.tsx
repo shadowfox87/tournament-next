@@ -57,23 +57,24 @@ const HiddenElo = ({ format, first }: { format: Ladder['format']; first: string 
   </div>
 )
 
-type LadderProps = { ladder: Played; first: string; charts: boolean; main: boolean }
+/** `delayed`: the numbers are 24–48 h old (`view.delayed`), so nothing on the card says "live" or "now". */
+type LadderProps = { ladder: Played; first: string; charts: boolean; main: boolean; delayed: boolean }
 
 /**
  * One VIP ladder card: season picker, the elo, the record, and with charts on the win-rate ring and
  * the elo line. `main` is the big card (TCG); the other is the compact one.
  */
-const VipLadder = ({ ladder, first, charts, main }: LadderProps) => {
+const VipLadder = ({ ladder, first, charts, main, delayed }: LadderProps) => {
   const open = openSeason(ladder)
   const [code, setCode] = useState(open?.code ?? ladder.seasons[0]?.code)
   const season = ladder.seasons.find((s) => s.code === code) ?? open
   const hidden = ladder.eloHidden === true
   const duels = season ? duelsOf(season) : 0
 
-  // Today's live value is the season's `elo`, not the last sync point.
+  // Today's live value is the season's `elo`, not the last sync point. Delayed, it isn't today's: no "Now".
   const history = season?.open ? season.eloHistory ?? [] : []
   const points = history.map((p) => ({ label: dayLabel(p.day), elo: p.elo }))
-  if (season?.open && season.elo != null && points.length && points.at(-1)?.elo !== season.elo) points.push({ label: 'Now', elo: season.elo })
+  if (!delayed && season?.open && season.elo != null && points.length && points.at(-1)?.elo !== season.elo) points.push({ label: 'Now', elo: season.elo })
   const chart = charts && season?.open && points.length > 1
 
   const stats = season
@@ -92,7 +93,7 @@ const VipLadder = ({ ladder, first, charts, main }: LadderProps) => {
       <span className={twMerge('font-display leading-[0.9] text-ink tabular-nums', main ? 'text-[72px] max-md:text-[56px]' : 'text-[56px] max-md:text-[44px]')}>{formatNumber(season.elo)}</span>
       <div className="flex flex-col gap-2 pb-1">
         {season.tier ? <TierBadge tier={season.tier} size={main ? 'lg' : 'md'} /> : null}
-        {main ? <span className={CAPTION}>{season.open ? 'Rating · live' : 'Final Rating'}</span> : null}
+        {main ? <span className={CAPTION}>{season.open ? (delayed ? 'Rating · delayed' : 'Rating · live') : 'Final Rating'}</span> : null}
       </div>
     </div>
   ) : null
@@ -125,7 +126,7 @@ const VipLadder = ({ ladder, first, charts, main }: LadderProps) => {
       {chart ? (
         <LineChart
           title="Rating this season"
-          subtitle={`Daily sync · ${season.label}, day ${history.at(-1)?.seasonDay ?? 1}`}
+          subtitle={`${delayed ? 'Shown with a delay' : 'Daily sync'} · ${season.label}, day ${history.at(-1)?.seasonDay ?? 1}`}
           labels={points.map((p) => p.label)}
           series={[{ name: `${ladder.format} Rating`, data: points.map((p) => p.elo), color: ACCENT[ladder.format].line }]}
           format={formatNumber}
@@ -144,14 +145,16 @@ const VipLadder = ({ ladder, first, charts, main }: LadderProps) => {
   )
 }
 
-const UnplayedLadder = ({ format, season }: { format: Ladder['format']; season?: CurrentSeason }) => (
+/** `delayed`: a ladder first played in the last day or two still reads as not played. */
+const UnplayedLadder = ({ format, season, delayed = false }: { format: Ladder['format']; season?: CurrentSeason; delayed?: boolean }) => (
   <Panel tone="sunken" label={`${format} ladder`} className="flex items-center gap-4 px-6 py-5 min-[720px]:px-6 min-[720px]:py-5">
     <Chip tone={ACCENT[format].chip}>{format}</Chip>
     <div className="flex grow flex-col gap-1">
       <h3 className="display-3">{format} ladder</h3>
       <p className="text-sm leading-5 text-ink-dim">
-        No ranked {format} duels yet.
+        {delayed ? `No ranked ${format} duels shown yet.` : `No ranked ${format} duels yet.`}
         {season ? <> {season.label} has been open since <LocalTime iso={season.startsAt} options={DAY_MONTH} />.</> : null}
+        {delayed ? ' Stats are shown with a delay, so the latest duels can take a day or two to count.' : null}
       </p>
     </div>
     <span aria-hidden className="font-display text-[40px] leading-none text-line-mid">—</span>
@@ -200,18 +203,18 @@ const PastSeasons = ({ ladders }: { ladders: Played[] }) => {
   )
 }
 
-type LaddersProps = { ladders: Ladder[]; currentSeasons: CurrentSeason[]; first: string; charts: boolean }
+type LaddersProps = { ladders: Ladder[]; currentSeasons: CurrentSeason[]; first: string; charts: boolean; delayed: boolean }
 
 /** VIP layout: one card per ladder (TCG big, Genesys compact), then the closed seasons. */
-export const VipLadders = ({ ladders, currentSeasons, first, charts }: LaddersProps) => {
+export const VipLadders = ({ ladders, currentSeasons, first, charts, delayed }: LaddersProps) => {
   const played = ladders.filter((l): l is Played => l.played)
   return (
     <>
       {ladders.map((ladder) =>
         ladder.played ? (
-          <VipLadder key={ladder.format} ladder={ladder} first={first} charts={charts} main={ladder.format === 'TCG'} />
+          <VipLadder key={ladder.format} ladder={ladder} first={first} charts={charts} main={ladder.format === 'TCG'} delayed={delayed} />
         ) : (
-          <UnplayedLadder key={ladder.format} format={ladder.format} season={currentSeasons.find((s) => s.format === ladder.format)} />
+          <UnplayedLadder key={ladder.format} format={ladder.format} season={currentSeasons.find((s) => s.format === ladder.format)} delayed={delayed} />
         ),
       )}
       <PastSeasons ladders={played} />

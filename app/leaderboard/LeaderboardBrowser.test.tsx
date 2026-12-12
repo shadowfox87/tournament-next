@@ -97,3 +97,28 @@ it('marks who climbed or dropped since the day started, and nothing for the rest
   expect(screen.getByRole('img', { name: 'Up 3 places today' })).toBeTruthy()
   expect(screen.getAllByRole('img', { name: /places? today/ })).toHaveLength(3)
 })
+
+it('renders the real ranks when they skip, and keeps paging through a short page until the cursor is null', async () => {
+  const saved = { ...pages }
+  pages['limit=50'] = { ladder: 'tcg', format: 'TCG', season: closed, entries: [1, 2, 3, 4, 101, 103].map((rank) => entry(rank, `Duelist ${rank}`)), nextCursor: 'a' }
+  pages['limit=50&cursor=a'] = { ladder: 'tcg', format: 'TCG', season: closed, entries: [], nextCursor: 'b' }
+  pages['limit=50&cursor=b'] = { ladder: 'tcg', format: 'TCG', season: closed, entries: [entry(105, 'Duelist 105')], nextCursor: null }
+  try {
+    board()
+    season('tcg-2')
+    await screen.findByText('Duelist 103')
+    const ranks = screen.getAllByRole('cell').filter((cell) => cell.className.includes('oh-lb-rank')).map((cell) => cell.textContent)
+    expect(ranks).toEqual(['4', '101', '103'])
+    expect(screen.getByText('Showing ranks 1–103')).toBeTruthy()
+
+    // An empty page with a cursor isn't the end.
+    fireEvent.click(screen.getByRole('button', { name: 'Show 50 more' }))
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    fireEvent.click(await screen.findByRole('button', { name: 'Show 50 more' }))
+    await screen.findByText('Duelist 105')
+    expect(screen.getByText('End of the ladder')).toBeTruthy()
+  } finally {
+    for (const key of Object.keys(pages)) delete pages[key]
+    Object.assign(pages, saved)
+  }
+})

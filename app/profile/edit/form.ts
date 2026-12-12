@@ -6,10 +6,16 @@ import type { CardArt, ProfilePrivacy, ProfileSettings, ProfileSettingsPatch, Pr
 export const BIO_MAX = 2000
 export const DECK_NAME_MAX = 64
 
+/** A link may point at an http(s) address, a page of this site (`/...`, not `//`) or an anchor (`#...`). */
+const LINK_TARGET = String.raw`(?:https?:\/\/|\/(?!\/)|#)`
+
 export const bioProblem = (bio: string) => {
   if (bio.length > BIO_MAX) return `Keep your bio under ${BIO_MAX} characters.`
-  if (/<[a-z/!]/i.test(bio)) return 'Raw HTML isn’t allowed in your bio. Use Markdown instead.'
-  if (/\]\((?!https?:\/\/)/i.test(bio) || /^\s*\[[^\]]+\]:\s*(?!https?:\/\/)/im.test(bio)) return 'Bio links need a full http:// or https:// address.'
+  // `<https://...>` is a Markdown autolink, not HTML: the API accepts it.
+  if (/<(?!https?:\/\/[^\s<>]*>)[a-z/!]/i.test(bio)) return 'Raw HTML isn’t allowed in your bio. Use Markdown instead.'
+  // Any `](` counts, so link text with brackets in it (`[[x]](...)`, `[a\]b](...)`) is checked too, as the API does.
+  if (new RegExp(String.raw`\]\((?!\s*<?${LINK_TARGET})`, 'i').test(bio) || new RegExp(String.raw`^\s*\[[^\]]+\]:(?!\s*<?${LINK_TARGET})`, 'im').test(bio))
+    return 'Bio links need an http:// or https:// address, a site path (/...) or an anchor (#...).'
   return null
 }
 

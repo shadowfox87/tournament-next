@@ -34,7 +34,8 @@ export async function generateMetadata({ params }: TournamentRouteProps) {
   return pageMetadata({
     title: t('title', { format: tournament.format, id: tournament.id }),
     path: `/tournament/${tournament.id}`,
-    description: t(live ? 'descriptionLive' : winner ? 'descriptionWon' : 'descriptionOpen', values),
+    // A stalled one isn't being played any more: describe it as what was played.
+    description: t(live && !tournament.stalled ? 'descriptionLive' : winner ? 'descriptionWon' : 'descriptionOpen', values),
     // A live page changes every few minutes: let crawlers index the finished version instead.
     noIndex: live,
   })
