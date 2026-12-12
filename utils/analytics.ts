@@ -7,6 +7,7 @@
  * match winner unless it was a draw. Rates are fractions 0–1, and `null` when the denominator is 0.
  */
 import { API_URL } from '@utils/auth'
+import { cleanName, duelistLabel } from '@utils/duelist'
 
 export class AnalyticsApiError extends Error {
   status: number
@@ -186,5 +187,6 @@ export const pct = (rate: number | null | undefined) => (rate === null || rate =
 
 export const archetypeName = (archetype: string | null) => archetype ?? 'Unknown'
 
-export const duelistName = (duelist: Pick<Duelist, 'displayName' | 'username'> | undefined) =>
-  duelist?.displayName ?? duelist?.username ?? 'Unknown duelist'
+/** The API falls back to the username itself; a `null` left over means no Discord data: show the ID. */
+export const duelistName = (duelist: Pick<Duelist, 'id' | 'displayName' | 'username'> | undefined) =>
+  duelistLabel(cleanName(duelist?.displayName) ?? duelist?.username, duelist?.id)

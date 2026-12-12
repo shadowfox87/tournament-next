@@ -3,19 +3,20 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { twMerge } from 'tailwind-merge'
 import { AvatarFrame } from '@ui/avatar'
+import { cleanName, idLabel } from '@utils/duelist'
 import type { TournamentPlayer } from '@utils/types'
 
 /**
- * The name to show, or `null` when there is none. `name` is `null` when the game has no Discord data for the duelist, and
- * empty for rows the game stored blank (tournament 1404's winner): then the handle (`@drewwww` → `drewwww`) still names
- * them, as their profile's `displayName` falls back to the username.
+ * The name to show, or `null` when there is none. The API now sends the username when there is no display name, so
+ * `null` means the game has no Discord data for the duelist. The handle stays a fallback for an API from before that
+ * fix, which sent blank names (tournament 1404's winner: `name: ""`, `handle: "@drewwww"`).
  */
 export const knownName = (player: Pick<TournamentPlayer, 'name' | 'handle'> | null | undefined): string | null =>
-  player?.name?.trim() || player?.handle?.trim().replace(/^@/, '') || null
+  cleanName(player?.name) ?? cleanName(player?.handle?.replace(/^@/, ''))
 
-/** `knownName`, or `fallback` for a duelist with neither a name nor a handle. */
-export const playerName = (player: Pick<TournamentPlayer, 'name' | 'handle'> | null | undefined, fallback = 'Unknown duelist') =>
-  knownName(player) ?? fallback
+/** `knownName`, else the duelist's ID (`ID 2152…5536`), else `fallback` when there is no player at all. */
+export const playerName = (player: Pick<TournamentPlayer, 'id' | 'name' | 'handle'> | null | undefined, fallback = 'Unknown duelist') =>
+  knownName(player) ?? (player?.id ? idLabel(player.id) : fallback)
 
 type AvatarProps = { player: TournamentPlayer | undefined; size?: number; className?: string }
 

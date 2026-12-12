@@ -21,6 +21,7 @@ import { Icon } from '@ui/icon'
 import { RailHead } from '@ui/rail-head'
 import { TierBadge } from '@ui/tier-badge'
 import { can } from '@utils/articles'
+import { idLabel } from '@utils/duelist'
 import { LEADERBOARD_PAGE_SIZE, RankedApiError, getLeaderboard, getSeasonStandings, refreshLeaderboard, type PageQuery } from '@utils/ranked'
 import type { Cosmetics, LeaderboardEntry, LeaderboardPage, PastSeason, RankedLadderId, RankedSeason, Tier } from '@utils/types'
 import './leaderboard.css'
@@ -37,7 +38,6 @@ const winRate = (w: number, l: number, d: number) => {
   const g = w + l + d
   return g ? (Math.round((w / g) * 1000) / 10).toFixed(1) + '%' : '—'
 }
-const shortId = (id: string) => (id.length > 10 ? id.slice(0, 4) + '…' + id.slice(-4) : id)
 const pad2 = (n: number) => (n < 10 ? '0' : '') + n
 const hm = (iso: string) => {
   const d = new Date(iso)
@@ -80,7 +80,8 @@ const entryRow = (e: LeaderboardEntry, meId?: string): Row => ({
   id: e.id,
   name: nameOf(e) ?? 'Unlinked duelist',
   unnamed: !nameOf(e),
-  handle: e.handle || (nameOf(e) ? null : 'ID ' + shortId(e.id)),
+  // No Discord data at all (common here): the ID under "Unlinked duelist", so two of them stay apart.
+  handle: e.handle || (nameOf(e) ? null : idLabel(e.id)),
   avatar: e.avatar,
   cosmetics: e.cosmetics,
   tier: e.tier,
@@ -281,7 +282,7 @@ const LadderSwitch = ({
 /* ---------- RankedLeaderboard: the whole public list ---------- */
 type Board = {
   status: 'idle' | 'loading' | 'ready' | 'more' | 'error'
-  season: Pick<RankedSeason, 'label' | 'ordinal'> | null
+  season: Pick<RankedSeason, 'label' | 'ordinal' | 'startsAt'> | null
   syncedAt: string | null
   entries: LeaderboardEntry[]
   nextCursor: string | null
@@ -443,10 +444,12 @@ export const LeaderboardBrowser = ({
   const rows = entries.map((e) => entryRow(e, meId))
   const loading = st.status === 'loading' || st.status === 'idle'
   /*
-   * The open season started the instant the newest closed one ended (one transaction on the server).
-   * The clock is the read's own `syncedAt`, so the ladder opens with the first read past the two hours.
+   * When the open season started: the API's own `startsAt`, which also covers a ladder's first season (no closed one
+   * before it) and a failed or stale archive read. An older API lacks it: then the newest closed season's end, since
+   * the next one opens the same instant. The clock is the read's own `syncedAt`, so the ladder opens with the first
+   * read past the two hours.
    */
-  const opened = past[ladder][0]?.endsAt
+  const opened = (closed ? undefined : st.season?.startsAt) ?? past[ladder][0]?.endsAt
   const opensAt =
     !closed && opened && st.syncedAt && Date.parse(st.syncedAt) - Date.parse(opened) < GATHER_MS
       ? new Date(Date.parse(opened) + GATHER_MS).toISOString()

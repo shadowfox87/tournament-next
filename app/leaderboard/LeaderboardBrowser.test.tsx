@@ -70,6 +70,19 @@ it('hides the open ladder behind a notice for two hours after the last season cl
   expect(screen.getByText('Live one')).toBeTruthy()
 })
 
+it("uses the season's own startsAt, even for a ladder's first season with nothing closed before it", () => {
+  const started = (startsAt: string) => {
+    const page = { ...live('tcg', 'Live one'), season: { ...live('tcg', 'x').season!, startsAt } }
+    return render(<LeaderboardBrowser initial={{ tcg: page, genesys: live('genesys', 'Live two') }} past={{ tcg: [], genesys: [] }} />)
+  }
+  started('2026-11-01T09:00:00.000Z')
+  expect(screen.getByText("We're gathering data for Season 3")).toBeTruthy()
+  cleanup()
+
+  started('2026-11-01T07:59:00.000Z')
+  expect(screen.getByText('Live one')).toBeTruthy()
+})
+
 it('keeps the open season and the choice of each ladder without reading them again', async () => {
   board()
   season('tcg-2')

@@ -64,7 +64,7 @@ const DURATION = (seconds: number) => `${Math.floor(seconds / 60)}m ${String(sec
 const resultMark = (winner: SideWinner, tones: typeof SIDE) =>
   winner === null ? { label: 'Not played', className: 'bg-surface-400' } : winner === 'draw' ? { label: 'Draw', className: 'bg-draw' } : { label: `Won by`, className: tones[winner].bg }
 
-type Header = { match: MatchTimeline['match']; players: Record<Side, { displayName: string | null; username: string | null; archetype: string | null; name: string | null }> }
+type Header = { match: MatchTimeline['match']; players: Record<Side, { id: string; displayName: string | null; username: string | null; archetype: string | null; name: string | null }> }
 
 const toHeader = (data: MatchTimeline | MatchStats): Header => ({
   match: data.match,

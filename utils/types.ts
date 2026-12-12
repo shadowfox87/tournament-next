@@ -893,6 +893,8 @@ export type RankedSeason = {
   code: string
   label: string
   ordinal: number
+  /** When the season opened, UTC ISO. Absent from an API older than this field: fall back to the last closed season's end. */
+  startsAt?: string
 }
 
 /**

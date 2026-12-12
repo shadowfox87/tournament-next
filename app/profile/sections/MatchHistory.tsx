@@ -15,6 +15,7 @@ import { DeckArt } from "@omega/profile/deck-art";
 import { dayKey, DAY_MS, useNow } from "@omega/profile/use-now";
 import { formatNumber, formatRecord, WINDOW_LABEL } from "@omega/profile/labels";
 import { getMatches, ProfileApiError } from "@utils/profile";
+import { duelistLabel } from "@utils/duelist";
 import { isStalled } from "@utils/tournaments";
 import type { EloDay, Match, MatchPage, MatchWindow, TimelineEvent } from "@utils/types";
 import { CAPTION, ordinal } from "./Ladders";
@@ -99,7 +100,7 @@ const Side = ({ cards, hidden, title, sub, href }: { cards: Match['self']['cards
  */
 const DuelRow = ({ match, time }: { match: Match; time: 'clock' | 'date' }) => {
   const result = resultOf(match)
-  const opponent = match.opponent.name || 'Unknown duelist'
+  const opponent = duelistLabel(match.opponent.name, match.opponent.id)
   const selfDeck = match.self.deckHidden ? 'Hidden deck' : match.self.deck ?? 'Unknown deck'
   const opponentDeck = match.opponent.deck ?? 'Unknown deck'
   const panelId = useId()

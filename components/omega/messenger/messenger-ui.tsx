@@ -52,6 +52,7 @@ import type {
   RosterEntry,
   Song,
 } from "@utils/types";
+import { duelistLabel } from "@utils/duelist";
 import { useMessenger, type Messenger } from "./use-messenger";
 import "./messenger.css";
 
@@ -113,8 +114,9 @@ const ytId = (url: string) => {
 }
 
 /* ---------- names ---------- */
-type Named = { nickname?: string | null; displayName?: string | null; username?: string | null }
-const nameOf = (x: Named | null | undefined) => (x ? x.nickname || x.displayName || x.username || "Unknown duelist" : "")
+type Named = { id?: string; nickname?: string | null; displayName?: string | null; username?: string | null }
+/** The API sends the username when there's no display name; with no Discord data at all, the ID. */
+const nameOf = (x: Named | null | undefined) => (x ? duelistLabel(x.nickname?.trim() || x.displayName?.trim() || x.username, x.id) : "")
 const handleOf = (x: Named) => (x.username ? "@" + x.username : "")
 const isVisible = (s?: Status | null) => !!s && s !== "offline" && s !== "invisible"
 const portal = (node: ReactNode) => createPortal(node, document.body)
@@ -375,7 +377,7 @@ const RequestRow = ({ request: r, direction, now, onAccept, onDecline, onBlock, 
   request: Incoming | Outgoing; direction: "incoming" | "outgoing"; now: string
   onAccept?: (kind: Relation) => void; onDecline?: () => void; onBlock?: () => void; onCancel?: () => void; onChangeKind?: (kind: Relation) => void
 }) => {
-  const incoming = direction !== "outgoing", nm = r.displayName || r.username || "Unknown duelist"
+  const incoming = direction !== "outgoing", nm = nameOf(r)
   const kind = "kind" in r ? r.kind : null
   return (
     <div className="oh-request" role="listitem">
@@ -761,7 +763,7 @@ const MessengerList = ({ m, tab, query, selected, onOpen, editing, onEdit }: {
         {S.blocks.length ? (
           <div role="list">
             {S.blocks.map((b) => {
-              const nm = b.displayName || b.username || "Unknown duelist"
+              const nm = nameOf(b)
               return (
                 <div key={b.id} className="oh-request" role="listitem">
                   <div className="oh-request-top">

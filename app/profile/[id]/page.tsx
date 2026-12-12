@@ -4,6 +4,7 @@ import ProfilePage from '@app/profile'
 import { getProfile, MATCH_PAGE_SIZE } from '@utils/profile'
 import { pageMetadata } from '@utils/metadata'
 import { bioText, parseBio } from "@utils/bio";
+import { idLabel } from "@utils/duelist";
 
 type ProfileRouteProps = { params: Promise<{ id: string }>; searchParams: Promise<{ as?: string }> }
 
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: ProfileRouteProps) {
 
   if (!profile) return pageMetadata({ title: 'Profile not found', path: `/profile/${id}`, noIndex: true })
 
-  const name = profile.displayName?.trim() || profile.handle || 'Unknown duelist'
+  const name = profile.displayName?.trim() || profile.handle || idLabel(profile.id)
   return pageMetadata({
     title: profile.handle && profile.displayName?.trim() ? `${profile.displayName.trim()} (${profile.handle})` : name,
     path: `/profile/${id}`,

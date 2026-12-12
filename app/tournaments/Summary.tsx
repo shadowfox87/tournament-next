@@ -6,7 +6,7 @@ import { Avatar, Icon, type CutStyle, type IconName } from '@omega-hub/ds'
 import { LocalTime } from '@omega/profile/local-time'
 import { FormatChip, formatColor } from '@omega/tournament/format'
 import { formatDecimal, formatDuration, formatNumber, minutesBetween } from '@omega/tournament/labels'
-import { knownName } from '@omega/tournament/player'
+import { playerName } from '@omega/tournament/player'
 import type { TournamentPlayer, TournamentSummary } from '@utils/types'
 
 const DAY_SHORT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }
@@ -44,8 +44,8 @@ export const Summary = ({ list }: { list: TournamentSummary[] }) => {
 
   const wins = new Map<string, { player: TournamentPlayer; name: string; ids: number[]; formats: Set<string> }>()
   for (const { id, format, winner } of list) {
-    const name = knownName(winner)
-    if (!winner || !name) continue
+    if (!winner) continue
+    const name = playerName(winner)
     const won = wins.get(winner.id)
     wins.set(winner.id, { player: winner, name, ids: [...(won?.ids ?? []), id], formats: new Set([...(won?.formats ?? []), format]) })
   }

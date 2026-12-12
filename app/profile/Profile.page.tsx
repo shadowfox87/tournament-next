@@ -9,6 +9,7 @@ import type { Stat } from "@ui/stat-grid";
 import { LocalTime } from "@omega/profile/local-time";
 import { SongPlayer } from "@omega/profile/song-player";
 import { formatNumber, formatRate, formatRecord, REGION_LABEL, VISIBILITY_LABEL } from "@omega/profile/labels";
+import { idLabel } from "@utils/duelist";
 import type { Ladder, Profile } from "@utils/types";
 import { About } from "./sections/About";
 import { DeckCharts } from "./sections/DeckCharts";
@@ -88,8 +89,8 @@ const VisitorBanner = ({ id }: { id: string }) => (
 )
 
 const ProfileBody = ({ profile, asVisitor }: { profile: Profile; asVisitor: boolean }) => {
-  // A blank `displayName` is no name: fall through to the handle, never render an empty one.
-  const name = profile.displayName?.trim() || profile.handle || null
+  // A blank `displayName` is no name: fall through to the handle, and with neither (no Discord data) to the ID.
+  const name = profile.displayName?.trim() || profile.handle || idLabel(profile.id)
   const first = profile.displayName?.trim().split(/\s+/)[0] || 'This duelist'
   const isOwner = !profile.isPrivate && profile.visibility !== undefined
   const region = !profile.isPrivate && profile.region ? REGION_LABEL[profile.region] : null
