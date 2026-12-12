@@ -80,5 +80,6 @@ describe('edit profile form', () => {
     expect(bioProblem('[a\\]b](javascript:alert(1))')).toMatch(/http/)
     expect(bioProblem('[x](<javascript:alert(1)>)')).not.toBeNull()
     expect(bioProblem('[x](//evil.example)')).toMatch(/http/)
+    expect(bioProblem('![p](https://evil.example/p.gif)')).toMatch(/Images/)
   })
 })

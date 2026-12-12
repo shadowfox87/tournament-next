@@ -143,7 +143,7 @@ const CloseDialog = ({ entry, pressedAt, onClose, onDone }: { entry: Open; press
 const SeasonsPage = () => {
   const open = useResource('ranked-seasons', listSeasons)
   const all = useResource('statistics-seasons', () => getSeasons())
-  const past = useResource('past-seasons', () => Promise.all((['tcg', 'genesys'] as const).map((ladder) => getPastSeasons(ladder))))
+  const past = useResource('past-seasons', () => Promise.all((['tcg', 'genesys'] as const).map((ladder) => getPastSeasons(ladder, { reload: true }))))
   const [closing, setClosing] = useState<{ entry: Open; at: number } | null>(null)
   const [renaming, setRenaming] = useState<{ code: string; label: string } | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)

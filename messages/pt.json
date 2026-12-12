@@ -875,6 +875,7 @@
       "descriptionWon": "{winner} venceu este torneio {format} na banlist {banlist}, superando um campo de {players} duelistas em {rounds} rodadas suíças. Veja classificação, decklists, pareamentos e estatísticas de arquétipos.",
       "descriptionOpen": "{players} duelistas jogaram {rounds} rodadas suíças na banlist {banlist}. Veja classificação, decklists, pareamentos e estatísticas de arquétipos.",
       "descriptionLive": "{players} duelistas estão jogando {rounds} rodadas suíças na banlist {banlist}. Acompanhe classificação e pareamentos a cada rodada.",
+      "descriptionStalled": "{players} duelistas jogaram este torneio de {format} na banlist {banlist}, mas ele parou antes do fim e não será concluído. Veja a classificação e os pareamentos como ficaram.",
       "notFound": "Torneio não encontrado"
     },
     "status": {
@@ -1008,7 +1009,7 @@
       "none": "Sem pareamento",
       "showDecklist": "Mostrar decklist",
       "stalled": "Classificação quando parou",
-      "stalledNote": "Parou antes da última rodada, então esta classificação fica como está"
+      "stalledNote": "Parou antes do fim, então esta classificação fica como estava"
     },
     "rounds": {
       "tabsLabel": "Rodada",

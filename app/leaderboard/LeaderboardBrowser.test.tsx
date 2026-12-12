@@ -122,3 +122,69 @@ it('renders the real ranks when they skip, and keeps paging through a short page
     Object.assign(pages, saved)
   }
 })
+
+/** Answers fetch by URL; `refresh` resolves the admin POST when the test says so. */
+const scripted = () => {
+  let release: (res: Response) => void = () => {}
+  const refresh = new Promise<Response>((resolve) => (release = resolve))
+  const calls: { url: string; init?: RequestInit }[] = []
+  fetchMock.mockImplementation(((url: string, init?: RequestInit) => {
+    calls.push({ url, init })
+    if (url.endsWith('/ranked/leaderboard/refresh')) return refresh
+    const ladder = /ladder=(tcg|genesys)/.exec(url)?.[1] as 'tcg' | 'genesys'
+    return Promise.resolve(new Response(JSON.stringify({ ...live(ladder, `Fresh ${ladder}`), syncedAt: '2026-11-01T10:30:00.000Z' })))
+  }) as typeof fetchMock)
+  return { calls, release: (body: unknown, status = 200) => release(new Response(JSON.stringify(body), { status })) }
+}
+
+it('after a refresh, reloads the ladder on screen even if it changed while the refresh ran', async () => {
+  const { calls, release } = scripted()
+  board()
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh leaderboard' }))
+  fireEvent.click(screen.getByRole('tab', { name: 'Genesys' }))
+  release({ readAt: '2026-11-01T10:30:00.000Z', tcg: 10, genesys: 5 })
+
+  await screen.findByText('Fresh genesys')
+  const read = calls.find(({ url }) => url.includes('ladder=genesys'))
+  expect(read?.init?.cache).toBe('reload')
+
+  // The other ladder was dropped too and reads fresh when chosen.
+  fireEvent.click(screen.getByRole('tab', { name: 'TCG' }))
+  await screen.findByText('Fresh tcg')
+  expect(calls.find(({ url }) => url.includes('ladder=tcg'))?.init?.cache).toBe('reload')
+  fetchMock.mockRestore()
+})
+
+it('says the session ended on a 401 instead of blaming the game server', async () => {
+  const { release } = scripted()
+  board()
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh leaderboard' }))
+  release({ error: 'UNAUTHORIZED' }, 401)
+  expect(await screen.findByText('Your session ended')).toBeTruthy()
+  fetchMock.mockRestore()
+})
+
+it('drops a "show more" answer that arrives after a refresh', async () => {
+  let releaseMore: (res: Response) => void = () => {}
+  let releaseRefresh: (res: Response) => void = () => {}
+  fetchMock.mockImplementation(((url: string) => {
+    if (url.endsWith('/refresh')) return new Promise<Response>((resolve) => (releaseRefresh = resolve))
+    if (url.includes('cursor=1')) return new Promise<Response>((resolve) => (releaseMore = resolve))
+    return Promise.resolve(new Response(JSON.stringify({ ...live('tcg', 'Fresh one'), syncedAt: '2026-11-01T10:30:00.000Z' })))
+  }) as typeof fetchMock)
+  const first = { ...live('tcg', 'Old one'), nextCursor: '1' }
+  render(<LeaderboardBrowser initial={{ tcg: first, genesys: live('genesys', 'Live two') }} past={{ tcg: [], genesys: [] }} />)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Show 50 more' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh leaderboard' }))
+  releaseRefresh(new Response(JSON.stringify({ readAt: '2026-11-01T10:30:00.000Z', tcg: 1, genesys: 1 })))
+  await screen.findByText('Fresh one')
+
+  // The old walk's page 2, same `syncedAt` as the old page 1, must not bring the old list back.
+  releaseMore(new Response(JSON.stringify({ ...live('tcg', 'x'), entries: [entry(2, 'Old two')], nextCursor: null })))
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  expect(screen.queryByText('Old one')).toBeNull()
+  expect(screen.queryByText('Old two')).toBeNull()
+  expect(screen.getByText('Fresh one')).toBeTruthy()
+  fetchMock.mockRestore()
+})

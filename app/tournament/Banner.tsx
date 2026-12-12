@@ -76,8 +76,8 @@ const Leaders = ({ detail, stalled }: { detail: TournamentDetail; stalled: boole
   const t = useTranslations('Tournaments')
   const tl = useTranslations('Tournaments.list.live')
   const { tournament, standings, rounds } = detail
-  const { current, pending } = roundState(rounds, tournament.rounds)
-  const progress = tl('progress', { round: current?.number ?? 0, rounds: tournament.rounds })
+  const { current, paired, pending } = roundState(rounds, tournament.rounds)
+  const progress = tl('progress', { round: paired, rounds: tournament.rounds })
 
   return (
     <span className="flex min-w-0 flex-col gap-3.5">
@@ -90,7 +90,8 @@ const Leaders = ({ detail, stalled }: { detail: TournamentDetail; stalled: boole
             </span>
           ) : null}
         </span>
-        <RoundBar round={current?.number ?? 0} rounds={tournament.rounds} label={progress} />
+        {/* Stuck: the bar shows how far it got, with nothing in play. */}
+        <RoundBar round={paired} rounds={tournament.rounds} label={progress} active={!stalled} />
       </span>
       <span className="text-ink signal-strong">{t('page.leading')}</span>
       <span role="list" className="flex flex-col gap-3.5">

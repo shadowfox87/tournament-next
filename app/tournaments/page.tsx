@@ -33,7 +33,10 @@ const failed =
  */
 const liveDetail = async (page: TournamentPage): Promise<TournamentDetail | null> => {
   const live = page.tournaments.find(isRunning)
-  return live ? getTournament(String(live.id)).catch(failed('GET /tournaments/:id', null)) : null
+  if (!live) return null
+  // The two reads are cached apart: trust the detail's own status, which may already say stalled or finished.
+  const detail = await getTournament(String(live.id)).catch(failed('GET /tournaments/:id', null))
+  return detail && isRunning(detail.tournament) ? detail : null
 }
 
 /** The next tournaments on the calendar: up to NEXT_UP within a week. `from` is cut to the hour so the fetch cache holds. */

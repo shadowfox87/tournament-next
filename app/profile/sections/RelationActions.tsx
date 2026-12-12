@@ -25,6 +25,8 @@ export const RelationActions = ({ id, isOwner, relation }: { id: string; isOwner
   if (isOwner) {
     return <Button href="/profile/edit"><Icon name="gear" />Edit profile</Button>
   }
+  // The owner on `?as=visitor`: what a visitor would see, but you can't befriend yourself.
+  const preview = user?.id === id
 
   const run = async (request: () => Promise<RelationStatus | unknown>) => {
     if (!user) return signIn()
@@ -43,8 +45,8 @@ export const RelationActions = ({ id, isOwner, relation }: { id: string; isOwner
     case 'none':
       return (
         <>
-          <Button variant="secondary" disabled={isPending} onClick={() => run(() => messenger.request(id, 'rival'))}><Icon name="sword" />Add rival</Button>
-          <Button disabled={isPending} onClick={() => run(() => messenger.request(id, 'friend'))}><Icon name="host" />Add friend</Button>
+          <Button variant="secondary" disabled={isPending || preview} onClick={() => run(() => messenger.request(id, 'rival'))}><Icon name="sword" />Add rival</Button>
+          <Button disabled={isPending || preview} onClick={() => run(() => messenger.request(id, 'friend'))}><Icon name="host" />Add friend</Button>
         </>
       )
     case 'outgoing':

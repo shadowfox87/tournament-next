@@ -70,7 +70,7 @@ const TournamentPage = ({ detail, cards, tab, now }: TournamentPageProps) => {
   const live = tournament.status === 'live'
   // Stuck for good: still `live` in the data (decks held back), but nothing is in play and nothing to poll.
   const stalled = isStalled(tournament)
-  const { current, pending } = roundState(rounds, tournament.rounds)
+  const { current, paired, pending } = roundState(rounds, tournament.rounds)
   const dropped = standings.filter((standing) => standing.dropped).length
 
   const facts: Stat[] = [
@@ -78,7 +78,7 @@ const TournamentPage = ({ detail, cards, tab, now }: TournamentPageProps) => {
     live
       ? {
           label: t('page.round'),
-          value: `${current?.number ?? 0}/${tournament.rounds}`,
+          value: `${paired}/${tournament.rounds}`,
           hint: current ? (
             <>
               {t('rounds.paired')} <LocalTime iso={current.startedAt} options={TIME_24} />

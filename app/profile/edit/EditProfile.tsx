@@ -15,7 +15,7 @@ import { REGION_LABEL, SOCIAL } from "@omega/profile/labels";
 import { useAuth } from "@contexts/auth/auth.context";
 import { useSearch } from "@hooks/index";
 import { signIn } from "@utils/auth";
-import { parseBio } from "@utils/remark";
+import { parseBio } from "@utils/bio";
 import { searchCards } from "@utils/cards";
 import { COVER_MAX_BYTES, getProfile, ProfileApiError, updateProfile, uploadCover } from "@utils/profile";
 import type { MatchWindow, ProfileIdentity, ProfilePrivacy, ProfileSettingsPatch, Region, Visibility } from "@utils/types";
@@ -274,6 +274,21 @@ const ProfileSection = ({ form, set }: { form: Form; set: SetForm }) => {
 const CoverSection = ({ form, set, vip }: { form: Form; set: SetForm; vip: boolean }) => {
   const input = useRef<HTMLInputElement>(null)
   const [state, setState] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null })
+  /* Previews of picked files hold the whole image in memory: release each once it's off screen
+     (replaced, removed, discarded) and every one when the page goes. */
+  const blobs = useRef(new Set<string>())
+  const shown = form.cover.preview
+  useEffect(() => {
+    for (const url of blobs.current) {
+      if (url === shown) continue
+      URL.revokeObjectURL(url)
+      blobs.current.delete(url)
+    }
+  }, [shown])
+  useEffect(() => {
+    const made = blobs.current
+    return () => made.forEach((url) => URL.revokeObjectURL(url))
+  }, [])
 
   const pick = async (file: File | undefined) => {
     if (!file) return
@@ -282,7 +297,9 @@ const CoverSection = ({ form, set, vip }: { form: Form; set: SetForm; vip: boole
     setState({ busy: true, error: null })
     try {
       const id = await uploadCover(file)
-      set({ cover: { id, preview: URL.createObjectURL(file) } })
+      const preview = URL.createObjectURL(file)
+      blobs.current.add(preview)
+      set({ cover: { id, preview } })
       setState({ busy: false, error: null })
     } catch (error) {
       console.error(error)
@@ -301,7 +318,7 @@ const CoverSection = ({ form, set, vip }: { form: Form; set: SetForm; vip: boole
             <span aria-hidden className="absolute bottom-4.5 left-6 size-18 border-4 border-surface-100 bg-azure max-md:size-12" />
           </div>
           <div className="flex flex-col gap-3">
-            <input ref={input} type="file" accept="image/jpeg,image/png" hidden onChange={(e) => pick(e.target.files?.[0])} />
+            <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => pick(e.target.files?.[0])} />
             <Button variant="secondary" disabled={state.busy} onClick={() => input.current?.click()}>
               <Icon name="plus" />{state.busy ? 'Uploading…' : 'Upload cover'}
             </Button>

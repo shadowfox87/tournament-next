@@ -4,7 +4,7 @@ import TournamentPage from '@app/tournament'
 import { cardsByIds } from '@utils/cards'
 import { log } from '@utils/log'
 import { pageMetadata } from '@utils/metadata'
-import { getTournament } from '@utils/tournaments'
+import { getTournament, isRunning } from '@utils/tournaments'
 import type { TournamentDetail } from '@utils/types'
 import { joinCards, type Cards } from '../cards'
 import { tabOf } from '../TournamentTabs'
@@ -34,10 +34,10 @@ export async function generateMetadata({ params }: TournamentRouteProps) {
   return pageMetadata({
     title: t('title', { format: tournament.format, id: tournament.id }),
     path: `/tournament/${tournament.id}`,
-    // A stalled one isn't being played any more: describe it as what was played.
-    description: t(live && !tournament.stalled ? 'descriptionLive' : winner ? 'descriptionWon' : 'descriptionOpen', values),
-    // A live page changes every few minutes: let crawlers index the finished version instead.
-    noIndex: live,
+    // A stalled one isn't played any more, and its decklists stay hidden: it gets its own words.
+    description: t(tournament.stalled && live ? 'descriptionStalled' : live ? 'descriptionLive' : winner ? 'descriptionWon' : 'descriptionOpen', values),
+    // A running page changes every few minutes: let crawlers index the finished version. A stalled one never changes.
+    noIndex: isRunning(tournament),
   })
 }
 

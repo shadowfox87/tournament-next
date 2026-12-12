@@ -45,9 +45,13 @@ const SHORT: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', mo
 const resultOf = (match: Match): Result => (match.win === null ? 'D' : match.win ? 'W' : 'L')
 const ladderOf = (match: Match) => (match.format.startsWith('Genesys') ? 'Genesys' : 'TCG')
 
+/** The day key of a duel with no `when` (unfinished): it gets a header of its own, not "Invalid Date". */
+const UNDATED = 'unknown'
+
 /** "Yesterday · Mon 2 Nov". Today / Yesterday only in the browser, which knows what day it is. */
 const DayLabel = ({ day }: { day: string }) => {
   const now = useNow()
+  if (day === UNDATED) return <>Undated</>
   const short = new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', SHORT)
   if (now === null) return <>{short}</>
   return <>{day === dayKey(now, 'UTC') ? `Today · ${short}` : day === dayKey(now - DAY_MS, 'UTC') ? `Yesterday · ${short}` : short}</>
@@ -261,7 +265,7 @@ const Timeline = ({ matches, events, eloDays, first, ladder }: { matches: Match[
 
   const days = new Map<string, Item[]>()
   for (const item of items) {
-    const day = item.kind === 'event' ? dayOfEvent(item.event) : item.at ? utcDay(item.at) : 'unknown'
+    const day = item.kind === 'event' ? dayOfEvent(item.event) : item.at ? utcDay(item.at) : UNDATED
     days.set(day, [...(days.get(day) ?? []), item])
   }
 

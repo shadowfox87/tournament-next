@@ -46,3 +46,13 @@ describe('a stalled tournament in the list', () => {
     expect(document.querySelector('[data-live]')).not.toBeNull()
   })
 })
+
+describe('a stalled block on the timeline', () => {
+  it('takes the narrowest slot instead of stretching to now', () => {
+    timeline(summary({ stalled: true }))
+    const item = document.querySelector<HTMLElement>('.ot-tl-item')!
+    // 2.7 h of 24 (SLOT_HOURS): a running one from 09:00 to 17:00 would be 8 h wide.
+    expect(item.style.getPropertyValue('--width')).toBe(`${(2.7 / 24) * 100}%`)
+    expect(item.style.getPropertyValue('--ran')).toBe('0%')
+  })
+})

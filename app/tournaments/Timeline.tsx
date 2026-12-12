@@ -78,7 +78,8 @@ export const Timeline = ({ tournaments, now, busy }: TimelineProps) => {
           </div>
 
           {days.map(({ key, rows }) => {
-            const ends = rows.map((row) => row.endedAt ?? now)
+            // Only a running one stretches to now. Stuck or missing its end, it has no length: the narrowest block.
+            const ends = rows.map((row) => row.endedAt ?? (isRunning(row) ? now : row.startedAt))
             const day = placeDay(rows.map((row, i) => ({ start: hourOf(row.startedAt, isBrowser), hours: minutesBetween(row.startedAt, ends[i]!) / 60 })))
             const { startedAt } = rows[0]!
             const track: React.CSSProperties & { '--rows': number } = { '--rows': day.rows }
@@ -96,11 +97,10 @@ export const Timeline = ({ tournaments, now, busy }: TimelineProps) => {
                   {rows.map((row, i) => {
                     const { id, format, players, winner } = row
                     const live = isRunning(row)
-                    // Stuck with no end: its "running for" would only grow, so it shows no length.
                     const stalled = isStalled(row)
                     const block = day.blocks[i]!
                     const color = formatColor(format)
-                    const duration = stalled ? '—' : formatDuration(row.startedAt, ends[i]!)
+                    const duration = row.endedAt || live ? formatDuration(row.startedAt, ends[i]!) : '—'
                     const name = winner ? (winner.name?.trim() ? playerName(winner) : t('unlinked')) : null
                     const banlist = fullBanlist(row)
                     const item: ItemStyle = { '--acc': color, '--row': block.row, '--left': `${block.left}%`, '--width': `${block.width}%`, '--ran': `${block.ran}%` }

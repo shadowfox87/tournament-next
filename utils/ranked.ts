@@ -62,9 +62,12 @@ export const getLeaderboard = (
   signal?: AbortSignal,
 ) => get<LeaderboardPage>(`/ranked/leaderboard?${pageParams(cursor, limit, { ladder })}`, 300, { signal, reload })
 
-/** Closed seasons of one ladder, newest first. Empty until the ladder closes its first season. */
-export const getPastSeasons = (ladder: RankedLadderId) =>
-  get<PastSeasons>(`/ranked/seasons/past?ladder=${ladder}`, 300)
+/**
+ * Closed seasons of one ladder, newest first. Empty until the ladder closes its first season. `reload` skips the
+ * browser cache: the admin panel reads it right after a rollover, when the cached list lacks the season just closed.
+ */
+export const getPastSeasons = (ladder: RankedLadderId, { reload }: { reload?: boolean } = {}) =>
+  get<PastSeasons>(`/ranked/seasons/past?ladder=${ladder}`, 300, { reload })
 
 /** Final results of a closed season; the open season's `code` is a 404. They never change, so paging is stable. */
 export const getSeasonStandings = (code: string, { cursor, limit = LEADERBOARD_PAGE_SIZE, reload }: PageQuery = {}) =>

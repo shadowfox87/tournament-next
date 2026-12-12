@@ -82,7 +82,7 @@ const LiveCard = ({ detail, now }: { detail: TournamentDetail; now: string }) =>
   const t = useTranslations('Tournaments.list.live')
   const { tournament, standings, rounds } = detail
   const tt = useTranslations('Tournaments')
-  const { current, final, pending } = roundState(rounds, tournament.rounds)
+  const { current, paired, final, pending } = roundState(rounds, tournament.rounds)
   const bye = current?.bye ? (standings.find(({ player }) => player.id === current.bye)?.player.name?.trim() || tt('player.unknown')) : null
 
   return (
@@ -94,7 +94,7 @@ const LiveCard = ({ detail, now }: { detail: TournamentDetail; now: string }) =>
       icon={<Icon name="sword" size={24} />}
       animation="clash"
       eyebrow={`${t('label')} · #${tournament.id} · ${banlistLabel(tournament)}`}
-      title={current ? t('progress', { round: current.number, rounds: tournament.rounds }) : banlistLabel(tournament)}
+      title={current ? t('progress', { round: paired, rounds: tournament.rounds }) : banlistLabel(tournament)}
       titleAs="h2"
       badge={<Chip tone="live">{tt('status.live')}</Chip>}
       chips={[
@@ -105,9 +105,9 @@ const LiveCard = ({ detail, now }: { detail: TournamentDetail; now: string }) =>
       footer={
         <>
           <RoundBar
-            round={current?.number ?? 0}
+            round={paired}
             rounds={tournament.rounds}
-            label={t('progress', { round: current?.number ?? 0, rounds: tournament.rounds })}
+            label={t('progress', { round: paired, rounds: tournament.rounds })}
             className="min-w-24 flex-[1_1_160px]"
           />
           <span className="text-ink signal-strong">{t('follow')}</span>

@@ -7,7 +7,7 @@ const round = (number: number, ...outcomes: TournamentMatch['outcome'][]) =>
 
 describe('roundState', () => {
   it('is pairing before the first round', () => {
-    expect(roundState([], 3)).toEqual({ current: undefined, final: false, pending: [], phase: 'pairing' })
+    expect(roundState([], 3)).toEqual({ current: undefined, paired: 0, final: false, pending: [], phase: 'pairing' })
   })
 
   it('is playing while the current round has a match left, and says which', () => {
@@ -23,5 +23,11 @@ describe('roundState', () => {
   it('counts rounds, because the game can skip a number: #1352 played 1, 3 and 4 of 3', () => {
     expect(roundState([round(1, 'player1'), round(3, 'player1')], 3)).toMatchObject({ phase: 'waiting', final: false })
     expect(roundState([round(1, 'player1'), round(3, 'player1'), round(4, 'unplayed')], 3)).toMatchObject({ phase: 'playing', final: true })
+  })
+
+  it('counts paired rounds even when their numbers skip', () => {
+    const round = (number: number) => ({ number, startedAt: '2026-11-30T12:00:00Z', bye: null, matches: [] })
+    const state = roundState([round(1), round(2), round(4)], 4)
+    expect([state.current?.number, state.paired, state.final, state.phase]).toEqual([4, 3, false, 'waiting'])
   })
 })

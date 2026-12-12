@@ -875,6 +875,7 @@
       "descriptionWon": "{winner} won this {format} tournament on the {banlist} banlist, topping a field of {players} duelists over {rounds} Swiss rounds. See standings, decklists, pairings and archetype stats.",
       "descriptionOpen": "{players} duelists played {rounds} Swiss rounds on the {banlist} banlist. See standings, decklists, pairings and archetype stats.",
       "descriptionLive": "{players} duelists are playing {rounds} Swiss rounds on the {banlist} banlist. Follow standings and pairings as each round ends.",
+      "descriptionStalled": "{players} duelists played this {format} tournament on the {banlist} banlist, but it stopped before the end and won't be completed. See the standings and pairings as it stood.",
       "notFound": "Tournament not found"
     },
     "status": {
@@ -1008,7 +1009,7 @@
       "none": "Not paired",
       "showDecklist": "Show decklist",
       "stalled": "Standings when it stopped",
-      "stalledNote": "It stopped before the last round, so these standings are final as they are"
+      "stalledNote": "It stopped before the end, so these standings stay as they were"
     },
     "rounds": {
       "tabsLabel": "Round",

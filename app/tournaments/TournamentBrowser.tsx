@@ -17,8 +17,12 @@ import { Timeline } from './Timeline'
 import { useStartRefresh } from './use-start-refresh'
 
 const PAGE_SIZE = 20
-/** A rate-limited stats read waits this long when `Retry-After` can't be read, and never longer than the cap. */
+/**
+ * A rate-limited stats read waits this long when `Retry-After` can't be read, never longer than the cap, and never less
+ * than the floor: `Retry-After: 0`, or a date a fast clock already passed, would otherwise retry in a tight loop.
+ */
 const STATS_RETRY_S = 15
+const STATS_RETRY_MIN_S = 5
 const STATS_RETRY_MAX_S = 60
 const SHELL = 'relative mx-auto flex w-full max-w-page flex-col px-gutter'
 
@@ -78,7 +82,7 @@ export const TournamentBrowser = ({ live, first, upcoming, now }: TournamentBrow
         if (controller.signal.aborted) return
         if (isRateLimited(error)) {
           setStatsBusy(true)
-          const wait = Math.min(error.retryAfter ?? STATS_RETRY_S, STATS_RETRY_MAX_S)
+          const wait = Math.max(STATS_RETRY_MIN_S, Math.min(error.retryAfter ?? STATS_RETRY_S, STATS_RETRY_MAX_S))
           retry = setTimeout(() => setStatsAttempt((n) => n + 1), wait * 1000)
           return
         }

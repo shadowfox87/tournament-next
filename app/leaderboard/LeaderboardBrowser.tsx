@@ -8,7 +8,7 @@
  * ./leaderboard.css holds the ladder switch, the podium and the ledger.
  */
 
-import { Fragment, useState, type KeyboardEvent } from 'react'
+import { Fragment, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import Link from 'next/link'
 import { twMerge } from 'tailwind-merge'
 import { useAuth } from '@contexts/auth/auth.context'
@@ -199,8 +199,10 @@ const LeaderboardPodium = ({ rows, label }: { rows: Row[]; label: string }) =>
         <li key={r.id} className={twMerge('cut notch oh-podium-card', `p${r.rank}`, r.me && 'is-me')}>
           <div className="oh-podium-top">
             <span className="flex items-end gap-1.5">
-              <span className="oh-podium-rank" aria-label={PLACE[r.rank - 1] + ' place'}>
-                {r.rank}
+              {/* A name on a plain span isn't read out: the place is hidden text, the figure is for the eye. */}
+              <span className="oh-podium-rank">
+                <span aria-hidden="true">{r.rank}</span>
+                <span className="sr-only">{PLACE[r.rank - 1] + ' place'}</span>
               </span>
               <RankMove change={r.change} className="size-3" />
             </span>
@@ -281,7 +283,8 @@ type Board = {
   entries: LeaderboardEntry[]
   nextCursor: string | null
 }
-type Notice = { tone: 'info' | 'negative'; title: string; body: string }
+/** `board`: the notice is about that board only, and hides while another is shown. */
+type Notice = { tone: 'info' | 'negative'; title: string; body: string; board?: string }
 
 /** Boards are kept per ladder and season. No `code` is the open season, live; `/` never appears in a code. */
 const boardKey = (ladder: RankedLadderId, code?: string) => (code ? `${ladder}/${code}` : ladder)
@@ -320,17 +323,36 @@ export const LeaderboardBrowser = ({
   const [notice, setNotice] = useState<Notice | null>(null)
   const [refreshing, setRefreshing] = useState(false)
   const code = picked[ladder]
-  const st = boards[boardKey(ladder, code)] ?? IDLE
+  const key = boardKey(ladder, code)
+  const st = boards[key] ?? IDLE
 
-  const setL = (key: string, v: Partial<Board>) =>
-    setBoards((o) => ({ ...o, [key]: { ...(o[key] ?? IDLE), ...v } }))
+  /* Every read of a board takes a ticket; an answer whose ticket is no longer that board's latest is dropped. Without it a
+     slow "more" could land after a refresh and write the old list, and its old cursor, back over the fresh one. */
+  const tickets = useRef<Record<string, number>>({})
+  const ticket = (k: string) => (tickets.current[k] = (tickets.current[k] ?? 0) + 1)
+  const current = (k: string, t: number) => tickets.current[k] === t
+  /** Ladders refreshed by an admin on this page: their live reads skip the browser cache from then on, every page of them. */
+  const refreshed = useRef(new Set<RankedLadderId>())
+  /** What's on screen now, for answers that arrive after the user moved on. */
+  const view = useRef({ ladder, code })
+  useEffect(() => {
+    view.current = { ladder, code }
+  })
 
-  const loadTop = (id: RankedLadderId, seasonCode?: string, reload?: boolean) => {
-    const key = boardKey(id, seasonCode)
-    setL(key, { status: 'loading', entries: [], nextCursor: null })
-    return readPage(id, seasonCode, { limit, reload }).then(
-      (pg) => setL(key, { status: 'ready', season: pg.season, syncedAt: pg.syncedAt, entries: pg.entries, nextCursor: pg.nextCursor }),
-      () => setL(key, { status: 'error' }),
+  const setL = (k: string, v: Partial<Board>) =>
+    setBoards((o) => ({ ...o, [k]: { ...(o[k] ?? IDLE), ...v } }))
+
+  /** Closed seasons never change and aren't refreshed, so only a live read can need the cache skipped. */
+  const query = (id: RankedLadderId, seasonCode: string | undefined, q: PageQuery): PageQuery =>
+    !seasonCode && refreshed.current.has(id) ? { ...q, reload: true } : q
+
+  const loadTop = (id: RankedLadderId, seasonCode?: string) => {
+    const k = boardKey(id, seasonCode)
+    const t = ticket(k)
+    setL(k, { status: 'loading', entries: [], nextCursor: null })
+    return readPage(id, seasonCode, query(id, seasonCode, { limit })).then(
+      (pg) => current(k, t) && setL(k, { status: 'ready', season: pg.season, syncedAt: pg.syncedAt, entries: pg.entries, nextCursor: pg.nextCursor }),
+      () => current(k, t) && setL(k, { status: 'error' }),
     )
   }
 
@@ -348,26 +370,30 @@ export const LeaderboardBrowser = ({
      page is cut): only a `null` cursor ends the ladder, so the button stays until then. */
   const more = () => {
     const id = ladder
-    const key = boardKey(id, code)
+    const k = key
     const cur = st
     if (!cur.nextCursor) return
-    setL(key, { status: 'more' })
-    readPage(id, code, { cursor: cur.nextCursor, limit }).then(
+    const t = ticket(k)
+    setL(k, { status: 'more' })
+    readPage(id, code, query(id, code, { cursor: cur.nextCursor, limit })).then(
       (pg) => {
+        if (!current(k, t)) return
         /* `rank` is recomputed by every read, so a walk that crosses one can skip or repeat a duelist. */
         if (pg.syncedAt !== cur.syncedAt) {
           setNotice({
             tone: 'info',
             title: 'The ladder was re-read',
             body: `The list refreshed at ${hm(pg.syncedAt ?? new Date().toISOString())} while you were paging, so ranks may have moved. You're back at the top of the new read.`,
+            board: k,
           })
           return loadTop(id, code)
         }
-        setL(key, { status: 'ready', entries: cur.entries.concat(pg.entries), nextCursor: pg.nextCursor })
+        setL(k, { status: 'ready', entries: cur.entries.concat(pg.entries), nextCursor: pg.nextCursor })
       },
       () => {
-        setL(key, { status: 'ready' })
-        setNotice({ tone: 'negative', title: "Couldn't load more", body: "The next page didn't arrive. Try again in a moment." })
+        if (!current(k, t)) return
+        setL(k, { status: 'ready' })
+        setNotice({ tone: 'negative', title: "Couldn't load more", body: "The next page didn't arrive. Try again in a moment.", board: k })
       },
     )
   }
@@ -382,17 +408,25 @@ export const LeaderboardBrowser = ({
           title: 'Leaderboard re-read at ' + hm(r.readAt),
           body: `TCG ${fmtCount(r.tcg)} duelists · Genesys ${fmtCount(r.genesys)} duelists. The 30-minute cache now starts from this read.`,
         })
-        setBoards({})
-        loadTop(ladder, undefined, true)
+        const live = IDS.map((id) => boardKey(id))
+        for (const id of IDS) refreshed.current.add(id)
+        // Late answers for the old live reads are void; closed seasons didn't change, so they stay.
+        live.forEach(ticket)
+        setBoards((o) => Object.fromEntries(Object.entries(o).filter(([k]) => !live.includes(k))))
+        // Reload what's on screen now, which may not be the ladder the button was pressed on. The other one loads when chosen.
+        const now = view.current
+        if (!now.code) loadTop(now.ladder)
       },
       (e) => {
         setRefreshing(false)
-        const denied = e instanceof RankedApiError && e.status === 403
-        setNotice({
-          tone: 'negative',
-          title: denied ? 'Only admins can refresh the leaderboard' : 'Refresh failed',
-          body: denied ? "Your session doesn't have system.manage." : "The game server didn't answer. The list you see is still the last read.",
-        })
+        const status = e instanceof RankedApiError ? e.status : 0
+        setNotice(
+          status === 401
+            ? { tone: 'negative', title: 'Your session ended', body: 'Sign in again to refresh the leaderboard.' }
+            : status === 403
+              ? { tone: 'negative', title: 'Only admins can refresh the leaderboard', body: "Your session doesn't have system.manage." }
+              : { tone: 'negative', title: 'Refresh failed', body: "The game server didn't answer. The list you see is still the last read." },
+        )
       },
     )
   }
@@ -462,7 +496,7 @@ export const LeaderboardBrowser = ({
         </div>
       </div>
 
-      {notice ? (
+      {notice && (!notice.board || notice.board === key) ? (
         <Alert
           tone={notice.tone}
           edged

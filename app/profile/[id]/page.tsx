@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import ProfilePage from '@app/profile'
 import { getProfile, MATCH_PAGE_SIZE } from '@utils/profile'
 import { pageMetadata } from '@utils/metadata'
-import { parseBio } from "@utils/remark";
+import { bioText, parseBio } from "@utils/bio";
 
 type ProfileRouteProps = { params: Promise<{ id: string }>; searchParams: Promise<{ as?: string }> }
 
@@ -20,7 +20,8 @@ export async function generateMetadata({ params }: ProfileRouteProps) {
   return pageMetadata({
     title: profile.handle && profile.displayName ? `${profile.displayName} (${profile.handle})` : name,
     path: `/profile/${id}`,
-    description: profile.isPrivate ? undefined : profile.bio?.split('\n')[0] || undefined,
+    // The words only: raw Markdown (`**GG** [vods](…)`) would land in search snippets as typed.
+    description: profile.isPrivate || !profile.bio ? undefined : bioText(profile.bio) || undefined,
     // A private profile is private to *this* visitor, so never let crawlers index the gated version.
     noIndex: profile.isPrivate,
   })

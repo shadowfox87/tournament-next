@@ -3,13 +3,13 @@ import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import rehypeClassNames from 'rehype-class-names';
-import rehypeStringify from 'rehype-stringify';
 import remarkGfm from 'remark-gfm'
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import { createElement, Fragment, type ReactNode } from 'react';
 import { ArticlePreview } from '@omega/wiki/article-preview'
 import { NEW_TAB } from '@omega/wiki/wiki'
 import { loadArticlePreview, type WikiArticlePreview } from './wiki-article-preview'
+import { remarkBreaks } from './remark-breaks'
 
 /** A tag's own `className` rule beats `*`: the defaults' would strip our classes from a, code, ol, ul and li. */
 const defaultRules = Object.fromEntries(
@@ -67,18 +67,6 @@ const remarkArticlePreviews = () => (tree: MdNode) => {
   walk(tree)
 }
 
-/** A single newline is a line break, not a soft wrap — people type in textareas, not Markdown. Code nodes aren't `text`, so they keep theirs. */
-const remarkBreaks = () => (tree: MdNode) => {
-  const walk = (node: MdNode) => {
-    if (!node.children) return
-    node.children = node.children.flatMap((child) => {
-      if (child.type !== 'text' || !child.value?.includes('\n')) return (walk(child), [child])
-      return child.value.split(/\r?\n/).flatMap((value, i) => [...(i ? [{ type: 'break' }] : []), { type: 'text', value }])
-    })
-  }
-  walk(tree)
-}
-
 const COLOR_END = /\]\{(#[0-9a-f]{3}(?:[0-9a-f]{3})?)\}/i
 
 /**
@@ -115,50 +103,6 @@ const remarkColor = () => (tree: MdNode) => {
   }
   walk(tree)
 }
-
-/** One pipeline for every markdown surface: parse, class up, sanitize, stringify. */
-const toHtml = async (markdownText: string, classes: Record<string, string>) => {
-  const processor = unified()
-    .use(remarkParse)
-    .use(remarkGfm)
-    .use(remarkBreaks)
-    .use(remarkRehype)
-    .use(rehypeClassNames, classes)
-    .use(rehypeSanitize, customSanitizeSchema)
-    .use(rehypeStringify)
-
-  const processedContent = await processor.process(markdownText)
-  return processedContent.toString()
-}
-
-const BIO_CLASSES = {
-      'h1': 'title text-[24px] text-white pb-1.5',
-      'h2': 'title text-[20px] text-white pb-1.5',
-      'h3': 'title text-[18px] leading-[1.25] text-white pb-1',
-      'p': 'mb-3 last:mb-0 text-[17px] leading-[1.55] text-omega-gray',
-      'strong': 'font-bold text-white',
-      'em': 'italic text-white',
-      'del': 'text-omega-gray-light',
-      'a': 'border-b border-omega-green text-omega-green hover:border-omega-magenta hover:text-omega-magenta',
-      'ul': 'mb-3 last:mb-0 list-none p-0',
-      'ol': 'mb-3 last:mb-0 list-decimal pl-5 marker:font-mono marker:text-omega-magenta',
-      'li': "relative text-[17px] leading-[1.5] text-omega-gray [&+li]:mt-1.5",
-      'ul > li': "pl-5.5 before:absolute before:left-0 before:top-[.62em] before:h-0.5 before:w-2.25 before:bg-omega-magenta before:content-['']",
-      'hr': 'border-none h-px my-5 bg-omega-faded w-full',
-      'blockquote': 'my-3 border-l-2 border-omega-green bg-white/5 py-1.5 pl-3.5 italic',
-      'table': 'w-full my-3',
-      'thead': 'text-sm font-semibold text-white/75 border-b border-omega-faded whitespace-nowrap',
-      'th:first-child': 'pl-0 px-3 py-3.5 text-left',
-      'th:last-child': 'pr-0 px-3 py-3.5',
-      'th': 'px-3 py-3.5',
-      'tbody': 'text-sm divide-y divide-omega-faded',
-      'td:first-child': 'pl-0 px-3 py-4 font-medium text-white/85',
-      'td': 'px-3 py-4 text-omega-gray',
-      'td:last-child': 'pr-0 px-3 py-4 text-omega-gray',
-      'code': 'bg-white/10 px-1.5 py-px font-mono text-sm text-omega-green',
-}
-
-export const parseBio = (markdownText: string) => toHtml(markdownText, BIO_CLASSES)
 
 /**
  * Wiki Markdown, on top of the design system's `WikiText`: that container styles headings, paragraphs, links, lists, quotes
@@ -317,7 +261,7 @@ const rehypeHighlight = () => async (tree: HastNode) => {
   }
 }
 
-/** The same pipeline as `toHtml`, stopped at the sanitized tree and turned into React nodes. */
+/** Wiki Markdown, stopped at the sanitized tree and turned into React nodes. */
 const toNodes = async (markdownText: string, classes: Record<string, string>, frames?: ReadonlyMap<number, string>): Promise<ReactNode> => {
   const processor = unified()
     .use(remarkParse)
