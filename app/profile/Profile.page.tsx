@@ -88,8 +88,9 @@ const VisitorBanner = ({ id }: { id: string }) => (
 )
 
 const ProfileBody = ({ profile, asVisitor }: { profile: Profile; asVisitor: boolean }) => {
-  const name = profile.displayName ?? profile.handle ?? null
-  const first = profile.displayName?.split(' ')[0] ?? 'This duelist'
+  // A blank `displayName` is no name: fall through to the handle, never render an empty one.
+  const name = profile.displayName?.trim() || profile.handle || null
+  const first = profile.displayName?.trim().split(/\s+/)[0] || 'This duelist'
   const isOwner = !profile.isPrivate && profile.visibility !== undefined
   const region = !profile.isPrivate && profile.region ? REGION_LABEL[profile.region] : null
 

@@ -7,6 +7,7 @@ import { useIsBrowser } from '@omega/profile/use-is-browser'
 import { useNow } from '@omega/profile/use-now'
 import { FormatChip, formatColor } from '@omega/tournament/format'
 import { DAY, TIME_24, banlistLabel, minutesBetween } from '@omega/tournament/labels'
+import { playerName } from '@omega/tournament/player'
 import { RoundBar } from '@omega/tournament/round-bar'
 import { roundState } from '@omega/tournament/round-state'
 import { calendarHref } from '@utils/tournaments'
@@ -83,7 +84,7 @@ const LiveCard = ({ detail, now }: { detail: TournamentDetail; now: string }) =>
   const { tournament, standings, rounds } = detail
   const tt = useTranslations('Tournaments')
   const { current, paired, final, pending } = roundState(rounds, tournament.rounds)
-  const bye = current?.bye ? (standings.find(({ player }) => player.id === current.bye)?.player.name?.trim() || tt('player.unknown')) : null
+  const bye = current?.bye ? playerName(standings.find(({ player }) => player.id === current.bye)?.player, tt('player.unknown')) : null
 
   return (
     <ArtCard

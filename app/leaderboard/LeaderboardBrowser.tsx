@@ -71,13 +71,16 @@ type Row = {
   me: boolean
 }
 
+/** A blank name is no name: the handle names the duelist then (`@drewwww` → `drewwww`), as the profile does. */
+const nameOf = (e: LeaderboardEntry) => e.name?.trim() || e.handle?.trim().replace(/^@/, '') || null
+
 /** API entry → display row */
 const entryRow = (e: LeaderboardEntry, meId?: string): Row => ({
   rank: e.rank,
   id: e.id,
-  name: e.name ?? 'Unlinked duelist',
-  unnamed: !e.name,
-  handle: e.handle || (e.name ? null : 'ID ' + shortId(e.id)),
+  name: nameOf(e) ?? 'Unlinked duelist',
+  unnamed: !nameOf(e),
+  handle: e.handle || (nameOf(e) ? null : 'ID ' + shortId(e.id)),
   avatar: e.avatar,
   cosmetics: e.cosmetics,
   tier: e.tier,

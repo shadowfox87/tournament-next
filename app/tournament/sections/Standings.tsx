@@ -8,7 +8,7 @@ import { LocalTime } from '@omega/profile/local-time'
 import { CopyButton } from '@omega/tournament/copy-deck'
 import { TIME_24, formatRate, formatRecord } from '@omega/tournament/labels'
 import { NodeTable, type NodeColumn } from '@omega/tournament/node-table'
-import { playerName } from '@omega/tournament/player'
+import { knownName, playerName } from '@omega/tournament/player'
 import { toYdke } from '@utils/deck/codecs/ydke'
 import { isStalled } from '@utils/tournaments'
 import type { Standing, TournamentDetail } from '@utils/types'
@@ -129,7 +129,7 @@ export const Standings = ({ detail, cards, now }: { detail: TournamentDetail; ca
     const { rank, player, points, deck, tiebreakers, dropped } = standing
     const name = playerName(player, t('player.unknown'))
     const deckLabel = deckName(deck)
-    const nameClass = player.name?.trim() ? 'text-ink body-strong' : 'text-ink-muted body-strong'
+    const nameClass = knownName(player) ? 'text-ink body-strong' : 'text-ink-muted body-strong'
     return {
       id: player.id,
       cells: {

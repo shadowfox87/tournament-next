@@ -16,9 +16,9 @@ export async function generateMetadata({ params }: ProfileRouteProps) {
 
   if (!profile) return pageMetadata({ title: 'Profile not found', path: `/profile/${id}`, noIndex: true })
 
-  const name = profile.displayName ?? profile.handle ?? 'Unknown duelist'
+  const name = profile.displayName?.trim() || profile.handle || 'Unknown duelist'
   return pageMetadata({
-    title: profile.handle && profile.displayName ? `${profile.displayName} (${profile.handle})` : name,
+    title: profile.handle && profile.displayName?.trim() ? `${profile.displayName.trim()} (${profile.handle})` : name,
     path: `/profile/${id}`,
     // The words only: raw Markdown (`**GG** [vods](…)`) would land in search snippets as typed.
     description: profile.isPrivate || !profile.bio ? undefined : bioText(profile.bio) || undefined,

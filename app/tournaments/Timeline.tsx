@@ -101,7 +101,7 @@ export const Timeline = ({ tournaments, now, busy }: TimelineProps) => {
                     const block = day.blocks[i]!
                     const color = formatColor(format)
                     const duration = row.endedAt || live ? formatDuration(row.startedAt, ends[i]!) : '—'
-                    const name = winner ? (winner.name?.trim() ? playerName(winner) : t('unlinked')) : null
+                    const name = winner ? playerName(winner, t('unlinked')) : null
                     const banlist = fullBanlist(row)
                     const item: ItemStyle = { '--acc': color, '--row': block.row, '--left': `${block.left}%`, '--width': `${block.width}%`, '--ran': `${block.ran}%` }
                     const cut: CutStyle = { '--cut': 'var(--cut-sm)' }

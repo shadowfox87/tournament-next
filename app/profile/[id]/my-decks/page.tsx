@@ -14,7 +14,7 @@ type MyDecksRouteProps = { params: Promise<{ id: string }> }
 /** Same call, same cookie, same `limit` as the statistics route, so `cache` shares it with the metadata. */
 const loadProfile = async (id: string) => getProfile(id, (await headers()).get('cookie'))
 
-const nameOf = (profile: NonNullable<Awaited<ReturnType<typeof loadProfile>>>) => profile.displayName ?? profile.handle ?? 'Unknown duelist'
+const nameOf = (profile: NonNullable<Awaited<ReturnType<typeof loadProfile>>>) => profile.displayName?.trim() || profile.handle || 'Unknown duelist'
 
 export async function generateMetadata({ params }: MyDecksRouteProps) {
   const { id } = await params

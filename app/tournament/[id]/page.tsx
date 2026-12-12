@@ -4,6 +4,7 @@ import TournamentPage from '@app/tournament'
 import { cardsByIds } from '@utils/cards'
 import { log } from '@utils/log'
 import { pageMetadata } from '@utils/metadata'
+import { knownName } from '@omega/tournament/player'
 import { getTournament, isRunning } from '@utils/tournaments'
 import type { TournamentDetail } from '@utils/types'
 import { joinCards, type Cards } from '../cards'
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: TournamentRouteProps) {
 
   const { tournament } = detail
   const live = tournament.status === 'live'
-  const winner = tournament.winner?.name?.trim()
+  const winner = knownName(tournament.winner)
   const values = {
     format: tournament.format,
     banlist: tournament.banlist,
