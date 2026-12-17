@@ -24,7 +24,8 @@ describe('adsMode', () => {
     [anon, '/simulator', 'none'], [anon, '/simulator/c/abc/render', 'none'], [anon, '/admin', 'none'], [anon, '/admin/', 'none'], [anon, '/admin/tournaments', 'none'],
     [anon, '/login', 'none'], [free, '/messenger', 'none'], [free, '/profile/edit', 'none'],
     [free, '/wiki/new', 'none'], [free, '/wiki/panel', 'none'],
-    [free, '/wiki/example', 'none'], [free, '/wiki/foo/edit', 'none'], [free, '/wiki/foo/history', 'none'],
+    // The dedicated example page was removed. Its slug follows public article rules.
+    [free, '/wiki/example', 'all'], [free, '/wiki/foo/edit', 'none'], [free, '/wiki/foo/history', 'none'],
     [anon, '/deck-builder', 'rail'], [anon, '/deck-builder/abc', 'rail'], [anon, '/calculator', 'rail'],
   ] as const)('%o on %s is %s', (user, pathname, mode) => {
     expect(adsMode(user, pathname)).toBe(mode)

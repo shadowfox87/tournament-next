@@ -1,5 +1,6 @@
 import { API_URL } from './auth'
-import { isWikiUpload, type WikiAsset } from './wiki-doc'
+import type { WikiAsset } from './wiki-doc'
+import { isWikiUpload } from './wiki-src'
 
 export type WikiArticlePreview = { slug: string; title: string; summary: string; cover?: WikiAsset }
 export const isArticleSlug = (slug: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && slug.length <= 80

@@ -1,10 +1,10 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import Link from 'next/link'
+import { Button, SectionHead, TextArea } from '@omega-hub/ds'
 import { useAuth } from '@contexts/auth/auth.context'
 import { LocalTime } from '@omega/profile/local-time'
-import { buttonClasses } from '@ui/button'
 import { can, deleteComment, postComment, socialError } from '@utils/articles'
 import type { AuthUser } from '@utils/auth'
 import { setReturnTo } from '@utils/return-to'
@@ -13,7 +13,7 @@ import { ARTICLE_DATE_TIME, Byline, userName, type BylineUser } from './article'
 
 const MAX = 2000
 const LINK_BUTTON = 'cursor-pointer text-ink-muted signal-sm hover:text-cyan disabled:cursor-wait'
-const DANGER_LINK = 'cursor-pointer text-loss signal-sm hover:underline disabled:cursor-wait'
+const DANGER_LINK = 'cursor-pointer text-crimson-lift signal-sm hover:underline disabled:cursor-wait'
 
 /** A wiki comment, or a deck's: the same shape, the author without cosmetics. */
 export type Comment = Omit<WikiComment, 'author'> & { author: BylineUser | null }
@@ -44,7 +44,6 @@ type ComposerProps = {
 
 /** One textarea and its Post. Nothing is optimistic: the comment shows when the API answers. */
 const Composer = ({ label, submit, send, onSent, onCancel }: ComposerProps) => {
-  const id = useId()
   const [text, setText] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -72,32 +71,28 @@ const Composer = ({ label, submit, send, onSent, onCancel }: ComposerProps) => {
 
   return (
     <form onSubmit={post} className="flex flex-col gap-2">
-      <label htmlFor={id} className="sr-only">
-        {label}
-      </label>
-      <textarea
-        id={id}
+      <TextArea
+        aria-label={label}
         value={text}
         onChange={(event) => setText(event.target.value)}
         maxLength={MAX}
         rows={3}
         placeholder={label}
-        className="min-h-20 w-full resize-y border border-surface-400 bg-surface-200 px-3 py-2.5 text-ink body placeholder:text-ink-muted hover:border-ink-muted focus-visible:border-cyan"
       />
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pending || !text.trim()} className={buttonClasses({ variant: 'primary', size: 'mono' })}>
+        <Button type="submit" size="mono" disabled={pending || !text.trim()}>
           {pending ? 'Posting…' : submit}
-        </button>
+        </Button>
         {onCancel ? (
-          <button type="button" onClick={onCancel} className={buttonClasses({ variant: 'ghost', size: 'mono' })}>
+          <Button variant="ghost" size="mono" onClick={onCancel}>
             Cancel
-          </button>
+          </Button>
         ) : null}
-        <span className="ml-auto text-ink-muted mono-data">
+        <span className="ml-auto text-ink-muted data">
           {text.length}/{MAX}
         </span>
       </div>
-      <p aria-live="polite" className="text-loss body-sm">
+      <p aria-live="polite" className="text-crimson-lift body-sm">
         {error ?? ''}
       </p>
     </form>
@@ -138,7 +133,7 @@ const Item = ({ comment, user, canModerate, onDelete }: ItemProps) => {
     <article className="flex flex-col gap-1.5">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-muted body-sm">
         <Byline user={comment.author} className="text-ink body-strong" />
-        <span className="mono-data">
+        <span className="data">
           <LocalTime iso={comment.createdAt} options={ARTICLE_DATE_TIME} />
         </span>
         {deletable ? (
@@ -163,7 +158,7 @@ const Item = ({ comment, user, canModerate, onDelete }: ItemProps) => {
       {/* Text, never HTML: line breaks kept, a long URL wraps instead of widening the page. */}
       <p className="whitespace-pre-line text-ink-dim body [overflow-wrap:anywhere]">{comment.body}</p>
       {error ? (
-        <p role="alert" className="text-loss body-sm">
+        <p role="alert" className="text-crimson-lift body-sm">
           {error}
         </p>
       ) : null}
@@ -204,10 +199,10 @@ export const Comments = ({ initial, post, remove: removeComment, canModerate }: 
   }
 
   return (
-    <section id="comments" aria-labelledby="comments-head" className="mt-12 scroll-mt-24 border-t border-line pt-8">
-      <h2 id="comments-head" className="text-ink display-6">
+    <section id="comments" aria-labelledby="comments-head" className="mt-12 scroll-mt-24">
+      <SectionHead variant="ruled" id="comments-head">
         Comments
-      </h2>
+      </SectionHead>
 
       {initial === null ? (
         <p className="mt-4 text-ink-muted body-sm">Comments couldn&apos;t load. Reload the page in a moment.</p>
@@ -219,7 +214,7 @@ export const Comments = ({ initial, post, remove: removeComment, canModerate }: 
                 <Link
                   href="/login"
                   onClick={() => setReturnTo(`${location.pathname}#comments`)}
-                  className="text-cyan underline-offset-4 hover:text-ink hover:underline"
+                  className="text-cyan-lift underline-offset-4 hover:text-ink hover:underline"
                 >
                   Sign in to comment
                 </Link>{' '}

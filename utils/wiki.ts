@@ -4,6 +4,7 @@
  * day, so responses are revalidated on the hour rather than fetched per request.
  */
 import { cache } from 'react'
+import { SITE_URL } from '@utils/config'
 import { API_URL } from './auth'
 import { log } from '@utils/log'
 
@@ -71,7 +72,10 @@ export type Banlist = {
 }
 
 /** Card data is republished daily; the API asks callers not to cache-bust it. */
-const DAILY = { next: { revalidate: 3600 } } as const
+const DAILY = {
+  headers: typeof window === 'undefined' ? { Origin: new URL(SITE_URL).origin } : undefined,
+  next: { revalidate: 3600 },
+} as const
 
 /** `null` for an unknown passcode. Anything else unexpected throws. */
 export const getCard = cache(async (id: string): Promise<WikiCard | null> => {

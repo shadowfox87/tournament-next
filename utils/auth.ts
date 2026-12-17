@@ -73,7 +73,7 @@ export const logout = async () => {
 export const getMeServer = async (cookie: string | null, signal?: AbortSignal): Promise<AuthUser | null> => {
   const once = () => fetch(`${API_URL}/auth/me`, { headers: cookie ? { cookie } : undefined, cache: 'no-store', signal })
   // One retry: a dropped keep-alive socket or a 5xx blip must not read as "signed out",
-  // which the gated wiki pages would turn into a 404.
+  // which the gated wiki pages would turn into a 403.
   let res = await once().catch(() => null)
   if (!res || res.status >= 500) res = await once()
   if (res.status === 401) return null

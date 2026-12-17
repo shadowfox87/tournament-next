@@ -1,11 +1,17 @@
 /** Public card lookups on omega-server-v3 (`GET /cards`, `GET /archetypes`). No session needed. */
+import { SITE_URL } from '@utils/config'
 import { API_URL } from '@utils/auth'
 import type { CardArt } from '@utils/types'
 import type { CardKind, WikiCard } from '@utils/wiki'
 
 /** Card data is republished daily: a server render keeps a lookup for an hour. Ignored in the browser. */
 const get = async <T>(path: string, signal?: AbortSignal): Promise<T> => {
-  const res = await fetch(`${API_URL}${path}`, { signal, next: { revalidate: 3600 } })
+  const res = await fetch(`${API_URL}${path}`, {
+    signal,
+    // Browsers supply their origin. Identify the Hub on server-side reads too.
+    headers: typeof window === 'undefined' ? { Origin: new URL(SITE_URL).origin } : undefined,
+    next: { revalidate: 3600 },
+  })
   if (!res.ok) throw new Error(`GET ${path} failed with ${res.status}`)
   return res.json()
 }

@@ -2,8 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Button } from '@omega-hub/ds'
 import { useAuth } from '@contexts/auth/auth.context'
-import { buttonClasses } from '@ui/button'
 import { can, restoreRevision } from '@utils/articles'
 
 /**
@@ -31,15 +31,10 @@ export const RestoreButton = ({ slug, revisionId }: { slug: string; revisionId: 
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <button
-        type="button"
-        onClick={restore}
-        disabled={status === 'saving'}
-        className={buttonClasses({ variant: 'primary', size: 'sm' })}
-      >
+      <Button size="sm" onClick={restore} disabled={status === 'saving'}>
         {status === 'saving' ? 'Restoring…' : 'Restore this version'}
-      </button>
-      <p aria-live="polite" className="text-cyan body-sm">
+      </Button>
+      <p aria-live="polite" className="text-crimson-lift body-sm">
         {status === 'error' ? "Couldn't restore that version." : ''}
       </p>
     </div>

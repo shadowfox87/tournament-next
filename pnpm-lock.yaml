@@ -12,8 +12,8 @@ importers:
   .:
     dependencies:
       '@omega-hub/ds':
-        specifier: 0.5.0
-        version: 0.5.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwindcss@4.3.2)
+        specifier: 0.7.0
+        version: 0.7.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwindcss@4.3.2)
       highlight.js:
         specifier: ^11.12.0
         version: 11.12.0
@@ -691,8 +691,8 @@ packages:
     resolution: {integrity: sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA==}
     engines: {node: '>=12.4.0'}
 
-  '@omega-hub/ds@0.5.0':
-    resolution: {integrity: sha512-hcZUffI9df24Pmz/ABT3FUpggB4tbSTd+jtWRsM7e/C84l7Vp3VQxoB7moZmU7OIwZNEGLJksCt2uBqUU94xMg==}
+  '@omega-hub/ds@0.7.0':
+    resolution: {integrity: sha512-EQnGU4DZfmQna2sh+669c4xewJOw/pNhPTKBf860H1VTF7R0mlIIfqkLUP0HLLPZNgsfdgvz1qbb7Sb7GWx8Zg==}
     engines: {node: '>=20'}
     peerDependencies:
       react: ^18.3.0 || ^19.0.0
@@ -3693,7 +3693,7 @@ snapshots:
 
   '@nolyfill/is-core-module@1.0.39': {}
 
-  '@omega-hub/ds@0.5.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwindcss@4.3.2)':
+  '@omega-hub/ds@0.7.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwindcss@4.3.2)':
     dependencies:
       clsx: 2.1.1
       react: 19.2.4

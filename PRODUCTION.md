@@ -1,6 +1,6 @@
 # Omega Hub production
 
-Use the **production** branch for the public Hub. It follows the deployed 74806a3 layout. The newer main branch and its image workflow have a different UI. A push to this branch does not switch live traffic.
+Use the **production** branch for the public Hub. It includes the tournament and wiki designs from 646f0a3 with the Hub wordmark, partner footer, profile links and production API settings. Keep player names linked to profiles and deck selection on a separate control. The main image workflow is independent. A push to this branch does not switch live traffic.
 
 ## Rebuild
 
@@ -10,7 +10,7 @@ Use a fresh Linux checkout with Node 24 and pnpm 11.1.2. Build on a worker with 
 sh scripts/build-production.sh
 ```
 
-The script builds with Webpack, checks TypeScript and assembles `.next/standalone` with public and static assets. The default public API base is `https://omega.duelistsunite.org/hub-api`. Override NEXT_PUBLIC_API_URL before building for staging. Leave NEXT_PUBLIC_UPLOADS_URL unset to reproduce the current image host list. Keep credentials out of the checkout and build arguments.
+The script builds with Webpack, checks TypeScript and assembles `.next/standalone` with public and static assets. The default public API base is `https://omega.duelistsunite.org/hub-api`. Override NEXT_PUBLIC_API_URL before building for staging. Set NEXT_PUBLIC_SITE_URL to the public site origin if it differs from https://omega.duelistsunite.org. The server uses it to identify the Hub to the card API. Leave NEXT_PUBLIC_UPLOADS_URL unset to reproduce the current image host list. Keep credentials out of the checkout and build arguments.
 
 The pinned pnpm dependency patch extends the upstream image fetch timeout. It is applied automatically during installation. Tournament profile links, translations, home branding, icons, sharing image and partner footer all come from this tree. Never edit compiled server chunks.
 

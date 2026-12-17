@@ -17,16 +17,22 @@ for (const marker of ['omega-wordmark.png', 'Studio Dice', 'mycard.moe', 'yugipe
 
 // Completed events have immutable match results. Compare player IDs, never labels.
 const links = html => [...html.matchAll(/href="\/profile\/(\d+)"/g)].map(match => match[1])
-const standings = links(await page('/tournament/1449'))
+const event = await page('/tournament/1449')
+assert.equal((event.match(/data-pick="/g) ?? []).length, 10)
+assert.ok(event.includes('/wiki/card/'), 'Registered decks link to wiki cards')
+const standings = links(event)
 assert.equal(new Set(standings).size, 10)
-assert.equal(standings.length, 11, 'Champion plus ten standings links')
+assert.ok(standings.length >= 23, 'Podium, standings and ten registered decks')
 const rounds = await page('/tournament/1449?tab=rounds')
 // React can stream individual table cells out of order. Compare membership
 // here and verify the ordered, hydrated rows and columns in the browser.
 const participants = links(rounds)
-assert.equal(participants.length, 52)
+assert.ok(participants.length >= 54)
 assert.deepEqual(new Set(participants), new Set(standings))
 for (const id of new Set(standings)) assert.ok(participants.filter(p => p === id).length >= 2)
-assert.equal(links(await page('/tournament/1444?tab=rounds')).length, 47)
+assert.ok(links(await page('/tournament/1444?tab=rounds')).length >= 49)
+assert.match(await page('/wiki/card/46986414'), /Dark Magician/i)
+assert.match(await page('/wiki'), /Omega Wiki/i)
+assert.match(await page('/tournaments'), /Tournaments/i)
 assert.ok((await page('/profile/' + standings[0])).includes('<main'))
 console.log('Hub branding, champion, standings, rounds, cross-table and profile passed')

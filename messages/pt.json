@@ -415,10 +415,22 @@
       "title": "Seja VIP",
       "body": "Doando no mínimo <gold>5 USD</gold>, você ganha 1 de cada raridade, e seu tapete e suas capas ficam visíveis para os oponentes.",
       "perks": {
-        "rarities": { "label": "Raridades", "value": "1 de cada" },
-        "mat": { "label": "Tapete", "value": "Visível aos oponentes" },
-        "sleeves": { "label": "Capas", "value": "Visíveis aos oponentes" },
-        "ads": { "label": "Anúncios no site", "value": "Nenhum" }
+        "rarities": {
+          "label": "Raridades",
+          "value": "1 de cada"
+        },
+        "mat": {
+          "label": "Tapete",
+          "value": "Visível aos oponentes"
+        },
+        "sleeves": {
+          "label": "Capas",
+          "value": "Visíveis aos oponentes"
+        },
+        "ads": {
+          "label": "Anúncios no site",
+          "value": "Nenhum"
+        }
       },
       "donate": "Doar"
     },
@@ -723,73 +735,50 @@
   "Tournaments": {
     "page": {
       "started": "Começou",
-      "wonBy": "vencido por",
-      "undefeated": "Campeão · invicto",
-      "viewDeck": "Ver deck",
-      "onTable": "{count, plural, one {# na mesa} other {# na mesa}}",
       "running": "Rodando",
       "since": "Desde",
       "gameThree": "{count, plural, =0 {Nenhuma foi ao game 3} one {# foi ao game 3} other {# foram ao game 3}}",
-      "length": "Duração"
+      "length": "Duração",
+      "podium": "Os três primeiros",
+      "inPlay": "{count} em jogo",
+      "round": "Rodada",
+      "leading": "Liderando agora",
+      "host": {
+        "winner": "Campeão · <name></name>",
+        "sweep": "<name></name> não perdeu um jogo sequer. O jogo 3 nem foi convidado.",
+        "undefeated": "<name></name> terminou sem derrotas. Alguém confira esse embaralhamento.",
+        "first": "<name></name> não venceu todas as rodadas e ainda ficou em primeiro. Estilo não conta ponto."
+      },
+      "lead": {
+        "done": "{players, plural, one {# duelista} other {# duelistas}}, {rounds, plural, one {# rodada suíça} other {# rodadas suíças}}, sem top cut. Durou {duration}.",
+        "pairing": "{players, plural, one {# duelista} other {# duelistas}}, {rounds, plural, one {# rodada suíça} other {# rodadas suíças}}, sem top cut. A primeira rodada já vai começar.",
+        "playing": "{players, plural, one {# duelista} other {# duelistas}}, {rounds, plural, one {# rodada suíça} other {# rodadas suíças}}, sem top cut. A rodada {round} está sendo jogada agora.",
+        "waiting": "{players, plural, one {# duelista} other {# duelistas}}, {rounds, plural, one {# rodada suíça} other {# rodadas suíças}}, sem top cut. A rodada {round} acabou e o próximo pareamento já vem.",
+        "ending": "{players, plural, one {# duelista} other {# duelistas}}, {rounds, plural, one {# rodada suíça} other {# rodadas suíças}}, sem top cut. A última rodada acabou e a classificação final já vem.",
+        "stalled": "{players, plural, one {# duelista} other {# duelistas}}, {rounds, plural, one {# rodada suíça} other {# rodadas suíças}}. Parou na rodada {round}: nada aconteceu em mais de 3 horas, então não vai terminar."
+      }
     },
     "live": {
-      "round": "Ao vivo · Rodada {round} de {rounds}",
-      "done": "{done} de {total} partidas concluídas",
-      "updated": "Atualizado {time}",
-      "nextCheck": "próxima leitura em {seconds} s",
-      "refresh": "Atualizar",
-      "onTable": "Na mesa",
-      "pairedStamp": "Rodada {round} · pareada",
-      "inProgressFor": "Em andamento · {minutes} min",
-      "noGames": "Nenhum game reportado ainda",
-      "scoreNote": "O placar aparece quando o engine reporta a partida. Resultados game a game não são enviados enquanto ela está sendo jogada.",
       "waitingFirst": "Pareando a primeira rodada…",
-      "waitingNext": "Rodada {round} concluída · aguardando o próximo pareamento",
-      "byeText": "tem o bye da rodada {round} — conta como vitória.",
       "byePoints": "+3 pts",
-      "standingsNow": "Classificação agora",
       "standingsStamp": "A ordem pode mudar até a última partida",
-      "rounds": "Rodadas",
-      "standingsNote": "Byes contam como vitória · desempate por OMW%, depois OOMW% · ⋯ = ainda jogando",
-      "results": "Resultados da rodada {round}",
-      "matchCount": "{count, plural, one {# partida} other {# partidas}}",
       "decides": "O que a última partida decide",
       "ifWins": "Se <winner></winner> vencer",
       "takes": "<winner></winner> fica em {rank} · {points} pts",
       "tie": "<tied></tied> empatam com {points} pts — o OMW decide o {rank}.",
-      "projected": "Projetado a partir dos recordes atuais. A classificação do engine é a final.",
-      "metaTitle": "Depois do torneio",
-      "metaBody": "As decklists abrem quando a última partida é reportada. Aí a aba Estatísticas se enche com as fatias de arquétipos, os matchups e as cartas que todo mundo jogou."
+      "projected": "Projetado a partir dos recordes atuais. A classificação do engine é a final."
     },
     "deck": {
-      "finalLabel": "Classificação final · ordenada por KTS",
-      "liveLabel": "Classificação até agora · ordenada por KTS",
-      "clickRow": "Clique em uma linha para ver a decklist",
-      "openBuilder": "Abrir no Deck Builder",
-      "mainMeta": "{count} cartas · {monsters} monstros · {spells} magias · {traps} armadilhas",
-      "frame": {
-        "monster": "Monstro",
-        "ritual": "Ritual",
-        "fusion": "Fusão",
-        "synchro": "Sincro",
-        "xyz": "Xyz",
-        "link": "Link",
-        "spell": "Magia",
-        "trap": "Armadilha"
-      }
+      "openBuilder": "Abrir no Deck Builder"
     },
     "pairings": {
       "finalRound": "Rodada final",
-      "ended": "Terminou",
-      "gameWon": "Game vencido",
-      "gameLost": "Game perdido",
       "firstLegend": "= começou o game 1",
       "outcomeNote": "O resultado é o do engine — um placar 1–1 ainda pode carregar uma vitória (concessão ou desconexão)",
-      "crossTitle": "Quem jogou contra quem",
-      "crossStamp": "Resultado da linha contra a coluna · rodada em miúdo"
+      "crossTitle": "Quem venceu quem",
+      "crossStamp": "Linha contra coluna"
     },
     "charts": {
-      "shareNote": "Os blocos são proporcionais aos inscritos · a arte é a carta mais copiada de cada arquétipo",
       "winRate": "Win rate por partida",
       "winRateSub": "Byes não contam · linha = 50%",
       "fieldVsTop": "Campo vs top {top}",
@@ -801,70 +790,59 @@
       "rowLost": "Linha perdeu",
       "split": "Dividido",
       "neverMet": "Vazio: nunca se enfrentaram",
-      "mainTitle": "Main deck e side · top 10",
-      "extraTitle": "Extra deck · top 5",
-      "byDecks": "Por decks",
       "inDecks": "Em decks",
-      "reading": "Lendo esta tabela",
       "readingBody": "Vitórias e derrotas contam todo game jogado por um deck que registrou a carta — mesmo que ela nunca tenha sido comprada. Duelos de torneio não guardam log de jogadas, então “cartas realmente jogadas” não está disponível."
     },
     "list": {
-      "metaReport": "Relatório do meta",
-      "calendar": "Calendário",
       "live": {
         "started": "Começou",
-        "round": "Rodada {round} de {rounds}",
         "finalRound": "Rodada final.",
         "left": "{count, plural, =0 {Nenhuma partida na mesa.} one {Uma partida na mesa.} other {# partidas na mesa.}}",
-        "byeHas": "{name} tem o bye.",
+        "byeHas": "<name></name> tem o bye.",
         "pairing": "Pareando a primeira rodada…",
-        "stepDone": "R{round} · {done} de {total} prontas",
-        "onTable": "Na mesa",
-        "vs": "vs",
         "updated": "Atualizado",
         "refreshes": "atualiza a cada 30 s",
-        "standingsNow": "Classificação agora",
-        "byKts": "Por KTS",
-        "byeIn": "Bye na rodada {round}",
-        "playing": "Jogando · sala {room}",
-        "roundDone": "Rodada {round} pronta",
-        "dropped": "Desistiu",
-        "hidden": "As decklists ficam ocultas até o fim do torneio."
+        "label": "Ao vivo agora",
+        "follow": "Classificação ao vivo",
+        "duelists": "{count, plural, one {# duelista} other {# duelistas}}",
+        "progress": "Rodada {round} de {rounds}"
       },
       "next": {
         "label": "Próximos",
-        "stamp": "Do calendário · horários no seu fuso",
         "inMinutes": "Em {minutes} min",
         "inHours": "Em {hours}h {minutes, number, ::00}m",
         "inDays": "Em {days, plural, one {# dia} other {# dias}}",
         "today": "Hoje",
         "tomorrow": "Amanhã",
         "staff": "Evento da staff",
-        "preRegister": "Pré-inscrever",
-        "empty": "Nada agendado esta semana."
+        "empty": "Nada agendado esta semana.",
+        "later": "Mais tarde hoje",
+        "comingUp": "Em breve",
+        "starts": "Começa",
+        "startsIn": "Começa em",
+        "startingNow": "Começando agora",
+        "days": "{days}d",
+        "checked": "{banlist} · {mode}. O Omega confere seu deck com a banlist antes da rodada 1.",
+        "genesys": "{banlist}: cada carta tem um custo em pontos e o deck precisa caber no limite.",
+        "ingame": "Entre pelo cliente do jogo: Game Hub › Tournament.",
+        "ingameShort": "Entre pelo cliente",
+        "site": "Faça a pré-inscrição na página do evento.",
+        "calendarNote": "Os eventos da semana e os torneios da staff estão no calendário.",
+        "openCalendar": "Abrir calendário",
+        "plain": "{banlist} · {mode}.",
+        "preRegister": "Pré-inscrever-se"
       },
       "results": {
         "label": "Resultados",
-        "stamp": "{count} torneios · mais novos primeiro",
-        "stampNoCount": "Mais novos primeiro",
-        "format": "Formato",
+        "stamp": "{count} na lista · mais novos primeiro",
         "all": "Todos",
-        "columns": {
-          "id": "#",
-          "format": "Formato · banlist",
-          "field": "Campo",
-          "when": "Início · duração",
-          "winner": "Campeão"
-        },
-        "field": "{players, plural, one {# jogador} other {# jogadores}} · {rounds, plural, one {# rodada} other {# rodadas}}",
-        "today": "hoje",
-        "dayLive": "{count} ao vivo",
-        "dayCount": "{count, plural, one {# torneio} other {# torneios}}",
-        "leader": "Líder {name} · {points} pts",
         "unlinked": "Duelista sem vínculo",
-        "first": "1º · {points} pts",
         "loadMore": "Carregar mais {count}",
-        "showing": "Mostrando {count} · próximo a partir de #{cursor}"
+        "showing": "Mostrando {count} · próximo a partir de #{cursor}",
+        "moreBanlists": "Mais banlists",
+        "noWinner": "sem campeão registrado",
+        "block": "{players, plural, one {# duelista} other {# duelistas}} · {duration}",
+        "bar": "Duelistas · duração (a barra)"
       },
       "summary": {
         "label": "Resumo",
@@ -872,17 +850,32 @@
         "entries": "Inscrições",
         "avgField": "Campo médio",
         "byFormat": "Por formato",
-        "biggest": "Maior campo",
-        "biggestValue": "#{id} · {players} jogadores",
+        "biggest": "Maior",
         "longest": "Mais longo",
-        "longestValue": "#{id} · {duration}",
-        "twice": "Venceu duas vezes"
+        "entriesHint": "em {count, plural, one {# torneio} other {# torneios}}",
+        "avgHint": "duelistas por evento",
+        "rounds": "{count, plural, one {# rodada} other {# rodadas}}",
+        "events": "{count, plural, one {# evento} other {# eventos}}",
+        "repeat": "Venceu mais de uma vez",
+        "wins": "{count} vitórias"
       },
       "report": {
         "label": "Relatório do meta",
         "title": "O que vence na {banlist}",
-        "body": "Fatias de arquétipos, win rates, uma matriz de matchups e as cartas que todo deck de topo joga — em todos os torneios finalizados da banlist.",
-        "open": "Abrir o relatório"
+        "body": "Fatias de arquétipos, win rates por partida e as staples por trás deles, em todos os torneios encerrados nesta banlist.",
+        "open": "Abrir o relatório",
+        "archetypes": "Arquétipos",
+        "winRates": "Win rates",
+        "topCards": "Principais cartas"
+      },
+      "host": {
+        "pairing": "A rodada 1 está sendo pareada. Última chance de lembrar para que servia o side deck.",
+        "genesys": "Genesys às <time></time>. Dá tempo de gastar todos os pontos em uma carta só.",
+        "other": "{format} às <time></time>. Dá tempo de escolher qual banlist culpar.",
+        "playing": "A rodada {round} está pareada. Última chance de lembrar para que servia o side deck.",
+        "waiting": "A rodada {round} acabou. Alguém está recontando o side deck.",
+        "ending": "A última partida acabou. Agora quem duela é a matemática.",
+        "stalled": "A rodada {round} nunca terminou. A mesa ficou em silêncio há mais de 3 horas, então este fica sem conclusão."
       }
     },
     "meta": {
@@ -894,11 +887,13 @@
       "descriptionWon": "{winner} venceu este torneio {format} na banlist {banlist}, superando um campo de {players} duelistas em {rounds} rodadas suíças. Veja classificação, decklists, pareamentos e estatísticas de arquétipos.",
       "descriptionOpen": "{players} duelistas jogaram {rounds} rodadas suíças na banlist {banlist}. Veja classificação, decklists, pareamentos e estatísticas de arquétipos.",
       "descriptionLive": "{players} duelistas estão jogando {rounds} rodadas suíças na banlist {banlist}. Acompanhe classificação e pareamentos a cada rodada.",
+      "descriptionStalled": "{players} duelistas jogaram este torneio de {format} na banlist {banlist}, mas ele parou antes do fim e não será concluído. Veja a classificação e os pareamentos como ficaram.",
       "notFound": "Torneio não encontrado"
     },
     "status": {
       "live": "Ao vivo",
-      "finished": "Encerrado"
+      "finished": "Encerrado",
+      "stalled": "Não concluído"
     },
     "mode": {
       "short": {
@@ -913,20 +908,10 @@
       }
     },
     "browser": {
-      "eyebrow": "Torneios",
-      "eyebrowMeta": "Rodadas suíças · MD3 · sem top cut",
+      "eyebrow": "Competir",
+      "eyebrowMeta": "Suíço · MD3 · sem top cut",
       "heading": "Torneios",
-      "lead": "Todos os torneios suíços que o jogo já rodou, do mais recente ao mais antigo. Abra um para ver classificação, decklists, rodadas e meta.",
-      "live": {
-        "label": "Ao vivo agora",
-        "meta": "Torneio #{id} · começou às",
-        "heading": "{banlist} — Rodada {round} de {rounds}",
-        "progress": "Rodada {round} de {rounds} em andamento",
-        "players": "{count, plural, one {# jogador} other {# jogadores}}",
-        "done": "{done} de {total} partidas da rodada {round} concluídas",
-        "leader": "líder {name}, {points} pts",
-        "follow": "Acompanhar ao vivo"
-      },
+      "lead": "Todos os torneios suíços que o Omega já rodou, do mais recente ao mais antigo. Abra um para ver classificação, rodadas e decklists.",
       "totals": {
         "tournaments": "Torneios",
         "tournamentsHint": "Todos finalizados",
@@ -944,22 +929,13 @@
       "banlist": "Banlist",
       "allBanlists": "Todas as banlists",
       "listLabel": "Torneios",
-      "row": {
-        "label": "Torneio #{id}, {banlist}",
-        "summary": "{players, plural, one {# jogador} other {# jogadores}} · {rounds, plural, one {# rodada} other {# rodadas}} · {mode}",
-        "running": "Rodando há {duration}",
-        "inProgress": "Em andamento",
-        "round": "Rodada {round} de {rounds}",
-        "matchesDone": "{done} de {total} partidas concluídas",
-        "winner": "Campeão · {points} pts",
-        "noWinner": "Sem campeão registrado"
-      },
       "emptyTitle": "Nenhum torneio encontrado",
       "emptyLive": "Nenhum torneio rodando agora. Vários começam por dia; abra Finalizados para ver resultados.",
       "emptyBanlist": "Nenhum torneio usou esta banlist ainda.",
       "loading": "Carregando…",
       "loadMore": "Carregar mais",
       "error": "Não conseguimos carregar os torneios. Tente de novo.",
+      "statsBusy": "As contagens estão ocupadas. Tentando de novo em instantes…",
       "aside": {
         "titles": "Mais títulos",
         "titlesStamp": "Todos finalizados",
@@ -993,8 +969,6 @@
         "duration": "Duração",
         "running": "Ao vivo"
       },
-      "winner": "Campeão",
-      "leader": "Liderando",
       "winnerMeta": "1º lugar · KTS {kts}",
       "points": "{points} pts",
       "winnerDeck": "{main}, com {others}",
@@ -1027,23 +1001,32 @@
       "dropped": "Desistiu",
       "noArchetype": "Sem arquétipo",
       "deckHidden": "Oculto até o fim",
-      "showDeck": "Mostrar o deck de {name}",
-      "hideDeck": "Esconder o deck de {name}",
-      "registered": "Deck registrado · travado na rodada 1",
       "copyCode": "Copiar código do deck",
-      "main": "Main",
-      "extra": "Extra",
       "side": "Side",
-      "cards": "{count} cartas",
+      "untyped": "Sem dados de tipo para {cards}: a lista escrita {count, plural, one {a mostra como monstro} other {as mostra como monstros}}.",
       "deckUnavailable": "Não conseguimos decodificar o código deste deck, então a lista não está disponível.",
       "empty": "Nenhum inscrito ainda.",
-      "note": "Byes contam como vitória · Desistiu: saiu antes da última rodada · O OMW% nunca conta um oponente abaixo de 33,3%"
+      "note": "Byes contam como vitória · Desistiu: saiu antes da última rodada · O OMW% nunca conta um oponente abaixo de 33,3%",
+      "now": "Classificação agora",
+      "stamp": "Por pontos, depois OMW%",
+      "liveNote": "Os desempates se definem quando a última partida acaba · as decklists abrem no fim do torneio",
+      "pickNote": "Clique em uma linha para ver a decklist",
+      "decklist": "Decklist · {rank} lugar",
+      "by": "de",
+      "counts": "Main {main} · Extra {extra} · Side {side}",
+      "hiddenTitle": "As decklists abrem quando o torneio acaba",
+      "hiddenNote": "Elas ficam ocultas durante o torneio, para ninguém ver o deck do próximo oponente.",
+      "live": "Ao vivo",
+      "byeTag": "Bye",
+      "none": "Sem pareamento",
+      "showDecklist": "Mostrar decklist",
+      "stalled": "Classificação quando parou",
+      "stalledNote": "Parou antes do fim, então esta classificação fica como estava"
     },
     "rounds": {
       "tabsLabel": "Rodada",
       "round": "Rodada {number}",
       "paired": "Pareada às",
-      "summary": "{matches, plural, one {# partida} other {# partidas}} · {three} foram ao jogo 3",
       "byeSummary": "bye: {name}",
       "columns": {
         "room": "Sala",
@@ -1061,14 +1044,18 @@
       "scoreNote": "Placar {score} · vitória registrada",
       "pillsLabel": "Jogos, do lado do vencedor",
       "minutes": "{count} min",
-      "bye": "Bye · conta como vitória",
       "note": "O resultado é o oficial · um placar de 1–1 ainda pode ter vencedor (desistência ou queda) · “1º” = começou jogando no jogo 1",
       "unplayed": "Não jogada",
-      "inProgress": "Em andamento",
       "pendingLine": "Rodada {round} · Sala {room} · {a} vs {b}",
       "unplayedText": "Nunca foi jogada.",
       "inProgressText": "Ainda em jogo. A linha entra na tabela quando a engine registrar o resultado.",
-      "empty": "Nenhuma rodada pareada ainda."
+      "empty": "Nenhuma rodada pareada ainda.",
+      "title": "Rodadas",
+      "game3": "Foi ao jogo 3",
+      "inPlay": "Em jogo",
+      "ended": "fim",
+      "stamp": "{rounds, plural, one {# rodada} other {# rodadas}} · {matches, plural, one {# partida} other {# partidas}} · {games, plural, one {# jogo} other {# jogos}}",
+      "liveStamp": "Rodada {round} · {done} de {total} partidas concluídas"
     },
     "stats": {
       "played": "Partidas jogadas",
@@ -1090,14 +1077,12 @@
       "record": "V–D–E",
       "winRate": "Taxa de vitória",
       "noArchetypes": "Nenhum deck bateu com um arquétipo conhecido.",
-      "liveHidden": "Decklists, arquétipos e estatísticas de carta abrem quando o torneio acaba.",
       "matchups": "Confrontos",
       "mirrors": "Espelhos fora",
       "matchupsCaption": "Resultados do lado do primeiro arquétipo",
       "opponent": "Oponente",
       "matches": "Partidas",
-      "cards": "Cartas",
-      "cardsStamp": "Campanha dos decks com cada carta, em jogos",
+      "cardsStamp": "Campanha dos decks com cada carta",
       "mainCaption": "Main deck e side · top 10 por decks",
       "extraCaption": "Extra deck · top 5 por decks",
       "card": "Carta",
@@ -1134,7 +1119,12 @@
         "section": "Decks no top cut",
         "archetypes": "{count, plural, one {# arquétipo} other {# arquétipos}}",
         "topCut": "Top cut"
-      }
+      },
+      "hiddenTitle": "O metagame aparece depois do torneio",
+      "hiddenNote": "Arquétipos, confrontos e principais cartas vêm das decklists, que abrem quando ele acaba.",
+      "of": "{count} de {total}",
+      "topCards": "Principais cartas",
+      "topExtra": "Principais cartas do extra deck"
     },
     "cardPool": "cartas lançadas até {year}",
     "copyDeck": {
@@ -1371,8 +1361,17 @@
         "needsNormalSummon": "Gasta a sua única Invocação-Normal do turno."
       }
     },
-    "menu": { "copies": "Cópias", "tags": "Tags", "close": "Fechar" },
-    "odds": { "playable": "Mão jogável", "noHands": "Adicione uma mão jogável para ver as chances", "up": "Subiu {points} pontos", "down": "Caiu {points} pontos" },
+    "menu": {
+      "copies": "Cópias",
+      "tags": "Tags",
+      "close": "Fechar"
+    },
+    "odds": {
+      "playable": "Mão jogável",
+      "noHands": "Adicione uma mão jogável para ver as chances",
+      "up": "Subiu {points} pontos",
+      "down": "Caiu {points} pontos"
+    },
     "tour": {
       "progress": "{n} / {total}",
       "skip": "Pular tour",
@@ -1430,7 +1429,11 @@
       "tagsLabel": "Tags",
       "archetypeHint": "O arquétipo é detectado pelo deck ao salvar.",
       "visibilityLabel": "Quem pode abrir",
-      "visibility": { "public": "Público", "link": "Só com o link", "private": "Privado" },
+      "visibility": {
+        "public": "Público",
+        "link": "Só com o link",
+        "private": "Privado"
+      },
       "visibilityHint": {
         "public": "Aparece na página de combos publicados, para todo mundo encontrar.",
         "link": "Quem tem o link abre. Não aparece em lista nenhuma.",
@@ -1674,8 +1677,14 @@
       "unsaved": "Alterações não salvas",
       "more": "Mais"
     },
-    "empty": { "deck": "Escolher deck", "deal": "Comprar uma mão", "choose": "Escolher sua mão" },
-    "place": { "prompt": "Escolha a zona para “{card}”" },
+    "empty": {
+      "deck": "Escolher deck",
+      "deal": "Comprar uma mão",
+      "choose": "Escolher sua mão"
+    },
+    "place": {
+      "prompt": "Escolha a zona para “{card}”"
+    },
     "help": {
       "title": "Atalhos",
       "step": "Voltar e avançar um passo",
@@ -1695,10 +1704,24 @@
       "amount": "Somar ou subtrair LP",
       "apply": "Aplicar"
     },
-    "phases": { "draw": "Compra", "standby": "Apoio", "main1": "Principal 1", "battle": "Batalha", "main2": "Principal 2", "end": "Final" },
+    "phases": {
+      "draw": "Compra",
+      "standby": "Apoio",
+      "main1": "Principal 1",
+      "battle": "Batalha",
+      "main2": "Principal 2",
+      "end": "Final"
+    },
     "phaseNext": "{phase}: ir para a próxima fase",
-    "chain": { "title": "Corrente" },
-    "fx": { "normal": "Invocação-Normal", "special": "Invocação-Especial", "set": "Baixada", "toHand": "Adicionada à mão" },
+    "chain": {
+      "title": "Corrente"
+    },
+    "fx": {
+      "normal": "Invocação-Normal",
+      "special": "Invocação-Especial",
+      "set": "Baixada",
+      "toHand": "Adicionada à mão"
+    },
     "rail": {
       "label": "Carta e registro do duelo",
       "card": "Carta",
@@ -1717,7 +1740,11 @@
       "tagsLabel": "Tags",
       "archetypeHint": "O arquétipo é detectado pelo deck ao salvar.",
       "visibilityLabel": "Quem pode abrir",
-      "visibility": { "public": "Público", "link": "Só com o link", "private": "Privado" },
+      "visibility": {
+        "public": "Público",
+        "link": "Só com o link",
+        "private": "Privado"
+      },
       "visibilityHint": {
         "public": "Aparece na página de combos publicados, para todo mundo encontrar.",
         "link": "Quem tem o link abre. Não aparece em lista nenhuma.",
@@ -1989,7 +2016,10 @@
       "ladder": "Ladder",
       "season": "Temporada",
       "window": "Período",
-      "windows": { "season": "Temporada inteira", "last7": "Últimos 7 dias" },
+      "windows": {
+        "season": "Temporada inteira",
+        "last7": "Últimos 7 dias"
+      },
       "band": "Faixa de rating",
       "aggregateOption": "{floor} ou mais · {games} jogos",
       "allOption": "Todos os ratings · {games} jogos",
@@ -2040,7 +2070,14 @@
       "ledeShort": "Todo deck pela chance de vitória esperada contra todo o meta.",
       "stamp": "{games} games · Atualizado <time></time>",
       "aria": "Ranking de decks",
-      "cols": { "deck": "Deck", "tier": "Tier", "expected": "Esperado", "meta": "Meta", "games": "Games", "players": "Jogadores" },
+      "cols": {
+        "deck": "Deck",
+        "tier": "Tier",
+        "expected": "Esperado",
+        "meta": "Meta",
+        "games": "Games",
+        "players": "Jogadores"
+      },
       "axis": "Intervalo de 95%, de {lo} a {hi} por cento",
       "noTier": "Sem tier",
       "untiered": "Sem tier",
@@ -2054,7 +2091,10 @@
       "empty": "Nenhum deck tem games suficientes aqui ainda.",
       "modelGames": "Games no modelo",
       "modelScope": "Ranqueadas {ladder}, {window}",
-      "windowNames": { "season": "temporada inteira", "last7": "últimos 7 dias" },
+      "windowNames": {
+        "season": "temporada inteira",
+        "last7": "últimos 7 dias"
+      },
       "first": "Indo primeiro, game 1",
       "firstShort": "Indo primeiro, G1",
       "firstNote": "Chance de vitória que você ganha indo primeiro",
@@ -2092,7 +2132,8 @@
         "title": "Como ler as barras",
         "tick": "A marca mostra a chance de vitória esperada. A barra mostra o intervalo de 95%.",
         "wide": "Barra larga quer dizer poucos games. Confie menos no número.",
-        "line": "A linha fina marca 50%."      }
+        "line": "A linha fina marca 50%."
+      }
     },
     "face": {
       "title": "O que vou enfrentar?",
@@ -2100,7 +2141,13 @@
       "ledeShort": "Os {count} decks mais comuns nas últimas {weeks} semanas.",
       "stamp": "Últimas {weeks} semanas · Atualizado <time></time>",
       "aria": "Decks mais comuns",
-      "cols": { "deck": "Deck", "versions": "Versões", "meta": "Meta", "weeks": "{count} semanas", "delta": "vs sem. passada" },
+      "cols": {
+        "deck": "Deck",
+        "versions": "Versões",
+        "meta": "Meta",
+        "weeks": "{count} semanas",
+        "delta": "vs sem. passada"
+      },
       "versions": "{count, plural, one {# versão} other {# versões}}",
       "sparkLabel": "Meta share de {name} em {weeks} semanas, de {from} a {to}",
       "pts": "{value} pts",
@@ -2128,7 +2175,16 @@
       "deck": "Deck",
       "search": "Buscar um deck",
       "noMatch": "Nenhum deck com esse nome.",
-      "stats": { "expected": "Esperado", "tier": "Tier", "meta": "Meta", "games": "Games", "expectedShort": "Esp.", "tierShort": "Tier", "metaShort": "Meta", "gamesShort": "Games" },
+      "stats": {
+        "expected": "Esperado",
+        "tier": "Tier",
+        "meta": "Meta",
+        "games": "Games",
+        "expectedShort": "Esp.",
+        "tierShort": "Tier",
+        "metaShort": "Meta",
+        "gamesShort": "Games"
+      },
       "open": "Abrir página do deck",
       "loading": "Carregando o deck…",
       "failed": "Não deu para ler este deck. Tente de novo em instantes.",
@@ -2143,7 +2199,12 @@
         "below": "Abaixo do esperado",
         "unclear": "Incerto",
         "aria": "Matchups de {name}",
-        "cols": { "opponent": "Oponente", "games": "Games", "actual": "Vitória vs {name} / esperado", "read": "Leitura" },
+        "cols": {
+          "opponent": "Oponente",
+          "games": "Games",
+          "actual": "Vitória vs {name} / esperado",
+          "read": "Leitura"
+        },
         "axis": "Diferença do esperado, de menos {r} a mais {r} pontos",
         "axisEnd": "+{r} pts",
         "under": "Menos de {min} games",
@@ -2159,10 +2220,18 @@
         "ledeShort": "Vitória de {name} com a carta na mesa contra sem ela.",
         "note": "Uma diferença observada, não o efeito da carta: cartas aparecem mais em games longos e em certos matchups, então uma carta pode parecer melhor ou pior do que é. Cor só quando a diferença passa da sorte.",
         "aria": "Cartas usadas contra {name}",
-        "cols": { "card": "Carta", "seen": "Vista em", "win": "Vitória de {name}" },
+        "cols": {
+          "card": "Carta",
+          "seen": "Vista em",
+          "win": "Vitória de {name}"
+        },
         "seenRow": "Vista em {rate} dos games contra ele",
         "pts": "{value} pts",
-        "kinds": { "monster": "Monstro", "spell": "Magia", "trap": "Armadilha" },
+        "kinds": {
+          "monster": "Monstro",
+          "spell": "Magia",
+          "trap": "Armadilha"
+        },
         "empty": "Nenhuma staple registrada contra este deck ainda."
       },
       "turn": {
@@ -2182,7 +2251,13 @@
         "title": "Sample deck",
         "lede": "Montado com as cartas mais comuns nas listas de {name}, dentro da banlist {ladder} atual. Nenhum duelista jogou esta lista.",
         "ledeShort": "Montado com as cartas mais comuns, dentro da banlist atual. Nenhum duelista jogou esta lista.",
-        "kinds": { "monster": "Monstro", "spell": "Magia", "trap": "Armadilha", "extra": "Extra", "main": "Main" },
+        "kinds": {
+          "monster": "Monstro",
+          "spell": "Magia",
+          "trap": "Armadilha",
+          "extra": "Extra",
+          "main": "Main"
+        },
         "chip": "{type} {count}",
         "column": "{type} · {count}",
         "copy": "Copiar .ydk",
@@ -2196,12 +2271,31 @@
       "stamp": "{name} · {games} games ranqueados nesta temporada",
       "stampShort": "{name} · {games} games ranqueados",
       "aria": "Seus resultados por deck",
-      "cols": { "deck": "Deck", "games": "Games", "you": "Você", "ladder": "Ladder", "verdict": "Veredito" },
+      "cols": {
+        "deck": "Deck",
+        "games": "Games",
+        "you": "Você",
+        "ladder": "Ladder",
+        "verdict": "Veredito"
+      },
       "axis": "Win rate, de {lo} a {hi} por cento",
-      "verdicts": { "above": "Acima do deck", "below": "Abaixo do deck", "same": "Ainda não dá para dizer" },
-      "summary": { "good": "{count} acima", "bad": "{count} abaixo", "flat": "{count} sem veredito" },
+      "verdicts": {
+        "above": "Acima do deck",
+        "below": "Abaixo do deck",
+        "same": "Ainda não dá para dizer"
+      },
+      "summary": {
+        "good": "{count} acima",
+        "bad": "{count} abaixo",
+        "flat": "{count} sem veredito"
+      },
       "summaryNote": "De {count, plural, one {# deck jogado} other {# decks jogados}}.",
-      "legend": { "you": "Você", "interval": "Seu intervalo de 95%", "ladder": "Ladder, mesmo deck", "ladderShort": "Ladder" },
+      "legend": {
+        "you": "Você",
+        "interval": "Seu intervalo de 95%",
+        "ladder": "Ladder, mesmo deck",
+        "ladderShort": "Ladder"
+      },
       "legendText": "<up>Acima</up> você vence o ladder com ele. <down>Abaixo</down> você tira menos dele. <flat>Ainda não dá para dizer</flat> a diferença é pequena ou seus games são poucos.",
       "rowMeta": "Você {you} · ladder {ladder} · {games} games",
       "signedOutTitle": "Entre para comparar",
@@ -2235,7 +2329,12 @@
       "publicDecks": "Decks públicos de {name}",
       "versionOf": "{index} de {count} versões",
       "tabsAria": "Seções",
-      "tabs": { "strength": "Força", "matchups": "Matchups", "versions": "Versões", "build": "Montagem" },
+      "tabs": {
+        "strength": "Força",
+        "matchups": "Matchups",
+        "versions": "Versões",
+        "build": "Montagem"
+      },
       "stats": {
         "aria": "Resumo",
         "expected": "Chance de vitória esperada",
@@ -2269,7 +2368,12 @@
         "byBand": "Por faixa de rating",
         "byBandLede": "Só games em que os dois duelistas estavam na faixa.",
         "byBandAria": "Chance de vitória esperada por faixa de rating",
-        "cols": { "band": "Faixa", "games": "Games", "expected": "Esp.", "tier": "Tier" },
+        "cols": {
+          "band": "Faixa",
+          "games": "Games",
+          "expected": "Esp.",
+          "tier": "Tier"
+        },
         "axis": "Intervalo, de {lo} a {hi} por cento",
         "underFloors": "Poucos games",
         "noTierShort": "–",
@@ -2301,7 +2405,14 @@
         "tableLede": "Cada build de {name} na temporada, da mais jogada à menos.",
         "axis": "Chance de vitória esperada, de {lo} a {hi} por cento",
         "row": "{share} do meta · {games} games · {players} duelistas",
-        "cols": { "deck": "Versão", "expected": "Esperado", "share": "Meta", "games": "Games", "players": "Duelistas", "tier": "Tier" }
+        "cols": {
+          "deck": "Versão",
+          "expected": "Esperado",
+          "share": "Meta",
+          "games": "Games",
+          "players": "Duelistas",
+          "tier": "Tier"
+        }
       },
       "matchups": {
         "title": "Contra quem ele vence?",
@@ -2312,7 +2423,15 @@
         "noClearBody": "Só {count, plural, one {# oponente tem} other {# oponentes têm}} {min} games ou mais, e nenhum fica claramente acima ou abaixo da marca dourada.",
         "noneBody": "Nenhum oponente tem {min} games ou mais ainda.",
         "aria": "Matchups de {name}",
-        "cols": { "opponent": "Oponente", "games": "Games", "result": "Resultado", "expected": "Esperado", "first": "1º G1", "second": "2º G1", "read": "Leitura" },
+        "cols": {
+          "opponent": "Oponente",
+          "games": "Games",
+          "result": "Resultado",
+          "expected": "Esperado",
+          "first": "1º G1",
+          "second": "2º G1",
+          "read": "Leitura"
+        },
         "axis": "Intervalo, de {lo} a {hi} por cento",
         "favored": "Acima do esperado",
         "unfavored": "Abaixo do esperado",
@@ -2323,7 +2442,12 @@
         "turns": "1º G1 {first} · 2º G1 {second}",
         "showLow": "Mostrar {count} matchups com menos de {min} games",
         "hideLow": "Esconder matchups com menos de {min} games",
-        "legend": { "result": "Resultado", "expected": "Esperado", "interval": "Intervalo de 95%, com cor quando passa da marca", "intervalShort": "Intervalo" }
+        "legend": {
+          "result": "Resultado",
+          "expected": "Esperado",
+          "interval": "Intervalo de 95%, com cor quando passa da marca",
+          "intervalShort": "Intervalo"
+        }
       },
       "build": {
         "title": "Como ele é montado?",
@@ -2343,8 +2467,18 @@
         "flexLede": "Cartas que estão em algumas listas e em outras não. Efeito é quanto as listas de {name} com a carta vencem a mais ou a menos que as listas sem ela: uma associação, não prova de que a carta é o motivo. Cor só quando o intervalo passa do zero.",
         "flexLedeShort": "Efeito: quanto as listas com a carta vencem a mais ou a menos. Associação, não prova. Cor só quando o intervalo passa do zero.",
         "flexAria": "Cartas flex",
-        "flexTabs": { "main": "Main · {count}", "extra": "Extra · {count}", "spell": "Magia · {count}", "trap": "Armadilha · {count}" },
-        "cols": { "card": "Carta", "inLists": "Nas listas", "copies": "Cópias", "played": "Jogada" },
+        "flexTabs": {
+          "main": "Main · {count}",
+          "extra": "Extra · {count}",
+          "spell": "Magia · {count}",
+          "trap": "Armadilha · {count}"
+        },
+        "cols": {
+          "card": "Carta",
+          "inLists": "Nas listas",
+          "copies": "Cópias",
+          "played": "Jogada"
+        },
         "effectAxis": "Efeito, de menos {r} a mais {r} pontos",
         "effectEnd": "+{r} pts",
         "flexRow": "{inc} das listas · ×{copies} · jogada {played}",
@@ -2368,7 +2502,13 @@
       "respondedHint": "{responded} de {activations} ativações",
       "byDeck": "Por deck",
       "byDeckNote": "Efeito: pontos de win rate por ter a carta na lista, contra listas do mesmo deck sem ela.",
-      "cols": { "deck": "Deck", "inclusion": "Nas listas", "copies": "Cópias", "played": "Jogada", "effect": "Efeito" },
+      "cols": {
+        "deck": "Deck",
+        "inclusion": "Nas listas",
+        "copies": "Cópias",
+        "played": "Jogada",
+        "effect": "Efeito"
+      },
       "empty": "Nenhum deck joga esta carta neste recorte."
     },
     "omega": {
@@ -2401,7 +2541,13 @@
       "byTier": "Por tier · {format}",
       "byTierStamp": "Tier pelo rating da temporada aberta",
       "tierCaption": "Últimos {count} dias fechados · só duelos {format}",
-      "cols": { "tier": "Tier", "population": "População", "played": "Jogaram", "gamesPerPlayer": "Games / jogador", "perDay": "Por dia" },
+      "cols": {
+        "tier": "Tier",
+        "population": "População",
+        "played": "Jogaram",
+        "gamesPerPlayer": "Games / jogador",
+        "perDay": "Por dia"
+      },
       "population": "População por tier",
       "populationHint": "Jogadores na temporada aberta",
       "tierChart": "Games por jogador por tier",
@@ -2609,7 +2755,11 @@
       "description": "Estatísticas ranqueadas de {name} contra um piloto médio nos mesmos games: decks, matchups e progresso."
     },
     "unknown": "Duelista desconhecido",
-    "tabs": { "label": "Seções do perfil", "profile": "Perfil", "statistics": "Estatísticas" },
+    "tabs": {
+      "label": "Seções do perfil",
+      "profile": "Perfil",
+      "statistics": "Estatísticas"
+    },
     "currentRank": "Rank {format}",
     "ranked": "Ranked",
     "loadingRanked": "Lendo todos os games ranqueados…",
@@ -2626,8 +2776,21 @@
       "ownerOnlyBody": "Só o próprio duelista vê as estatísticas, mesmo com o perfil público.",
       "tournaments": "Não deu para ler os torneios"
     },
-    "filters": { "format": "Formato", "season": "Temporada", "open": "{label} - Open", "allSeasons": "Todas as temporadas", "tournaments": "Torneios" },
-    "period": { "label": "Período", "start": "Desde o início da temporada", "7": "Últimos 7 dias", "14": "Últimos 14 dias", "30": "Últimos 30 dias", "all": "Todas as temporadas" },
+    "filters": {
+      "format": "Formato",
+      "season": "Temporada",
+      "open": "{label} - Open",
+      "allSeasons": "Todas as temporadas",
+      "tournaments": "Torneios"
+    },
+    "period": {
+      "label": "Período",
+      "start": "Desde o início da temporada",
+      "7": "Últimos 7 dias",
+      "14": "Últimos 14 dias",
+      "30": "Últimos 30 dias",
+      "all": "Todas as temporadas"
+    },
     "kpi": {
       "rank": "Posição no ranking",
       "rankPlace": "#{rank} no ranking",
@@ -2654,12 +2817,23 @@
       "gameRate": "Win rate por game",
       "ofGames": "{wins} / {total} games"
     },
-    "elo": { "title": "Evolução do Rating", "meta": "Temporada aberta · um ponto por dia", "now": "Agora", "none": "Sem pontos diários de Rating para esta seleção: eles só são gravados na temporada aberta." },
+    "elo": {
+      "title": "Evolução do Rating",
+      "meta": "Temporada aberta · um ponto por dia",
+      "now": "Agora",
+      "none": "Sem pontos diários de Rating para esta seleção: eles só são gravados na temporada aberta."
+    },
     "decks": {
       "title": "Desempenho por arquétipo",
       "meta": "Clique num deck para focar os matchups",
       "filtered": "Foco: {name}",
-      "cols": { "deck": "Deck", "matches": "Partidas", "rate": "WR partida", "games": "WR game", "share": "Uso" },
+      "cols": {
+        "deck": "Deck",
+        "matches": "Partidas",
+        "rate": "WR partida",
+        "games": "WR game",
+        "share": "Uso"
+      },
       "mostPlayed": "Mais jogado",
       "best": "Melhor",
       "note": "Mirrors incluídos. “Melhor” exige {min}+ partidas; barra cinza é amostra menor."
@@ -2678,7 +2852,14 @@
       "loose": ": menos de {min} partidas",
       "empty": "Nenhum matchup com decks conhecidos neste período."
     },
-    "recent": { "title": "Últimas partidas", "meta": "Ranked · clique para ver o duelo", "last": "Últimos {count} resultados", "unknown": "Duelista desconhecido", "empty": "Nenhuma partida ranqueada para mostrar.", "all": "Todas as partidas no perfil" },
+    "recent": {
+      "title": "Últimas partidas",
+      "meta": "Ranked · clique para ver o duelo",
+      "last": "Últimos {count} resultados",
+      "unknown": "Duelista desconhecido",
+      "empty": "Nenhuma partida ranqueada para mostrar.",
+      "all": "Todas as partidas no perfil"
+    },
     "analysis": {
       "title": "Análise de desempenho",
       "meta": "A partir dos números acima",
@@ -2702,7 +2883,13 @@
       "titles": "Títulos",
       "record": "Recorde de partidas",
       "recent": "Últimos torneios",
-      "cols": { "tournament": "Torneio", "format": "Formato", "place": "Colocação", "players": "Participantes", "date": "Data" },
+      "cols": {
+        "tournament": "Torneio",
+        "format": "Formato",
+        "place": "Colocação",
+        "players": "Participantes",
+        "date": "Data"
+      },
       "place": "{rank}º"
     },
     "report": {

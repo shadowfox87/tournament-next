@@ -1,174 +1,198 @@
 'use client'
 
 import { Fragment, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { twMerge } from 'tailwind-merge'
+import { Button, CharacterEmpty, Chip, FilterChip, Icon, MediaCard, RailHead, Select, type CharacterKey } from '@omega-hub/ds'
 import { AdBanner } from '@omega/ads/ad-banner'
-import { WIKI_CHIP, WIKI_CHIP_ON, WIKI_SCROLL_ROW, WikiHead } from '@omega/wiki'
-import { ARTICLE_LIST, ArticleCard } from '@omega/wiki/article'
-import { buttonClasses } from '@ui/button'
-import { Icon } from '@ui/icon'
-import { listArticles, type ArticleQuery } from '@utils/articles'
-import type { ArticleIndex } from '@utils/types'
+import { COMPACT, COVER_SIZES, StatusChip } from '@omega/wiki/article'
+import { LocalDay } from '@omega/wiki/local-day'
+import { listAllArticles, type ArticleQuery } from '@utils/articles'
+import type { ArticleIndex, ArticleSummary } from '@utils/types'
+import { weeklyBlurb } from '@utils/wiki-ticker'
+import { topicOf, WIKI_TOPICS } from '@utils/wiki-topics'
 import { adAfter } from './ad-breaks'
+import { TOPIC_LOOK } from './topic-look'
+
+/** What the collapsed list shows. On a phone `wiki.css` cuts it to five. */
+const SHORT = 9
+const SHORT_PHONE = 5
+
+/** For Next's link, which the chip renders: a filter changes the list without moving the page. */
+const STAY = { scroll: false }
 
 export type ListOption = {
   label: string
   to: string
   on: boolean
+  count?: number
 }
 
 type ArticleListProps = {
   first: ArticleIndex
-  /** The filters the server used, replayed on every "load more" so a cursor walk stays consistent. */
+  /** The filters the server used, replayed when the rest of the list loads. */
   query: ArticleQuery
   /** Copy for the empty state, which differs between a search, "my articles" and an empty wiki. */
-  empty: { title: string; note: string; clear?: boolean }
+  empty: { host: CharacterKey; mood: string; title: string; note: string; line?: string; clear?: boolean }
   num: string
   heading: string
   /** Matching count when known; filtered API pages do not expose their total. */
   total?: number
   topics: ListOption[]
   sorts: ListOption[]
+  /** The article with the most views, which its card says. */
+  mostRead?: string
   /** The Filters form, and whether an active filter keeps it open. */
   filters: React.ReactNode
   filtersOpen: boolean
-  /** A line beside the toolbar: what an editor needs to know about the list. */
+  /** A line under the toolbar: what an editor needs to know about the list. */
   note?: React.ReactNode
   aside: React.ReactNode
 }
 
-/** The sort, one control: a chip per order made the toolbar a wall of chips. Fills the row on a phone. */
-const SortSelect = ({ sorts }: { sorts: ListOption[] }) => {
-  const router = useRouter()
+const IndexCard = ({ article, mostRead, eager }: { article: ArticleSummary; mostRead: boolean; eager: boolean }) => {
+  const topic = topicOf(article)
   return (
-    <label className={twMerge(WIKI_CHIP, 'relative min-h-10 min-w-0 flex-1 text-ink [--edge:var(--color-line-strong)] sm:min-h-9 sm:flex-none')}>
-      <span className="sr-only">Order</span>
-      <select
-        value={sorts.find((sort) => sort.on)?.to}
-        onChange={(event) => router.push(event.target.value)}
-        className="w-full appearance-none bg-transparent pr-6 uppercase outline-none"
-      >
-        {sorts.map(({ label, to }) => (
-          <option key={to} value={to} className="bg-surface-100">
-            {label}
-          </option>
-        ))}
-      </select>
-      <Icon name="down" size={16} className="pointer-events-none absolute right-3" />
-    </label>
+    <MediaCard
+      href={`/wiki/${article.slug}`}
+      image={article.cover?.src}
+      imageSizes={COVER_SIZES.grid}
+      eager={eager}
+      size="sm"
+      titleAs="h3"
+      accent={topic ? TOPIC_LOOK[topic].accent : 'cyan'}
+      badge={!article.publishedAt ? <StatusChip publishedAt={null} /> : mostRead ? <Chip tone="gold" solid>Most read</Chip> : undefined}
+      eyebrow={topic ? WIKI_TOPICS[topic].label : undefined}
+      title={article.title}
+      meta={
+        <>
+          <LocalDay iso={article.publishedAt ?? article.updatedAt} />
+          {article.views === undefined ? null : <span>· {COMPACT.format(article.views)} views</span>}
+        </>
+      }
+    >
+      {weeklyBlurb(article.summary) || null}
+    </MediaCard>
   )
 }
 
-/** The index list, with cursor pagination. A new search remounts it from the server's first page. */
-export const ArticleList = ({ first, query, empty, num, heading, total, topics, sorts, filters, filtersOpen, note, aside }: ArticleListProps) => {
+/** The index list: short at first, then all of it. A new search remounts it from the server's first page. */
+export const ArticleList = ({ first, query, empty, num, heading, total, topics, sorts, mostRead, filters, filtersOpen, note, aside }: ArticleListProps) => {
+  const router = useRouter()
   const [{ articles, nextCursor }, setPage] = useState(first)
+  const [all, setAll] = useState(false)
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const [showFilters, setShowFilters] = useState(filtersOpen)
 
-  const loadMore = async () => {
-    if (!nextCursor) return
-    setStatus('loading')
-    try {
-      const page = await listArticles({ ...query, cursor: nextCursor, limit: 24 })
-      setPage((current) => ({ articles: [...current.articles, ...page.articles], nextCursor: page.nextCursor }))
-      setStatus('idle')
-    } catch (error) {
-      console.error(error)
-      setStatus('error')
+  const visible = all ? articles : articles.slice(0, SHORT)
+  const known = total === undefined ? undefined : Math.max(total, articles.length)
+  const showing = (count: number) => `Showing ${count}${known === undefined ? '' : ` of ${known}`}`
+  // Filters live in the URL, so a filtered list can be linked to.
+  const go = (to: string | undefined) => to && router.push(to, { scroll: false })
+
+  const showAll = async () => {
+    if (nextCursor) {
+      setStatus('loading')
+      try {
+        setPage(await listAllArticles(query))
+      } catch (error) {
+        console.error(error)
+        setStatus('error')
+        return
+      }
     }
+    setStatus('idle')
+    setAll(true)
   }
 
   return (
-    <section id="articles" aria-labelledby="articles-head" className="mx-auto flex w-full max-w-page scroll-mt-20 flex-col gap-3.5 px-gutter pt-10 sm:gap-6 sm:pt-14 sm:pb-18">
-      {/* The order and Filters sit on the heading's row: the list's column is too narrow for them beside the topics. */}
-      <WikiHead
+    <section id="articles" aria-labelledby="articles-head" className="wk-sec scroll-mt-15">
+      <RailHead
         num={num}
-        id="articles-head"
-        end={
-          <span className="flex items-center gap-2.5 sm:gap-3">
-            <span className="max-sm:hidden">
-              Showing {articles.length}{total === undefined ? ' articles' : ` of ${Math.max(total, articles.length)}`}
-            </span>
-            <SortSelect sorts={sorts} />
-            <button
-              type="button"
-              aria-expanded={showFilters}
-              onClick={() => setShowFilters((open) => !open)}
-              className={twMerge(WIKI_CHIP, 'text-ink [--edge:var(--color-line-strong)] max-sm:min-h-10')}
-            >
-              <Icon name="filter" size={16} />
-              Filters
-            </button>
-          </span>
+        label="All articles"
+        stamp={
+          <>
+            <span className="wk-not-phone">{showing(visible.length)}</span>
+            <span className="wk-phone">{showing(all ? visible.length : Math.min(visible.length, SHORT_PHONE))}</span>
+          </>
         }
-      >
-        {heading}
-      </WikiHead>
-
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4">
-          <nav aria-label="Topic" className={twMerge('flex max-w-[100vw] gap-2', WIKI_SCROLL_ROW)}>
-            {topics.map(({ label, to, on }) => (
-              <Link key={to} href={to} aria-current={on ? 'true' : undefined} className={twMerge(WIKI_CHIP, 'max-sm:min-h-10', on && WIKI_CHIP_ON)}>
-                {label}
-              </Link>
-            ))}
-          </nav>
-
-          {showFilters ? filters : null}
-          {note}
-
-          {articles.length ? (
-            <>
-              <ul className={ARTICLE_LIST}>
-                {articles.map((article, i) => {
-                  const ad = adAfter(i, articles.length)
-                  return (
-                    <Fragment key={article.id}>
-                      <li>
-                        <ArticleCard article={article} eager={i < 2} />
-                      </li>
-                      {ad ? (
-                        <li>
-                          <AdBanner id={`ad-list-${ad}`} placement="content" className="py-2" />
-                        </li>
-                      ) : null}
-                    </Fragment>
-                  )
-                })}
-              </ul>
-
-              {nextCursor || status === 'error' ? (
-                <div className="flex flex-wrap items-center gap-3.5">
-                  {nextCursor ? (
-                    <button type="button" onClick={loadMore} disabled={status === 'loading'} className={buttonClasses({ variant: 'secondary', size: 'signal' })}>
-                      {status === 'loading' ? 'Loading…' : 'Load more'}
-                    </button>
-                  ) : null}
-                  {status === 'error' ? (
-                    <p role="alert" className="text-loss body-sm">
-                      Couldn&apos;t load more articles. Try again.
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
-            </>
-          ) : (
-            <div className="dots cut flex flex-col items-center gap-3 px-6 py-10 text-center">
-              <span className="text-ink display-3">{empty.title}</span>
-              <p className="text-ink-dim body-sm">{empty.note}</p>
-              {empty.clear ? (
-                <Link href="/wiki#articles" className={buttonClasses({ variant: 'secondary', size: 'signal' })}>
-                  Show all articles
-                </Link>
-              ) : null}
+      />
+      <div className="wk-body">
+        <div className="wk-split">
+          <div className="wk-col">
+            <h2 id="articles-head" className="wk-h2 title display-2">
+              {heading}
+            </h2>
+            <div className="wk-tools">
+              <div role="group" aria-label="Filter by topic" className="wk-filters">
+                {topics.map(({ label, to, on, count }) => (
+                  <FilterChip key={to} href={to} pressed={on} label={label} count={count} {...STAY} />
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Select
+                  prefix="Order"
+                  value={sorts.find((sort) => sort.on)?.to}
+                  onChange={(event) => go(event.target.value)}
+                  options={sorts.map(({ label, to }) => ({ value: to, label }))}
+                />
+                <Button variant="secondary" size="icon" aria-label="More filters" title="More filters" aria-expanded={showFilters} onClick={() => setShowFilters((open) => !open)}>
+                  <Icon name="filter" size={16} />
+                </Button>
+              </div>
             </div>
-          )}
-        </div>
 
-        {aside}
+            {showFilters ? filters : null}
+            {note}
+
+            {articles.length ? (
+              <>
+                <div className={all ? 'wk-grid' : 'wk-grid wk-grid--short'}>
+                  {visible.map((article, i) => {
+                    const ad = adAfter(i, visible.length)
+                    return (
+                      <Fragment key={article.id}>
+                        <IndexCard article={article} mostRead={article.slug === mostRead} eager={i < 3} />
+                        {ad ? <AdBanner id={`ad-list-${ad}`} placement="content" className="col-span-full py-2" /> : null}
+                      </Fragment>
+                    )
+                  })}
+                </div>
+
+                {!all && (nextCursor || articles.length > SHORT_PHONE) ? (
+                  // Between five and nine, only a phone has any left to show.
+                  <div className={nextCursor || articles.length > SHORT ? 'wk-more' : 'wk-more wk-phone'}>
+                    <Button variant="secondary" onClick={showAll} disabled={status === 'loading'}>
+                      {status === 'loading' ? 'Loading…' : known === undefined ? 'Show all' : `Show all ${known}`}
+                    </Button>
+                  </div>
+                ) : null}
+                {status === 'error' ? (
+                  <p role="alert" className="text-center text-crimson-lift body-sm">
+                    Couldn&apos;t load the rest of the articles. Try again.
+                  </p>
+                ) : null}
+              </>
+            ) : (
+              <CharacterEmpty
+                character={empty.host}
+                mood={empty.mood}
+                title={empty.title}
+                line={empty.line}
+                action={
+                  empty.clear ? (
+                    <Button href="/wiki#articles" variant="secondary" size="signal" className="mt-3">
+                      Show all articles
+                    </Button>
+                  ) : undefined
+                }
+              >
+                {empty.note}
+              </CharacterEmpty>
+            )}
+          </div>
+
+          {aside}
+        </div>
       </div>
     </section>
   )

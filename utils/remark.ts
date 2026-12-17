@@ -161,29 +161,20 @@ const BIO_CLASSES = {
 export const parseBio = (markdownText: string) => toHtml(markdownText, BIO_CLASSES)
 
 /**
- * Wiki article body, in the site's own type scale and colour tokens.
+ * Wiki Markdown, on top of the design system's `WikiText`: that container styles headings, paragraphs, links, lists, quotes
+ * and inline code for whatever it holds (a callout, a lead…), and any class here wins over it. So this map only holds
+ * what `WikiText` doesn't know: steps, tables, card links, footnotes, task boxes and highlighted code.
+ * Render the result inside a `WikiText`, `WikiCallout`, `WikiFaq` or `WikiCode`.
  * The server rejects raw HTML and non-http(s) links on write; the sanitizer is the second wall.
  */
 const ARTICLE_CLASSES = {
   'h1': 'mt-9 mb-3.5 text-ink display-2 first:mt-0',
-  'h2': 'mt-8 mb-3 text-ink display-2 first:mt-0',
-  'h3': 'mt-6 mb-2.5 text-ink display-3 first:mt-0',
-  'h4': 'mt-5 mb-2 text-ink display-6 first:mt-0',
-  'p': 'mb-5 last:mb-0 text-base/[27px] text-ink-dim max-sm:mb-4.5 max-sm:text-base/[26px]',
-  'strong': 'font-bold text-ink',
-  'em': 'italic',
-  'del': 'text-ink-muted line-through',
-  'a': 'text-cyan hover:text-ink',
-  // Prose links underline. Card links carry a frame glyph instead, footnote links their brackets.
-  'a:not([href^="/wiki/card/"]):not([data-footnote-ref])': 'underline decoration-cyan/40 underline-offset-3',
+  'del': 'line-through',
   'a[href^="/wiki/card/"]':
-    "inline-flex items-baseline gap-1.5 font-medium before:inline-block before:h-[11px] before:w-2 before:translate-y-px before:bg-(--frame,var(--color-line-mid)) before:content-['']",
+    "inline-flex items-baseline gap-1.5 font-medium no-underline before:inline-block before:h-[11px] before:w-2 before:translate-y-px before:bg-(--frame,var(--color-line-mid)) before:content-['']",
   // A passcode the lookup couldn't name.
   '.card-raw': 'font-mono text-sm',
-  'ul': 'mb-4.5 flow-root last:mb-0 list-none p-0',
-  'ol': 'mb-5 flow-root last:mb-0 list-none p-0',
-  'li': 'relative text-base/[27px] text-ink-dim max-sm:text-base/[26px]',
-  'ul > li': "pl-5.5 before:absolute before:top-[13px] before:left-0.5 before:h-0.5 before:w-2.5 before:bg-cyan before:content-[''] max-sm:before:top-3",
+  'ul, ol': 'last:mb-0',
   'li ul': 'mt-1 mb-0 [&>li]:before:bg-line-mid',
   // The box sits where the dash would.
   'li.task-list-item': '[&.task-list-item]:pl-7.5 [&.task-list-item]:before:hidden',
@@ -193,8 +184,6 @@ const ARTICLE_CLASSES = {
     "grid grid-cols-[32px_minmax(0,1fr)] gap-4 pb-4.5 last:pb-0 max-sm:gap-3.5 max-sm:pb-4 after:absolute after:top-8.5 after:bottom-0.5 after:left-[15px] after:w-px after:bg-line-mid after:content-[''] last:after:hidden",
   '.step-no': 'cut flex size-8 items-center justify-center font-display text-base text-gold [--cut:var(--cut-xs)] [--fill:var(--color-surface-200)]',
   '.step-body': 'min-w-0',
-  'hr': 'my-7 h-px w-full border-none bg-line',
-  'blockquote': 'my-5 bg-surface-100 px-4.5 py-3.5 italic max-sm:px-4 max-sm:py-3 [&_p]:leading-[26px] [&_p]:text-ink',
   '.table-box': 'my-5',
   '.table-scroll': 'overflow-x-auto max-sm:-mr-gutter max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden',
   '.table-hint': 'mt-2 block text-ink-muted signal-sm sm:hidden',
@@ -205,9 +194,9 @@ const ARTICLE_CLASSES = {
   // Only where the column sets no alignment: the class would beat `align`, and a bare <th> centres.
   'th:not([align])': 'text-left',
   'td': 'border border-line bg-surface-100 px-3.5 py-[11px] text-sm/5 text-ink-dim max-sm:px-3 max-sm:py-2.5',
-  ':not(pre) > code': 'bg-surface-200 px-1.5 py-px text-ink mono-data',
-  'pre': 'my-5 overflow-x-auto border border-line bg-[#0b0e1a] px-4 py-3.5',
-  'pre code': 'font-mono text-[13px]/[21px] text-ink-dim',
+  'pre': 'my-5 overflow-x-auto border border-line bg-space-000 px-4 py-3.5',
+  // Not the chip `WikiText` gives inline code.
+  'pre code': 'bg-transparent p-0 font-mono text-[13px]/[21px] text-ink-dim',
   '.hljs-keyword, .hljs-built_in, .hljs-literal, .hljs-type': 'text-cyan',
   '.hljs-string, .hljs-regexp': 'text-win',
   '.hljs-number, .hljs-variable, .hljs-template-variable, .hljs-attr': 'text-gold',

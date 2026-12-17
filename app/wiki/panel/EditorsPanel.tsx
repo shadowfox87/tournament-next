@@ -2,10 +2,8 @@
 
 import { useState } from 'react'
 import { twMerge } from 'tailwind-merge'
-import { EmptyBox } from '@omega/profile/empty-box'
+import { Button, Chip, EmptyBox, Field, Panel, SectionHead, TextInput } from '@omega-hub/ds'
 import { Byline } from '@omega/wiki/article'
-import { buttonClasses } from '@ui/button'
-import { Chip } from '@ui/chip'
 import { WikiApiError, demoteEditor, promoteEditor } from '@utils/articles'
 import type { WikiEditor } from '@utils/types'
 
@@ -21,13 +19,12 @@ const failure = (error: unknown) => {
   return "Couldn't save that change."
 }
 
-const GROUP_HEAD = 'flex items-baseline justify-between gap-3 border-b border-line pb-2.5'
 const ROW = 'flex flex-wrap items-center justify-between gap-3 border-b border-line py-3.5 last:border-b-0'
 
 const Who = ({ editor }: { editor: WikiEditor }) => (
   <span className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-    <Byline user={editor} size={32} className="text-ink body-strong" />
-    <span className="text-ink-muted mono-handle sm:ml-auto">{editor.id}</span>
+    <Byline user={editor} className="text-ink body-strong" />
+    <span className="text-ink-muted data sm:ml-auto">{editor.id}</span>
   </span>
 )
 
@@ -96,12 +93,9 @@ export const EditorsPanel = ({ initial, children }: EditorsPanelProps) => {
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
       <div className="flex min-w-0 flex-col gap-9 lg:order-1">
         <section aria-labelledby="editors-head">
-          <div className={GROUP_HEAD}>
-            <h2 id="editors-head" className="text-ink display-6">
-              Editors
-            </h2>
-            <span className="text-ink-muted signal-sm">{writers.length} can write</span>
-          </div>
+          <SectionHead variant="compact" id="editors-head" end={`${writers.length} can write`}>
+            Editors
+          </SectionHead>
 
           {writers.length ? (
             <ul>
@@ -110,31 +104,23 @@ export const EditorsPanel = ({ initial, children }: EditorsPanelProps) => {
                   <Who editor={editor} />
                   {confirming === editor.id ? (
                     <span className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => demote(editor)}
-                        className={buttonClasses({ variant: 'danger', size: 'mono' })}
-                      >
+                      <Button variant="danger" size="mono" onClick={() => demote(editor)}>
                         Remove access
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirming(null)}
-                        className={buttonClasses({ variant: 'ghost', size: 'mono' })}
-                      >
+                      </Button>
+                      <Button variant="ghost" size="mono" onClick={() => setConfirming(null)}>
                         Keep
-                      </button>
+                      </Button>
                     </span>
                   ) : (
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      size="mono"
                       onClick={() => setConfirming(editor.id)}
                       disabled={busy !== null}
                       aria-label={`Remove ${editor.username ?? editor.id} as editor`}
-                      className={buttonClasses({ variant: 'ghost', size: 'mono' })}
                     >
                       {busy === editor.id ? 'Removing…' : 'Remove'}
-                    </button>
+                    </Button>
                   )}
                 </li>
               ))}
@@ -147,12 +133,9 @@ export const EditorsPanel = ({ initial, children }: EditorsPanelProps) => {
         </section>
 
         <section aria-labelledby="admins-head">
-          <div className={GROUP_HEAD}>
-            <h2 id="admins-head" className="text-ink display-6">
-              Admins
-            </h2>
-            <span className="text-ink-muted signal-sm">Seeded in the database</span>
-          </div>
+          <SectionHead variant="compact" id="admins-head" end="Seeded in the database">
+            Admins
+          </SectionHead>
           <ul>
             {admins.map((editor) => (
               <li key={editor.id} className={ROW}>
@@ -165,45 +148,37 @@ export const EditorsPanel = ({ initial, children }: EditorsPanelProps) => {
       </div>
 
       <aside className="min-w-0 lg:order-2 lg:sticky lg:top-24 lg:self-start">
-        <form onSubmit={promote} className="border border-line bg-surface-100 p-5">
-          <h2 className="text-ink display-6">Add an editor</h2>
-          <label htmlFor="promote-id" className="mt-4 block text-ink-muted signal-sm">
-            Duelist ID
-          </label>
-          <input
-            id="promote-id"
-            value={id}
-            onChange={(event) => {
-              setId(event.target.value)
-              setError(null)
-            }}
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={20}
-            placeholder="187263901827563520"
-            aria-invalid={!!error}
-            aria-describedby="promote-help promote-status"
-            className="mt-2 w-full border border-surface-400 bg-surface-200 px-3 py-2.5 text-ink mono-data placeholder:text-ink-muted hover:border-ink-muted focus-visible:border-cyan aria-invalid:border-loss"
-          />
-          <p id="promote-help" className="mt-2 text-ink-muted mono-note">
-            Their Discord ID. They must have signed in to Omega at least once.
-          </p>
-          <button
-            type="submit"
-            disabled={busy !== null || !id.trim()}
-            className={twMerge(buttonClasses({ variant: 'primary', size: 'sm' }), 'mt-4 w-full')}
-          >
+        <Panel title="Add an editor" titleAs="h2">
+          <form onSubmit={promote}>
+          <Field label="Duelist ID" hint="Their Discord ID. They must have signed in to Omega at least once.">
+            <TextInput
+              mono
+              value={id}
+              onChange={(event) => {
+                setId(event.target.value)
+                setError(null)
+              }}
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={20}
+              placeholder="187263901827563520"
+              aria-invalid={!!error}
+              aria-describedby="promote-status"
+            />
+          </Field>
+          <Button type="submit" size="sm" disabled={busy !== null || !id.trim()} className="mt-4 w-full">
             {busy && busy === id.trim() ? 'Adding…' : 'Add editor'}
-          </button>
+          </Button>
           <p
             id="promote-status"
             aria-live="polite"
             role={error ? 'alert' : undefined}
-            className={twMerge('body-sm empty:hidden', error ? 'mt-3.5 text-loss' : 'mt-3.5 text-cyan')}
+            className={twMerge('body-sm empty:hidden', error ? 'mt-3.5 text-crimson-lift' : 'mt-3.5 text-win')}
           >
             {error ?? done ?? ''}
           </p>
-        </form>
+          </form>
+        </Panel>
         {children}
       </aside>
     </div>

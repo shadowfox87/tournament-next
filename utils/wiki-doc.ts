@@ -8,6 +8,7 @@ import { cardsByIds } from '@utils/cards'
 import { frameOf } from '@utils/deck/model'
 import { renderArticle, renderCode } from '@utils/remark'
 import type { WikiCard } from '@utils/wiki'
+import { isAllowedSrc } from '@utils/wiki-src'
 
 /** Bump on any breaking change to a block; the reader migrates old docs up before rendering. */
 export const WIKI_DOC_VERSION = 1
@@ -281,24 +282,6 @@ export const toAnchor = (text: string) =>
 
 /** Table of contents, straight from the heading blocks. */
 export const outline = (doc: WikiDoc) => doc.blocks.flatMap((block) => (block.type === 'heading' ? [block] : []))
-
-/** Public base of uploaded images (the API's `S3_PUBLIC_URL`), no trailing slash. Empty: uploads off. */
-export const UPLOADS_URL = (process.env.NEXT_PUBLIC_UPLOADS_URL ?? '').replace(/\/+$/, '')
-
-/** An uploaded wiki image: our bucket's `wiki_assets/` folder, never another host. */
-export const isWikiUpload = (src: string) => UPLOADS_URL !== '' && src.startsWith(`${UPLOADS_URL}/wiki_assets/`)
-
-/**
- * Where a wiki image may live: files in `public/`, card arts, and the wiki's own uploads folder. The server refuses
- * anything else. A route of this site is not a file: the image optimiser would run it for readers, and
- * `/statistics/infographic/*` takes ~33 s on production, in the process that serves the site.
- */
-const ALLOWED_SRC = [
-  /^\/(?!\/)[^?#]*\.(?:png|jpe?g|webp|avif|gif)$/i,
-  /^https:\/\/ygopro\.online\/assets\/card-arts\//,
-]
-
-export const isAllowedSrc = (src: string) => isWikiUpload(src) || ALLOWED_SRC.some((pattern) => pattern.test(src))
 
 const ANCHOR = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const RAW_HTML = /<[a-zA-Z/!]/

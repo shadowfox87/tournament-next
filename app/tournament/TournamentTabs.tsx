@@ -2,58 +2,46 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { twMerge } from 'tailwind-merge'
 
-const TABS = ['live', 'standings', 'rounds', 'stats'] as const
+const TABS = ['standings', 'rounds', 'stats'] as const
 
 export type Tab = (typeof TABS)[number]
 
-/** `?tab=` as the URL has it. A live tournament opens on its live tab, a finished one on the standings; `live` only exists while it runs. */
-export const tabOf = (value: unknown, live: boolean): Tab => {
-  const tab = (TABS as readonly unknown[]).includes(value) ? (value as Tab) : null
-  if (!tab || (tab === 'live' && !live)) return live ? 'live' : 'standings'
-  return tab
-}
+/** `?tab=` as the URL has it: the standings unless it names another tab. */
+export const tabOf = (value: unknown): Tab => ((TABS as readonly unknown[]).includes(value) ? (value as Tab) : 'standings')
 
 type TournamentTabsProps = {
   id: number
   tab: Tab
-  live: boolean
-  /** Muted number after a label: entrants, rounds. */
+  /** After a label, in parentheses: entrants, rounds. */
   counts: Partial<Record<Tab, number>>
-  /** Server-rendered panels; only the one for `tab` is sent. */
-  panels: Record<Tab, React.ReactNode>
 }
 
-/** Tabs as links (`?tab=`), so the page renders on the server and each section has a URL. */
-export const TournamentTabs = ({ id, tab, live, counts, panels }: TournamentTabsProps) => {
+/**
+ * The design system's TabBar as links (`?tab=`), which its buttons can't be: the page renders on the server
+ * and each section has a URL.
+ */
+export const TournamentTabs = ({ id, tab, counts }: TournamentTabsProps) => {
   const t = useTranslations('Tournaments.detail.tabs')
-  const ts = useTranslations('Tournaments.status')
-  const tabs = live ? TABS : TABS.filter((key) => key !== 'live')
-  const home = live ? 'live' : 'standings'
-
   return (
-    <>
-      <nav aria-label={t('label')} className="flex w-full shrink-0 gap-7 overflow-x-auto border-b border-line">
-        {tabs.map((key) => {
-          const on = key === tab
-          return (
-            <Link
-              key={key}
-              href={key === home ? `/tournament/${id}` : `/tournament/${id}?tab=${key}`}
-              scroll={false}
-              aria-current={on ? 'page' : undefined}
-              className={twMerge(
-                'flex h-12 shrink-0 items-center gap-2 px-1 whitespace-nowrap signal-strong',
-                on ? 'text-ink shadow-tab-active' : 'text-ink-muted hover:text-ink',
-              )}
-            >
-              {key === 'live' ? <span aria-hidden className="size-1.5 rounded-round bg-cyan-glow shadow-glow-live motion-safe:animate-blink" /> : null}
-              {key === 'live' ? ts('live') : t(key)}
-              {counts[key] !== undefined ? <span className="font-normal text-ink-muted">{counts[key]}</span> : null}
-            </Link>
-          )
-        })}
-      </nav>
-      <div className="flex flex-col gap-7">{panels[tab]}</div>
-    </>
+    <nav aria-label={t('label')} className="flex w-full shrink-0 border-b border-line">
+      {TABS.map((key) => {
+        const on = key === tab
+        return (
+          <Link
+            key={key}
+            href={key === 'standings' ? `/tournament/${id}` : `/tournament/${id}?tab=${key}`}
+            scroll={false}
+            aria-current={on ? 'page' : undefined}
+            className={twMerge(
+              'flex min-h-11 min-w-0 flex-1 items-center justify-center px-1 text-center signal-strong max-[480px]:text-[11px] max-[480px]:tracking-[0.04em]',
+              on ? 'text-ink shadow-tab-active' : 'text-ink-muted hover:text-ink',
+            )}
+          >
+            {t(key)}
+            {counts[key] !== undefined ? ` (${counts[key]})` : null}
+          </Link>
+        )
+      })}
+    </nav>
   )
 }

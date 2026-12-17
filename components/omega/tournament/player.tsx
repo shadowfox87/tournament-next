@@ -3,14 +3,20 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { twMerge } from 'tailwind-merge'
 import { AvatarFrame } from '@ui/avatar'
+import { cleanName, idLabel } from '@utils/duelist'
 import type { TournamentPlayer } from '@utils/types'
 
 /**
- * `name` is `null` when the game has no Discord data for the duelist, and empty for a few rows
- * the game stored blank — both have to fall back, or the cell renders as nothing at all.
+ * The name to show, or `null` when there is none. The API now sends the username when there is no display name, so
+ * `null` means the game has no Discord data for the duelist. The handle stays a fallback for an API from before that
+ * fix, which sent blank names (tournament 1404's winner: `name: ""`, `handle: "@drewwww"`).
  */
-export const playerName = (player: TournamentPlayer | undefined, fallback = 'Unknown duelist') =>
-  player?.name?.trim() || fallback
+export const knownName = (player: Pick<TournamentPlayer, 'name' | 'handle'> | null | undefined): string | null =>
+  cleanName(player?.name) ?? cleanName(player?.handle?.replace(/^@/, ''))
+
+/** `knownName`, else the duelist's ID (`ID 2152…5536`), else `fallback` when there is no player at all. */
+export const playerName = (player: Pick<TournamentPlayer, 'id' | 'name' | 'handle'> | null | undefined, fallback = 'Unknown duelist') =>
+  knownName(player) ?? (player?.id ? idLabel(player.id) : fallback)
 
 type AvatarProps = { player: TournamentPlayer | undefined; size?: number; className?: string }
 
@@ -24,7 +30,7 @@ const PlayerAvatar = ({ player, size = 28, className }: AvatarProps) => {
         <Image src={player.avatar} alt="" width={size} height={size} style={box} className="border border-line-mid object-cover" />
       ) : (
         <span className="inline-flex size-full items-center justify-center border border-line-mid bg-azure font-display text-xs leading-none text-ink uppercase">
-          {player?.name?.trim() ? player.name.trim().slice(0, 1) : '?'}
+          {knownName(player)?.slice(0, 1) ?? '?'}
         </span>
       )}
       <AvatarFrame cosmetics={player?.cosmetics} />
@@ -50,7 +56,7 @@ export const PlayerCell = ({ player, note, size, className }: PlayerCellProps) =
       {player ? (
         <Link
           href={`/profile/${player.id}`}
-          className={twMerge('block truncate body-strong hover:text-cyan', player.name?.trim() ? 'text-ink' : 'text-ink-muted')}
+          className={twMerge('block truncate body-strong hover:text-cyan', knownName(player) ? 'text-ink' : 'text-ink-muted')}
         >
           {playerName(player, t('unknown'))}
         </Link>

@@ -12,6 +12,7 @@ import type {
   TournamentDetail,
   TournamentPage,
   TournamentStatus,
+  TournamentSummary,
   TournamentsStats,
 } from '@utils/types'
 
@@ -19,13 +20,29 @@ export class TournamentApiError extends Error {
   status: number
   /** Stable code (`BAD_REQUEST`, `NOT_FOUND`). Branch on this, never on `message`. */
   code?: string
+  /** Seconds to wait, from a `429`'s `Retry-After`. Absent when the header is missing or unreadable (CORS). */
+  retryAfter?: number
 
-  constructor(status: number, code?: string, message?: string) {
+  constructor(status: number, code?: string, message?: string, retryAfter?: number) {
     super(message ?? `Tournament API failed with ${status}`)
     this.status = status
     this.code = code
+    this.retryAfter = retryAfter
   }
 }
+
+/** `Retry-After` is seconds or an HTTP date. */
+const retryAfterOf = (res: Response): number | undefined => {
+  const value = res.headers.get('retry-after')
+  if (!value) return undefined
+  const seconds = Number(value)
+  if (Number.isFinite(seconds)) return Math.max(0, seconds)
+  const at = Date.parse(value)
+  return Number.isNaN(at) ? undefined : Math.max(0, Math.ceil((at - Date.now()) / 1000))
+}
+
+/** Over a rate limit: show "try again in a moment", never a generic error. */
+export const isRateLimited = (error: unknown): error is TournamentApiError => error instanceof TournamentApiError && error.status === 429
 
 const search = (query: Record<string, string | number | undefined>) => {
   const params = new URLSearchParams()
@@ -41,7 +58,7 @@ const get = async <T>(path: string, revalidate: number, signal?: AbortSignal): P
   const res = await fetch(`${API_URL}${path}`, { next: { revalidate }, signal })
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
-    throw new TournamentApiError(res.status, body.error, body.message)
+    throw new TournamentApiError(res.status, body.error, body.message, res.status === 429 ? retryAfterOf(res) : undefined)
   }
   return res.json()
 }
@@ -94,6 +111,10 @@ export const getPlayerTournamentStats = async (id: string, cookie: string | null
 /**
  * Aggregates across finished tournaments. The first uncached call takes seconds, so this is
  * read after hydration rather than on the server render path.
+ *
+ * `from`/`to` are rounded out to whole UTC days (`from` down to midnight, `to` up to the next one): show a range
+ * as whole days. Limited to 20 requests a minute per IP (server renders are exempt): over it, a `429` with
+ * `Retry-After` (see `isRateLimited`).
  */
 export const getTournamentsStats = (
   query: { banlist?: string; from?: string; to?: string } = {},
@@ -147,3 +168,9 @@ export const setRegistration = async (id: number, registered: boolean): Promise<
   }
   return res.json()
 }
+
+/** Live and still moving. A stalled one (live, nothing for 3 h) is stuck: no live badge, countdown or polling. */
+export const isRunning = (tournament: Pick<TournamentSummary, 'status' | 'stalled'>) => tournament.status === 'live' && !tournament.stalled
+
+/** Live on paper but stuck: show it as "not completed". */
+export const isStalled = (tournament: Pick<TournamentSummary, 'status' | 'stalled'>) => tournament.status === 'live' && tournament.stalled === true

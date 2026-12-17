@@ -25,7 +25,8 @@ describe('code', () => {
 
 describe('article classes', () => {
   it('survive the sanitizer on tags with their own className rule', async () => {
-    const page = await html('1. [step](/download) `code`\n\n- item')
+    // Tags that carry a class of ours: the rest is styled by the design system's `WikiText`.
+    const page = await html('1. [card](/wiki/card/1)\n\n- [ ] item\n\n```\ncode\n```')
     for (const tag of ['ol', 'li', 'a', 'code', 'ul']) expect(page).toMatch(new RegExp(`<${tag} [^>]*class="[^"]+"`))
   })
 

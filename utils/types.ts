@@ -434,6 +434,7 @@ export type ScheduledTournament = {
 export type WelcomeTournament = {
   id: number
   name: string
+  stalled?: boolean
   status: TournamentStatus
   banlist: string
   format: string
@@ -492,6 +493,7 @@ type TournamentSettings = {
 
 export type TournamentSummary = {
   id: number
+  stalled?: boolean
   status: TournamentStatus
   /** Free text from the game, and the value the `banlist` filter takes. */
   banlist: string

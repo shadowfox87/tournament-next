@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { Button } from '@ui/button'
-import { ModeTabs } from '@ui/mode-tabs'
-import { Panel } from '@ui/panel'
+import { Button, ModeTabs, Panel } from '@omega-hub/ds'
 import { DAY_YEAR, banlistLabel } from '@omega/tournament/labels'
 import { anton, figtree, michroma, spaceMono } from '@utils/fonts'
 import type { ArchetypeStat, Standing, TournamentSummary } from '@utils/types'

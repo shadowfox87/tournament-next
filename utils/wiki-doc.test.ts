@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cardsByIds } from '@utils/cards'
-import { emptyDoc, frameKey, isAllowedSrc, renderDocHtml, type WikiDoc } from './wiki-doc'
+import { emptyDoc, frameKey, renderDocHtml, type WikiDoc } from './wiki-doc'
+import { isAllowedSrc } from './wiki-src'
 
 vi.mock('@utils/cards', () => ({ cardsByIds: vi.fn() }))
 
