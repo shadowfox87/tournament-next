@@ -38,7 +38,12 @@ const nextConfig: NextConfig = {
     { source: '/ads.txt', destination: 'https://api.nitropay.com/v1/ads-2429.txt', permanent: true },
   ],
   output: "standalone",
-  experimental: { agentUpgrade: "security" },
+  experimental: {
+    agentUpgrade: "security",
+    cpus: 1,
+    webpackMemoryOptimizations: true,
+    webpackBuildWorker: true,
+  },
   images: {
     /**
      * Every distinct `url`+`w`+`q` is a fresh sharp decode/encode on the Node server that

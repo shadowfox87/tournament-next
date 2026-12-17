@@ -99,7 +99,8 @@ const Hero = ({ ranked }: { ranked: Ranked }) => (
     <div className="ol-hero-in">
       {/* Text and stage share a row down to the laptop page width (1100px at 1366). */}
       <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-5">
-        <Eyebrow tone="cyan" meta={PLATFORMS}>Free Yu-Gi-Oh! simulator</Eyebrow>
+        <Image src="/omega-wordmark.png" alt="YGO Omega" width={264} height={88} loading="eager" className="h-auto w-54 max-w-full sm:w-66" />
+        <Eyebrow tone="cyan" className="flex-wrap gap-y-2 [&>.signal-sm]:whitespace-normal" meta={PLATFORMS}>Free Yu-Gi-Oh! simulator</Eyebrow>
         <h1 className="ol-h1 display-hero">The free Yu-Gi-Oh! simulator that runs its own tournaments</h1>
         <p className="m-0 max-w-145 lead">
           Every card is unlocked from your first duel. Play best-of-three ranked to climb your favorite ladder, or enter tournaments in every kind of

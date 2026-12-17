@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { PlayerLink } from '../PlayerLink'
 import { useTranslations } from 'next-intl'
 import { twMerge } from 'tailwind-merge'
 import { LocalTime } from '@omega/profile/local-time'
@@ -88,7 +89,7 @@ const Pending = ({ match, roster, live, t }: { match: TournamentMatch; roster: R
     <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-3">
       <Chip tone={live ? 'live' : 'neutral'}>{t(live ? 'rounds.inProgress' : 'rounds.unplayed')}</Chip>
       <span className="min-w-0 truncate text-ink body-sm">
-        {playerName(roster.get(match.player1), t('player.unknown'))} <span className={META}>vs</span> {playerName(roster.get(match.player2), t('player.unknown'))}
+        <PlayerLink player={roster.get(match.player1)} /> <span className={META}>vs</span> <PlayerLink player={roster.get(match.player2)} />
       </span>
       <span className={twMerge(META, 'ml-auto')}>{t('rounds.room', { room: match.room })}</span>
     </div>
@@ -121,7 +122,7 @@ const Column = ({ round, last, roster, live, t }: { round: TournamentRound; last
       {round.bye ? (
         <div className={twMerge(CARD, 'flex items-center gap-2.5 px-3.5 py-3 [--fill:var(--color-surface-200)] [--edge:var(--color-line)]')}>
           <Pill result="BYE" />
-          <span className="truncate text-ink body-strong">{playerName(bye, t('player.unknown'))}</span>
+          <span className="truncate text-ink body-strong"><PlayerLink player={bye} /></span>
           <span className={twMerge(META, 'ml-auto')}>{t('rounds.bye')}</span>
         </div>
       ) : null}
@@ -131,7 +132,6 @@ const Column = ({ round, last, roster, live, t }: { round: TournamentRound; last
 
 /** Each duelist's result against each other, with the round it happened in. */
 const CrossTable = ({ rounds, standings, roster, t }: { rounds: TournamentRound[]; standings: Standing[]; roster: Roster; t: T }) => {
-  const short = (name: string) => (name.length > 9 ? `${name.slice(0, 8)}…` : name)
   const against = (a: string, b: string): { result: RoundResult; round: number } | null => {
     for (const round of rounds) {
       const match = round.matches.find((m) => (m.player1 === a && m.player2 === b) || (m.player1 === b && m.player2 === a))
@@ -151,7 +151,7 @@ const CrossTable = ({ rounds, standings, roster, t }: { rounds: TournamentRound[
               <th className={twMerge(TH, 'text-left')}>{t('standings.duelist')}</th>
               {standings.map(({ player }) => (
                 <th key={player.id} className={TH} title={playerName(player, t('player.unknown'))}>
-                  {short(playerName(player, t('player.unknown')))}
+                  <PlayerLink player={player} compact />
                 </th>
               ))}
               <th className={TH}>{t('standings.points')}</th>
@@ -162,7 +162,7 @@ const CrossTable = ({ rounds, standings, roster, t }: { rounds: TournamentRound[
               <tr key={row.player.id}>
                 <td className={twMerge(TD, 'text-left whitespace-nowrap')}>
                   <span className="pr-2.5 font-display text-base leading-none text-ink-muted">{row.rank}</span>
-                  <span className="text-ink body-strong">{playerName(roster.get(row.player.id), t('player.unknown'))}</span>
+                  <span className="text-ink body-strong"><PlayerLink player={roster.get(row.player.id)} /></span>
                 </td>
                 {standings.map((col) => {
                   if (col.player.id === row.player.id) {

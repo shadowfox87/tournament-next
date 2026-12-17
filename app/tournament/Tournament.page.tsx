@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { PlayerLink } from './PlayerLink'
 import { useLocale, useTranslations } from 'next-intl'
 import { AdBanner } from '@omega/ads/ad-banner'
 import { CardArt } from '@omega/card-art'
@@ -114,7 +115,7 @@ const CompactHeader = ({ tournament, champion }: { tournament: TournamentSummary
           {champion ? (
             <>
               {' · '}
-              {t('page.wonBy')} <span className="text-gold">{playerName(champion.player, t('player.unknown'))}</span>
+              {t('page.wonBy')} <span className="text-gold"><PlayerLink player={champion.player} /></span>
             </>
           ) : null}
         </span>

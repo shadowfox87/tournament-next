@@ -9,9 +9,9 @@ export const SITE_DESCRIPTION =
   'YGO Omega — the free Yu-Gi-Oh! simulator by Duelists Unite. Play online, build decks, join tournaments, and explore the meta.'
 
 export const OG_IMAGE = {
-  url: '/logo.png',
-  width: 512,
-  height: 512,
+  url: '/omega-hero.png',
+  width: 1920,
+  height: 1080,
   alt: 'YGO Omega logo',
 } as const
 

@@ -119,7 +119,11 @@ export const FOOTER_GROUPS = [
 /** When each legal page last changed: the date at its top and its sitemap `lastModified`. */
 export const LEGAL_UPDATED = { privacy: "2026-10-22", terms: "2026-10-22" }
 
-export const FOOTER_DISCLAIMER = "Duelists Unite. A fan project, unaffiliated with Konami."
+export const FOOTER_CREDIT = "©2027 Studio Dice/SHUEISHA, TV TOKYO, KONAMI"
+export const FOOTER_PARTNERS = [
+  { name: "MyCard", href: "https://mycard.moe/", logo: "https://forum.duelistsunite.org/shared/partners/mycard.png" },
+  { name: "Yugipedia", href: "https://yugipedia.com/", logo: "https://forum.duelistsunite.org/shared/partners/yugipedia.png" },
+] as const
 export const FOOTER_MEDIA_NOTE =
   "Album covers, artwork and songs belong to their artists and labels. We show them under fair use and claim no rights to them."
 

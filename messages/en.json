@@ -754,9 +754,9 @@
       "results": "Round {round} results",
       "matchCount": "{count, plural, one {# match} other {# matches}}",
       "decides": "What the last match decides",
-      "ifWins": "If {name} wins",
-      "takes": "{name} takes {rank} · {points} pts",
-      "tie": "{names} tie on {points} pts — OMW decides {rank}.",
+      "ifWins": "If <winner></winner> wins",
+      "takes": "<winner></winner> takes {rank} · {points} pts",
+      "tie": "<tied></tied> tie on {points} pts — OMW decides {rank}.",
       "projected": "Projected from the current records. The engine's standings are final.",
       "metaTitle": "After the tournament",
       "metaBody": "Decklists unlock when the last match is reported. Then the Stats tab fills with archetype shares, matchups and the cards everyone ran."

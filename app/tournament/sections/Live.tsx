@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { PlayerLink } from '../PlayerLink'
 import { useLocale, useTranslations } from 'next-intl'
 import { twMerge } from 'tailwind-merge'
 import { AdBanner } from '@omega/ads/ad-banner'
@@ -110,13 +111,13 @@ const Result = ({ match, roster, t }: { match: TournamentMatch; roster: Roster; 
   )
 }
 
-type Scenario = { winner: string; rank: number; points: number; tie: { names: string[]; points: number; rank: number } | null }
+type Scenario = { winner: string; rank: number; points: number; tie: { ids: string[]; points: number; rank: number } | null }
 
 /**
  * What each pending match of the last round does to the top of the table, on points alone: the winner's new
  * place, and the biggest tie it leaves for the tiebreakers to settle. A draw isn't projected.
  */
-const scenariosOf = (pending: TournamentMatch[], standings: Standing[], roster: Roster, fallback: string): Scenario[] =>
+const scenariosOf = (pending: TournamentMatch[], standings: Standing[]): Scenario[] =>
   pending.flatMap((match) =>
     (['player1', 'player2'] as const).map((side) => {
       const winner = match[side]
@@ -131,7 +132,7 @@ const scenariosOf = (pending: TournamentMatch[], standings: Standing[], roster: 
         winner,
         rank: sorted.filter(([, pts]) => pts > own).length + 1,
         points: own,
-        tie: tie ? { names: tie[1].map((id) => playerName(roster.get(id), fallback)), points: tie[0], rank: sorted.filter(([, pts]) => pts > tie[0]).length + 1 } : null,
+        tie: tie ? { ids: tie[1], points: tie[0], rank: sorted.filter(([, pts]) => pts > tie[0]).length + 1 } : null,
       }
     }),
   )
@@ -145,14 +146,17 @@ const Decides = ({ scenarios, roster }: { scenarios: Scenario[]; roster: Roster 
       <span className="text-gold signal">{t('live.decides')}</span>
       <div className="flex flex-col gap-2.5">
         {scenarios.map((scenario) => {
-          const name = playerName(roster.get(scenario.winner), t('player.unknown'))
+          const winner = () => <PlayerLink player={roster.get(scenario.winner)} />
+          const tied = () => list.formatToParts(scenario.tie?.ids ?? []).map((part) =>
+            part.type === 'element' ? <PlayerLink key={part.value} player={roster.get(part.value)} /> : part.value,
+          )
           return (
             <div key={scenario.winner} className="cut flex flex-col gap-1 p-3.5 [--edge:var(--color-steel-edge)] [--fill:rgba(8,10,20,0.35)]">
-              <span className="text-ink-dim signal-sm">{t('live.ifWins', { name })}</span>
-              <span className="text-ink body-strong">{t('live.takes', { name, rank: t('record.rank', { rank: scenario.rank }), points: scenario.points })}</span>
+              <span className="text-ink-dim signal-sm">{t.rich('live.ifWins', { winner })}</span>
+              <span className="text-ink body-strong">{t.rich('live.takes', { winner, rank: t('record.rank', { rank: scenario.rank }), points: scenario.points })}</span>
               {scenario.tie ? (
                 <span className="text-ink-dim body-sm">
-                  {t('live.tie', { names: list.format(scenario.tie.names), points: scenario.tie.points, rank: t('record.rank', { rank: scenario.tie.rank }) })}
+                  {t.rich('live.tie', { tied, points: scenario.tie.points, rank: t('record.rank', { rank: scenario.tie.rank }) })}
                 </span>
               ) : null}
             </div>
@@ -178,7 +182,7 @@ export const Live = ({ detail, now }: { detail: TournamentDetail; now: string })
   const pending = current?.matches.filter((match) => match.outcome === 'unplayed') ?? []
   const bye = current?.bye ? roster.get(current.bye) : undefined
   const final = current?.number === tournament.rounds
-  const scenarios = current && final && pending.length ? scenariosOf(pending, standings, roster, t('player.unknown')) : []
+  const scenarios = current && final && pending.length ? scenariosOf(pending, standings) : []
   const year = cardPoolYear(tournament.cardPool)
   const mode = t(`mode.long.${tournament.settings.mode}`)
 

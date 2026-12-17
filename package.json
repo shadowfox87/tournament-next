@@ -5,7 +5,7 @@
   "packageManager": "pnpm@11.1.2",
   "scripts": {
     "dev": "next dev -p 5173",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start -p 5173",
     "lint": "eslint",
     "tierlist": "WIKI_IMAGE_BASE=http://localhost:5173 npx tsx --tsconfig tsconfig.json scripts/wiki-tier-list.ts"

@@ -754,9 +754,9 @@
       "results": "Resultados da rodada {round}",
       "matchCount": "{count, plural, one {# partida} other {# partidas}}",
       "decides": "O que a última partida decide",
-      "ifWins": "Se {name} vencer",
-      "takes": "{name} fica em {rank} · {points} pts",
-      "tie": "{names} empatam com {points} pts — o OMW decide o {rank}.",
+      "ifWins": "Se <winner></winner> vencer",
+      "takes": "<winner></winner> fica em {rank} · {points} pts",
+      "tie": "<tied></tied> empatam com {points} pts — o OMW decide o {rank}.",
       "projected": "Projetado a partir dos recordes atuais. A classificação do engine é a final.",
       "metaTitle": "Depois do torneio",
       "metaBody": "As decklists abrem quando a última partida é reportada. Aí a aba Estatísticas se enche com as fatias de arquétipos, os matchups e as cartas que todo mundo jogou."
