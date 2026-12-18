@@ -60,7 +60,10 @@ export const MyDecks = (p: MyDecksProps) => {
         {user === undefined ? (
           <p role="status" className="text-ink-muted body">{t('myDecks.loading')}</p>
         ) : user ? (
-          <DeckList currentId={p.currentId} onClose={p.onClose} onDeleted={p.onDeleted} deleteReplacesNew={p.deleteReplacesNew} />
+          <>
+            <Link className="mb-3 inline-block text-teal-300 underline" target="_blank" rel="noopener" href={'/profile/' + user.id + '/my-decks?view=recovered'}>Recovered Decks ↗</Link>
+            <DeckList currentId={p.currentId} onClose={p.onClose} onDeleted={p.onDeleted} deleteReplacesNew={p.deleteReplacesNew} />
+          </>
         ) : (
           <div className="flex flex-col items-start gap-4">
             <p className="text-ink body">{t('myDecks.signedOut')}</p>

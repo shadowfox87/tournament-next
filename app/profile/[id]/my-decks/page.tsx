@@ -1,7 +1,7 @@
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { DeckBrowser } from '@app/decks/deck-browser'
+import { PersonalDecks } from '@app/decks/personal-decks'
 import { AdBanner } from '@omega/ads/ad-banner'
 import { Footer } from '@ui/footer'
 import { Header } from '@ui/header'
@@ -38,7 +38,7 @@ const MyDecksRoute = async ({ params }: MyDecksRouteProps) => {
       <main className="mx-auto flex min-h-dvh w-[min(var(--container-page),calc(100%-32px))] flex-col gap-8 pt-24 pb-24">
         <PageHeader eyebrow="Profile" title={t('userTitle', { name: nameOf(profile) })} />
         <AdBanner id="ad-top" placement="content" />
-        <DeckBrowser userId={id} />
+        <PersonalDecks userId={id} />
         <AdBanner id="ad-bottom" placement="content" />
       </main>
       <Footer />
