@@ -81,6 +81,7 @@ export default async function RootLayout({
         />
         {/* Consent defaults first: they must be on the dataLayer before gtm.js runs a tag. */}
         <script dangerouslySetInnerHTML={{ __html: GTM_BOOTSTRAP }} />
+        <Script src="https://forum.duelistsunite.org/shared/js/du-tcgplayer.js" strategy="afterInteractive" />
         <Script id="gtm" src={GTM_SCRIPT_URL} strategy="afterInteractive" />
       </head>
       <body className="relative" suppressHydrationWarning>
