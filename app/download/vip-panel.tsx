@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl'
 import { Button } from '@ui/button'
 import { Panel } from '@ui/panel'
 
-const VIP_PERKS = ['rarities', 'mat', 'sleeves'] as const
+const VIP_PERKS = ['rarities', 'mat', 'sleeves', 'ads'] as const
 
 /** The VIP pitch and its perks: the download page's donations section, and the home's VIP band. */
 export const VipPanel = () => {

@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
     { source: '/admin/staff', destination: '/admin/settings', permanent: true },
     { source: '/profile/:id/analytics', destination: '/profile/:id/statistics', permanent: true },
     { source: '/profile/:id/explorations/:path*', destination: '/profile/:id/statistics', permanent: true },
+    // NitroAds (site 2429) hosts the ads.txt; duelistsunite.org/ads.txt redirects there too.
+    { source: '/ads.txt', destination: 'https://api.nitropay.com/v1/ads-2429.txt', permanent: true },
   ],
   output: "standalone",
   experimental: {
