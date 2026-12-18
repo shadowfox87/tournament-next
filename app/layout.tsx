@@ -16,7 +16,6 @@ import './styles.css'
 import { AuthProvider } from '@contexts/auth/auth.context'
 import { MessengerDock, MessengerProvider } from '@omega/messenger'
 import { DsProvider } from '@omega/ds-provider'
-import { Ads } from '@omega/ads/ads'
 import { Tracking } from '@omega/tracking/tracking'
 import Script from 'next/script'
 import { GTM_BOOTSTRAP, GTM_SCRIPT_URL } from '@utils/gtm'
@@ -67,6 +66,15 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={FONTS_VARIABLES}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: `(() => {
+          function legacyProfile() {
+            if (location.pathname !== '/') return;
+            const match = /^#\\/profile\\/([0-9]{1,20})\\/?(?:\\?.*)?$/.exec(location.hash);
+            if (match) location.replace('/profile/' + match[1]);
+          }
+          legacyProfile();
+          window.addEventListener('hashchange', legacyProfile);
+        })();` }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LB_CONTEXT) }}
@@ -83,7 +91,6 @@ export default async function RootLayout({
               <DsProvider>
                 {children}
                 <MessengerDock />
-                <Ads />
                 <Tracking />
               </DsProvider>
             </MessengerProvider>
