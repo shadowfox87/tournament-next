@@ -1,5 +1,6 @@
 'use client'
 
+import { BuyDeck } from '@app/deck-builder/buy-deck'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -122,6 +123,7 @@ function Preview({ owner, id }: { owner: string; id: string }) {
             <li key={name}>{cards[zone].filter(n => n === name).length} × {name}</li>)}</ul>
         </div>)}
       </div>
+      <BuyDeck deck={cards} />
       {saved ? <p role="status">{saved.created ? 'Saved privately.' : 'Already in your library. Visibility unchanged.'} <Link className="underline" href={'/deck-builder/'+saved.id}>Open deck</Link></p>
         : <button className={action + selected} disabled={busy} onClick={restore}>{busy ? 'Restoring…' : 'Restore privately'}</button>}
     </>}

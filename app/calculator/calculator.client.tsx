@@ -1,5 +1,6 @@
 'use client'
 
+import { BuyDeck } from '@app/deck-builder/buy-deck'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
@@ -350,6 +351,7 @@ const Loaded = ({ boot }: { boot: Boot }) => {
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
         <div {...tabPanelProps('calc-build', String(state.active))} className="order-2 flex flex-col gap-6 lg:order-1">
           <div className="flex flex-wrap items-center gap-2">
+            <BuyDeck deck={build.deck} />
             <TextInput
               value={build.name}
               onChange={(e) => dispatch({ type: 'rename', name: e.target.value })}

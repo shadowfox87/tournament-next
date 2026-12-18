@@ -56,6 +56,7 @@ type ToolbarProps = {
   /** A pasted Omega code, ydke:// URL or .ydk text. */
   onImport(text: string): void
   onImportFile(file: File): void
+  shopping: React.ReactNode
   onExport(kind: ExportKind): void
   /** The export menu opened: a phone starts drawing the image to share before the tap. */
   onExportOpen(): void
@@ -227,6 +228,7 @@ export const Toolbar = (p: ToolbarProps) => {
         </div>
       </div>
 
+      {p.shopping}
       <Button variant="secondary" size="mono" onClick={p.onMyDecks} className={TOUCH}>
         {t('toolbar.myDecks')}
       </Button>

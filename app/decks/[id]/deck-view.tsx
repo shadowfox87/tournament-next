@@ -1,5 +1,6 @@
 'use client'
 
+import { BuyDeck } from '@app/deck-builder/buy-deck'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -156,6 +157,7 @@ export const DeckView = ({ deck, social }: Props) => {
       </header>
 
       <div className="flex flex-wrap items-center gap-2">
+        <BuyDeck deck={zones} />
         <LikeButton deckId={deck.id} initial={social} />
 
         <Button variant="secondary" size="mono" popoverTarget={EXPORT_ID} aria-disabled={!cards || undefined} className={TOUCH}>

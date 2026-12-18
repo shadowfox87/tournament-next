@@ -1,5 +1,6 @@
 'use client'
 
+import { BuyDeck } from '@app/deck-builder/buy-deck'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -444,6 +445,7 @@ const DeckEditor = ({ deckId, promo }: { deckId: string | null; promo?: React.Re
       onMyDecks={() => setMyDecks(true)}
       onImport={(text) => void importText(text)}
       onImportFile={importFile}
+      shopping={<BuyDeck deck={deck} />}
       onExport={(kind) => void exportAs(kind)}
       onExportOpen={warmStory}
     />

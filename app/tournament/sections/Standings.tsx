@@ -1,3 +1,4 @@
+import { BuyDeck } from '@app/deck-builder/buy-deck'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { twMerge } from 'tailwind-merge'
@@ -76,6 +77,7 @@ const DeckPanel = ({ standing, cards }: { standing: Standing; cards: Cards }) =>
         </div>
         {deck ? (
           <div className="relative flex flex-wrap gap-2.5">
+            {zones && <BuyDeck deck={zones} />}
             <CopyButton value={deck.code} label={t('standings.copyCode')} icon="copy" />
             {builder ? (
               <Button href={builder} variant="secondary">
