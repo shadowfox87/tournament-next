@@ -38,6 +38,8 @@ const nextConfig: NextConfig = {
     { source: '/ads.txt', destination: 'https://api.nitropay.com/v1/ads-2429.txt', permanent: true },
   ],
   output: "standalone",
+  // Keep room for server rendering within the production container's memory limit.
+  cacheMaxMemorySize: 16 * 1024 * 1024,
   experimental: {
     agentUpgrade: "security",
     cpus: 1,
@@ -45,6 +47,7 @@ const nextConfig: NextConfig = {
     webpackBuildWorker: true,
   },
   images: {
+    maximumDiskCacheSize: 256 * 1024 * 1024,
     /**
      * Every distinct `url`+`w`+`q` is a fresh sharp decode/encode on the Node server that
      * serves the pages, so the variant matrix stays small and the hosts stay narrow: a

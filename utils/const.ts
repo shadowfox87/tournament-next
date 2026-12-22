@@ -130,7 +130,9 @@ export const FOOTER_MEDIA_NOTE =
 /** Launcher download page, the target of every download call to action. */
 export const DOWNLOAD_URL = "/download"
 
-export const RELEASES_URL = "https://github.com/duelists-unite/omega-releases/releases/download/Latest/"
+const OMEGA_RELEASES = "https://github.com/duelists-unite/omega-releases/releases"
+export const RELEASE_PAGE_URL = `${OMEGA_RELEASES}/tag/Latest`
+export const RELEASES_URL = `${OMEGA_RELEASES}/download/Latest/`
 
 export const DOWNLOAD_BUILDS = [
   { name: "Windows", kind: "EXE", file: "Omega_Installer-Windows.exe" },

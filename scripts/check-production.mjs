@@ -11,6 +11,15 @@ async function page(path) {
 }
 
 const home = await page('/')
+const downloads = await page('/download')
+const release = 'https://github.com/duelists-unite/omega-releases/releases'
+assert.ok(home.includes('href="/download"'), 'Homepage links to the download page')
+assert.ok(downloads.includes(`href="${release}/tag/Latest"`), 'Direct link to the GitHub release')
+assert.ok(downloads.includes('href="/wiki/omega-install-guide"'), 'Installation guide')
+for (const file of ['Omega_Installer-Windows.exe', 'linux-x64.zip', 'Omega_Launcher-Mac.dmg', 'android.apk', 'ios.ipa']) {
+  assert.ok(downloads.includes(`href="${release}/download/Latest/${file}"`), file)
+}
+console.log('Download page, GitHub release and five platform links passed')
 for (const marker of ['omega-wordmark.png', 'Studio Dice', 'mycard.moe', 'yugipedia.com']) {
   assert.ok(home.includes(marker), marker)
 }

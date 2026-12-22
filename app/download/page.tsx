@@ -8,7 +8,7 @@ import { Header } from '@ui/header'
 import { Icon } from '@ui/icon'
 import { Panel } from '@ui/panel'
 import { SectionHead } from '@ui/section-head'
-import { DOWNLOAD_BUILDS, RELEASES_URL } from '@utils/const'
+import { DOWNLOAD_BUILDS, RELEASE_PAGE_URL, RELEASES_URL } from '@utils/const'
 import { pageMetadata } from '@utils/metadata'
 import { SystemRequirements } from './system-requirements'
 import { VipPanel } from './vip-panel'
@@ -38,7 +38,7 @@ const Hero = () => {
         </span>
         <h1 className="text-[clamp(48px,8vw,96px)] text-ink display-hero">Download YGO Omega</h1>
         <p className="max-w-110 text-ink-dim lead">{t('lead')}</p>
-        <Button href="https://github.com/duelists-unite" size="signal" className="self-start">
+        <Button href={RELEASE_PAGE_URL} size="signal" className="self-start">
           {t('github')} <Icon name="arrow" />
         </Button>
       </div>
