@@ -68,13 +68,19 @@ export default async function RootLayout({
     <html lang={locale} className={FONTS_VARIABLES}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: `(() => {
-          function legacyProfile() {
+          function legacyRoute() {
             if (location.pathname !== '/') return;
+            const calendar = /^#\\/(?:tournaments?\\/)?calendar\\/?(?:\\?(.*))?$/i.exec(location.hash);
+            if (calendar) {
+              const month = new URLSearchParams(calendar[1] || location.search).get('month');
+              location.replace(/^20\\d{2}-(0[1-9]|1[0-2])$/.test(month || '') ? '/calendar?month=' + month : '/calendar');
+              return;
+            }
             const match = /^#\\/profile\\/([0-9]{1,20})\\/?(?:\\?.*)?$/.exec(location.hash);
             if (match) location.replace('/profile/' + match[1]);
           }
-          legacyProfile();
-          window.addEventListener('hashchange', legacyProfile);
+          legacyRoute();
+          window.addEventListener('hashchange', legacyRoute);
         })();` }} />
         <script
           type="application/ld+json"

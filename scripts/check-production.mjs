@@ -11,6 +11,12 @@ async function page(path) {
 }
 
 const home = await page('/')
+assert.ok(home.includes('href="/calendar"'), 'Homepage links to the public calendar')
+const calendar = await page('/calendar?month=2026-12')
+assert.match(calendar, /Tournament calendar/i)
+assert.ok(calendar.includes('/calendar?month=2026-11') && calendar.includes('/calendar?month=2027-01'), 'Public month controls')
+assert.match(calendar, /aria-label="[^"]+ [1-9]\d* tournaments?"/i, 'Event days without sign-in')
+console.log('Public calendar, populated dates and month controls passed')
 const downloads = await page('/download')
 const release = 'https://github.com/duelists-unite/omega-releases/releases'
 assert.ok(home.includes('href="/download"'), 'Homepage links to the download page')
